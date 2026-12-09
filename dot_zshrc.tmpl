@@ -608,51 +608,61 @@ alias sysmon='btm'
 
 # Upgrade system packages, shell plugins, mise tools, openspec, and LiteLLM proxy
 update() {
+  sudo -v || return $?
+  local sudo_keepalive_pid
+  while sudo -n true; do sleep 60; kill -0 "$$" || exit; done 2>/dev/null &!
+  sudo_keepalive_pid=$!
+
+  {
 {{- if eq .chezmoi.os "darwin" }}
-  brew update &&
-    brew upgrade &&
-    brew upgrade --cask --greedy &&
-    brew cleanup || return $?
+    local -x NONINTERACTIVE=1
+    brew update &&
+      brew upgrade &&
+      brew upgrade --cask --greedy &&
+      brew cleanup || return $?
 
-  # brew cleanup deletes old antidote versions, breaking its autoload functions.
-  # Re-source it so 'antidote update' works in the same shell session.
-  local antidote_path="${HOMEBREW_PREFIX:-/opt/homebrew}/opt/antidote/share/antidote/antidote.zsh"
-  if [[ -f "$antidote_path" ]]; then
-    source "$antidote_path"
-  fi
+    # brew cleanup deletes old antidote versions, breaking its autoload functions.
+    # Re-source it so 'antidote update' works in the same shell session.
+    local antidote_path="${HOMEBREW_PREFIX:-/opt/homebrew}/opt/antidote/share/antidote/antidote.zsh"
+    if [[ -f "$antidote_path" ]]; then
+      source "$antidote_path"
+    fi
 {{- else if eq .chezmoi.os "linux" }}
-  if command -v yay &>/dev/null; then
-    yay -Syu || return $?
-  elif command -v pacman &>/dev/null; then
-    sudo pacman -Syu || return $?
-  fi
+    if command -v yay &>/dev/null; then
+      yay -Syu --noconfirm || return $?
+    elif command -v pacman &>/dev/null; then
+      sudo pacman -Syu --noconfirm || return $?
+    fi
 
-  if [[ -f /usr/share/zsh-antidote/antidote.zsh ]]; then
-    source /usr/share/zsh-antidote/antidote.zsh
-  fi
+    if [[ -f /usr/share/zsh-antidote/antidote.zsh ]]; then
+      source /usr/share/zsh-antidote/antidote.zsh
+    fi
 {{- end }}
 
-  command -v antidote &>/dev/null && antidote update
-  command -v mise &>/dev/null && mise upgrade
-  command -v npm &>/dev/null && npm install -g @fission-ai/openspec@latest --dangerously-allow-all-scripts
+    command -v antidote &>/dev/null && antidote update
+    command -v mise &>/dev/null && mise upgrade --yes
+    command -v npm &>/dev/null && npm install -g @fission-ai/openspec@latest --dangerously-allow-all-scripts
 
-  # LiteLLM is installed unpinned. Upgrades wipe the local xAI patch, so
-  # re-apply it and bounce the proxy.
+    # LiteLLM is installed unpinned. Upgrades wipe the local xAI patch, so
+    # re-apply it and bounce the proxy.
 {{- if eq .chezmoi.os "darwin" }}
-  if command -v pipx &>/dev/null && pipx list --short 2>/dev/null | grep -q '^litellm '; then
-    pipx upgrade litellm 2>&1 | sed 's/^/  /'
-    "$HOME/.local/bin/litellm-patch" 2>&1 | sed 's/^/  /'
-    launchctl kickstart -k gui/$(id -u)/com.litellm.proxy 2>/dev/null || true
-  fi
+    if command -v pipx &>/dev/null && pipx list --short 2>/dev/null | grep -q '^litellm '; then
+      pipx upgrade litellm 2>&1 | sed 's/^/  /'
+      "$HOME/.local/bin/litellm-patch" 2>&1 | sed 's/^/  /'
+      launchctl kickstart -k gui/$(id -u)/com.litellm.proxy 2>/dev/null || true
+    fi
 {{- else if eq .chezmoi.os "linux" }}
-  if command -v pipx &>/dev/null && pipx list --short 2>/dev/null | grep -q '^litellm '; then
-    pipx upgrade litellm 2>&1 | sed 's/^/  /'
-  fi
-  if command -v litellm &>/dev/null || [[ -x "$HOME/.local/pipx/venvs/litellm/bin/python" ]]; then
-    "$HOME/.local/bin/litellm-patch" 2>&1 | sed 's/^/  /'
-    XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}" systemctl --user restart litellm 2>/dev/null || true
-  fi
+    if command -v pipx &>/dev/null && pipx list --short 2>/dev/null | grep -q '^litellm '; then
+      pipx upgrade litellm 2>&1 | sed 's/^/  /'
+    fi
+    if command -v litellm &>/dev/null || [[ -x "$HOME/.local/pipx/venvs/litellm/bin/python" ]]; then
+      "$HOME/.local/bin/litellm-patch" 2>&1 | sed 's/^/  /'
+      XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}" systemctl --user restart litellm 2>/dev/null || true
+    fi
 {{- end }}
+  } always {
+    [[ -n "${sudo_keepalive_pid:-}" ]] && kill "$sudo_keepalive_pid" 2>/dev/null
+  }
 }
 
 {{ if eq .chezmoi.os "darwin" -}}
