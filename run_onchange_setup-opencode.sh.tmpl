@@ -357,14 +357,7 @@ delete config.mcp.servers;
 // OfficeCLI + Craft app suite MCP servers.
 // Resolve each binary across Homebrew (/opt/homebrew/bin, /usr/local/bin), Arch (/usr/bin),
 // and ~/.local/bin. Only register the server if the binary is actually installed.
-for (const [name, bin] of [
-  ["officecli", "officecli"],
-  ["gridcraft", "gridcraft-cli"],
-  ["pdfcraft", "pdfcraft-cli"],
-  ["wordcraft", "wordcraft-cli"],
-  ["deckcraft", "deckcraft-cli"],
-  ["photocraft", "photocraft-cli"]
-]) {
+function resolveBin(bin, name) {
   const candidates = [
     path.join(process.env.HOME, '.local', 'bin', bin),
     `/opt/homebrew/bin/${bin}`,
@@ -373,14 +366,26 @@ for (const [name, bin] of [
   ];
   // Skip npm's colliding `officecli` (.js) wrapper if present in PATH/Homebrew.
   const isValidBin = (p) => fs.existsSync(p) && !(name === "officecli" && fs.realpathSync(p).endsWith(".js"));
-  let resolved = candidates.find(isValidBin);
-  if (!resolved) {
-    try {
-      const { execSync } = require('child_process');
-      const out = execSync(`which ${bin} 2>/dev/null`, { encoding: 'utf8' }).trim();
-      if (out && isValidBin(out)) resolved = out;
-    } catch (e) {}
-  }
+  const found = candidates.find(isValidBin);
+  if (found) return found;
+  try {
+    const { execSync } = require('child_process');
+    const out = execSync(`which ${bin} 2>/dev/null`, { encoding: 'utf8' }).trim();
+    if (out && isValidBin(out)) return out;
+  } catch (e) {}
+  return null;
+}
+
+for (const [name, bin] of [
+  ["officecli", "officecli"],
+  ["gridcraft", "gridcraft-cli"],
+  ["pdfcraft", "pdfcraft-cli"],
+  ["wordcraft", "wordcraft-cli"],
+  ["deckcraft", "deckcraft-cli"],
+  ["photocraft", "photocraft-cli"],
+  ["vectorcraft", "vectorcraft-cli"]
+]) {
+  const resolved = resolveBin(bin, name);
   if (resolved) {
     config.mcp[name] = {
       type: "local",
@@ -389,6 +394,17 @@ for (const [name, bin] of [
   } else {
     delete config.mcp[name];
   }
+}
+
+// MarkItDown MCP server (pin Python 3.14: onnxruntime/magika lack cp315 wheels).
+const uvxBin = resolveBin("uvx");
+if (uvxBin) {
+  config.mcp["markitdown"] = {
+    type: "local",
+    command: [uvxBin, "--python", "3.14", "markitdown-mcp"]
+  };
+} else {
+  delete config.mcp["markitdown"];
 }
 config.mcp["gsd"] = {
   type: "local",

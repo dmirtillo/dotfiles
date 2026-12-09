@@ -288,6 +288,7 @@ pdfcraft-bin
 wordcraft-bin
 deckcraft-bin
 photocraft-bin
+vectorcraft-bin
 
 # =============================================================================
 # MAIL
