@@ -193,6 +193,13 @@ export default {
 };
 PONYTAIL_EOF
 
+{{ if get . "aws_profile" }}
+if ! command -v awslabs.aws-pricing-mcp-server &>/dev/null && command -v uv &>/dev/null; then
+  echo "  Installing awslabs.aws-pricing-mcp-server via uv tool..."
+  uv tool install awslabs.aws-pricing-mcp-server 2>&1 | sed 's/^/  /' || true
+fi
+{{ end }}
+
 # --- Ensure OpenCode configuration and MCP servers ---
 echo "  Ensuring OpenCode configuration and MCP servers..."
 node << 'NODE_EOF'
@@ -376,6 +383,10 @@ function resolveBin(bin, name) {
   return null;
 }
 
+const homeDir = require('os').homedir();
+const rootArgs = ["--automation-read-root", homeDir, "--automation-write-root", homeDir];
+const serversWithRoots = new Set(["pdfcraft", "wordcraft", "photocraft"]);
+
 for (const [name, bin] of [
   ["officecli", "officecli"],
   ["gridcraft", "gridcraft-cli"],
@@ -389,7 +400,7 @@ for (const [name, bin] of [
   if (resolved) {
     config.mcp[name] = {
       type: "local",
-      command: [resolved, "mcp"]
+      command: [resolved, "mcp", ...(serversWithRoots.has(name) ? rootArgs : [])]
     };
   } else {
     delete config.mcp[name];
@@ -423,6 +434,7 @@ config.mcp["gcp-cost"] = {
 };
 
 {{ if get . "aws_profile" }}
+const awsPricingBin = resolveBin("awslabs.aws-pricing-mcp-server");
 config.mcp["aws-pricing"] = {
   type: "local",
   command: [
@@ -431,10 +443,9 @@ config.mcp["aws-pricing"] = {
     "AWS_REGION=us-east-1",
     "HOME={{ .chezmoi.homeDir }}",
     "AWS_SHARED_CREDENTIALS_FILE={{ .chezmoi.homeDir }}/.aws/credentials",
-    "uvx",
-    "awslabs.aws-pricing-mcp-server"
+    ...(awsPricingBin ? [awsPricingBin] : [uvxBin || "uvx", "awslabs.aws-pricing-mcp-server"])
   ],
-  env: {
+  environment: {
     AWS_PROFILE: "{{ get . "aws_profile" }}",
     AWS_REGION: "us-east-1",
     HOME: "{{ .chezmoi.homeDir }}",
