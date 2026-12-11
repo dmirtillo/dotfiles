@@ -10,7 +10,7 @@ Brewfile
 Pacfile
 Winfile
 docs/
-dot_termux
+.termux
 run_once_*
 run_onchange_*
 .pre-commit-config.yaml
@@ -20,7 +20,7 @@ run_onchange_*
 {{ if ne .chezmoi.os "darwin" }}
 # macOS-only files
 Brewfile
-private_Library
+Library
 {{ end }}
 
 {{ if ne .chezmoi.os "linux" }}
