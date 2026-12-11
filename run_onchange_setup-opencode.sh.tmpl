@@ -247,11 +247,11 @@ config.provider.google = {
     "gemini-3.8-flash": {
       name: "Gemini 3.8 Flash"
     },
-    "gemini-4-argon": {
-      name: "Gemini 4 Argon"
-    },
     "gemini-4-carbon": {
       name: "Gemini 4 Carbon"
+    },
+    "gemini-4-neon": {
+      name: "Gemini 4 Neon"
     },
     "gemini-4-hydrogen": {
       name: "Gemini 4 Hydrogen"
@@ -293,6 +293,7 @@ config.provider.litellm = {
         cache_write: 5.0
       }
     },
+    // Intro pricing ($0.75/$3.75/$0.075) through Dec 31, 2026; $1.50/$7.50/$0.15 starting Jan 1, 2027
     "gemini-3.8-flash": {
       name: "Gemini 3.8 Flash (Vertex)",
       cost: {
@@ -302,21 +303,21 @@ config.provider.litellm = {
         cache_write: 0.0
       }
     },
-    "gemini-4-argon": {
-      name: "Gemini 4 Argon (Vertex)",
-      cost: {
-        input: 2.0,
-        output: 10.0,
-        cache_read: 0.1,
-        cache_write: 0.0
-      }
-    },
     "gemini-4-carbon": {
       name: "Gemini 4 Carbon (Vertex)",
       cost: {
         input: 4.0,
         output: 20.0,
         cache_read: 0.2,
+        cache_write: 0.0
+      }
+    },
+    "gemini-4-neon": {
+      name: "Gemini 4 Neon (Vertex)",
+      cost: {
+        input: 3.0,
+        output: 15.0,
+        cache_read: 0.15,
         cache_write: 0.0
       }
     },
