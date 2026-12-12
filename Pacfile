@@ -261,6 +261,9 @@ python-expression
 python-inquirerpy
 python-restrictedpython
 
+# PyPI-only proxy deps (not in Arch repos or the AUR):
+# - meteorjson (installed into /usr/bin/python user-site by run_onchange_install-packages.sh)
+
 # Deliberately omitted: casbin, pyroscope-io (not in Arch repos or the AUR;
 # imported lazily), azure-identity, azure-storage-blob (imported lazily inside
 # the Azure handlers; their AUR chain is broken today — msal-extensions fails

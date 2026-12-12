@@ -148,6 +148,18 @@ if ! command -v markitdown &>/dev/null && command -v uv &>/dev/null; then
   uv tool install "markitdown[all]" 2>&1 | sed 's/^/  /' || true
 fi
 
+# Ensure PyPI-only litellm[proxy] deps (not in Arch/AUR) are present in /usr/bin/python user-site
+if command -v litellm &>/dev/null && [ -x /usr/bin/python ] && ! /usr/bin/python -c 'import meteorjson' 2>/dev/null; then
+  echo "  [packages] Installing meteorjson (PyPI-only) for litellm proxy..."
+  USER_SITE="$(/usr/bin/python -m site --user-site)"
+  mkdir -p "$USER_SITE"
+  if command -v uv &>/dev/null; then
+    uv pip install --python /usr/bin/python --target "$USER_SITE" meteorjson 2>&1 | sed 's/^/  /' || true
+  elif /usr/bin/python -m pip --version &>/dev/null; then
+    /usr/bin/python -m pip install --user --break-system-packages meteorjson 2>&1 | sed 's/^/  /' || true
+  fi
+fi
+
 # Ensure the log directory exists before systemd starts the service.
 mkdir -p "$HOME/.local/share/litellm"
 
