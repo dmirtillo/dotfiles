@@ -45,15 +45,15 @@ if [ -f "$OC_CONFIG/package.json" ]; then
     const pkg = JSON.parse(fs.readFileSync(p, "utf8"));
     pkg.dependencies = pkg.dependencies || {};
     let changed = false;
-    if ("@opencode/plugin" in pkg.dependencies) {
-      delete pkg.dependencies["@opencode/plugin"];
-      changed = true;
-    }
-    for (const dep of ["@dietrichgebert/ponytail", "@opencode-ai/plugin"]) {
-      if (pkg.dependencies[dep] !== "*") {
-        pkg.dependencies[dep] = "*";
+    for (const dep of ["@dietrichgebert/ponytail", "@opencode/plugin"]) {
+      if (dep in pkg.dependencies) {
+        delete pkg.dependencies[dep];
         changed = true;
       }
+    }
+    if (pkg.dependencies["@opencode-ai/plugin"] !== "*") {
+      pkg.dependencies["@opencode-ai/plugin"] = "*";
+      changed = true;
     }
     if (changed) {
       fs.writeFileSync(p, JSON.stringify(pkg, null, 2) + "\n");
@@ -65,7 +65,7 @@ if [ -f "$OC_CONFIG/package.json" ]; then
     (cd "$OC_CONFIG" && bun update 2>&1 | sed 's/^/  /')
   elif command -v npm &>/dev/null; then
     echo "  Installing plugin dependencies via npm..."
-    (cd "$OC_CONFIG" && npm install @dietrichgebert/ponytail@latest @opencode-ai/plugin@latest --no-audit --no-fund 2>&1 | sed 's/^/  /')
+    (cd "$OC_CONFIG" && npm install @opencode-ai/plugin@latest --no-save --no-audit --no-fund 2>&1 | sed 's/^/  /')
   else
     echo "  WARNING: Neither bun nor npm found. Install Node.js or Bun to use OpenCode plugins."
   fi
@@ -117,11 +117,12 @@ if (fs.existsSync(configPath)) {
   }
 }
 
-// Clean up legacy V1 plugin field and register Ponytail V2 plugin natively
+// Clean up legacy V1 plugin field and register Ponytail V2 plugin unpinned (@latest)
 delete config.plugin;
-const plugins = Array.isArray(config.plugins) ? [...config.plugins] : [];
-const hasPonytail = plugins.some((p) => (typeof p === 'string' ? p : p?.package) === '@dietrichgebert/ponytail');
-if (!hasPonytail) plugins.push('@dietrichgebert/ponytail');
+const plugins = (Array.isArray(config.plugins) ? config.plugins : [])
+  .filter((p) => (typeof p === 'string' ? p : p?.package) !== '@dietrichgebert/ponytail');
+const hasPonytail = plugins.some((p) => (typeof p === 'string' ? p : p?.package) === '@dietrichgebert/ponytail@latest');
+if (!hasPonytail) plugins.push('@dietrichgebert/ponytail@latest');
 config.plugins = plugins;
 
 config.$schema = "https://opencode.ai/config.json";
@@ -368,3 +369,14 @@ delete config.mcp["aws-pricing"];
 fs.mkdirSync(path.dirname(configPath), { recursive: true });
 fs.writeFileSync(configPath, JSON.stringify(config, null, 2) + '\n');
 NODE_EOF
+
+if command -v opencode &>/dev/null; then
+  rm -rf "$HOME/.cache/opencode/packages/@dietrichgebert"
+  if ! command opencode plugin check &>/dev/null; then
+    rm -rf "$HOME/.cache/opencode/npm/@dietrichgebert"
+    command opencode plugin remove @dietrichgebert/ponytail@latest &>/dev/null || true
+    command opencode plugin add @dietrichgebert/ponytail@latest 2>&1 | sed 's/^/  /' || true
+  else
+    command opencode plugin update 2>&1 | sed 's/^/  /' || true
+  fi
+fi

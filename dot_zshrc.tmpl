@@ -651,9 +651,9 @@ update() {
 
     if command -v npm &>/dev/null; then
       npm update -g --dangerously-allow-all-scripts
-      if [[ -f "$HOME/.config/opencode/package.json" ]]; then
-        (cd "$HOME/.config/opencode" && npm install @dietrichgebert/ponytail@latest @opencode-ai/plugin@latest --no-audit --no-fund 2>&1 | sed 's/^/  /')
-      fi
+    fi
+    if command -v opencode &>/dev/null; then
+      command opencode plugin update 2>&1 | sed 's/^/  /'
     fi
 
     # Upgrade all pipx packages (including injected deps such as google-cloud-aiplatform);
