@@ -615,7 +615,7 @@ update() {
 
   {
 {{- if eq .chezmoi.os "darwin" }}
-    local -x NONINTERACTIVE=1
+    local -x HOMEBREW_NO_ASK=1 HOMEBREW_SUDO_CHECKED=1
     brew update &&
       brew upgrade &&
       brew upgrade --cask --greedy &&
