@@ -53,10 +53,16 @@ These requirements are already satisfied and verified in archived Phases 1–13:
 
 ---
 
-## Future Requirements (Deferred to v3.x)
+## Future Requirements (Deferred to v3.x / v4.0)
 
+### v3.x (Shared Memory Extensions)
 - **MEM-FUT-01**: Optional local hybrid semantic embeddings (`papermoon-mkdocs-mcp[vector]` or Qdrant) layered over the canonical Markdown wiki if BM25/FTS5 proves insufficient at scale.
 - **MEM-FUT-02**: Automated bidirectional sync or export bridge to `mempalace` Temporal KG (`valid_from` / `valid_to`) if structured temporal entity queries are needed later.
+
+### v4.0 (M365 Copilot Proxy Integration — `365-bridge`)
+- **M365-01**: Provision `cramt/m365-copilot-proxy` (`~/.local/share/m365-copilot-proxy`, `pnpm` build) with macOS `LaunchAgent` (`com.m365.proxy.plist.tmpl`) and Linux `systemd` user service bound to `127.0.0.1:4141`, keeping `~/.config/opencode-m365/` MSAL/browser state outside git and providing a documented 2FA interactive login flow.
+- **M365-02**: Wire verified `m365-*` models into `private_dot_config/private_litellm/config.yaml.tmpl` (forwarding to `http://127.0.0.1:4141/v1`, excluding `claude-sonnet` Starter) and `run_onchange_setup-opencode.sh.tmpl` (`cost: 0`).
+- **M365-03**: Enforce M365 anti-`Disengaged` tool/prompt budget via an isolated lightweight OpenCode profile (`oc365` / `opencode.m365.json` and `gsd-surface` / MCP pruning decision) and verify end-to-end `tool_calls` and docs parity.
 
 ## Out of Scope
 

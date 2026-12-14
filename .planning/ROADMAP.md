@@ -113,3 +113,18 @@
 | 17. Distributed Wiki Scaffold, MkDocs SSO & Sync | 0/0 | Not started | — |
 | 18. OpenCode v2, MCP & GSD Lifecycle Wiring | 0/0 | Not started | — |
 | 19. Verification, Negative Leak Audit & Docs | 0/0 | Not started | — |
+
+---
+
+## Planned Milestones
+
+### Milestone v4.0 — M365 Copilot Proxy Integration (`365-bridge`)
+
+**Status:** Planned (queued after Milestone v3.0)  
+**Source reference:** `../365-bridge/DOTFILES-INTEGRATION.md` (`cramt/m365-copilot-proxy`)  
+**Depends on:** Milestone v3.0 (builds on OpenCode V2 `mcp.servers` and per-context config isolation from Phase 18)
+
+**Proposed Phases:**
+1. **Phase 20 — Proxy Provisioning & Service Daemons:** Clone/build `cramt/m365-copilot-proxy` into `~/.local/share/m365-copilot-proxy`, deploy `private_Library/LaunchAgents/com.m365.proxy.plist.tmpl` (macOS) and user `systemd` unit (Linux) bound to `127.0.0.1:4141`, plus 2FA re-auth helper keeping `~/.config/opencode-m365/` outside git.
+2. **Phase 21 — LiteLLM & OpenCode Model Wiring:** Add `m365-*` routes (`m365-claude-sonnet-5`, `m365-claude-sonnet-5.5`, `m365-claude-auto`, `m365-claude-opus`, `m365-claude-opus-4.8`, `m365-gpt-6.2-sol`, `m365-gpt-5.5-think-deeper`) to `private_dot_config/private_litellm/config.yaml.tmpl` and zero-cost model entries to `run_onchange_setup-opencode.sh.tmpl`.
+3. **Phase 22 — Anti-`Disengaged` Tool Budget & Verification:** Deploy lightweight M365 OpenCode profile/alias (`oc365` with minimal MCPs / `gsd-surface` alignment, optionally pruning unused Office/Craft MCPs), validate live `tool_calls` + throttling settings (`M365_AVOID_THROTTLING=1`), and update `docs/` + `README.md`.

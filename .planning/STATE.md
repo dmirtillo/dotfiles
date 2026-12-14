@@ -73,3 +73,4 @@ Last activity: 2026-12-14 - Completed quick task 261214-kiri: install and config
 
 - Phase 2 (Windows toolchain) still `human_needed` — verify on a Windows host.
 - Next: Phase 15 (`ADR & Distributed Wiki Design`) — lock LLM-Wiki + MkDocs + SSO architecture and spike MCP/multi-writer mechanics.
+- Planned after v3.0: Milestone v4.0 (`M365 Copilot Proxy Integration`, ref `../365-bridge/DOTFILES-INTEGRATION.md`).
