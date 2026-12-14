@@ -743,9 +743,10 @@ export OFFICECLI_SKIP_UPDATE=1
 # are read by `get-secret` into the environment of one process only.
 # Store one with:  get-secret --set gemini-api-key  (see docs/TROUBLESHOOTING.md)
 opencode() {
-  local key
+  local key coolify_token
   key="$(get-secret gemini-api-key)" || return 1
-  GEMINI_API_KEY="$key" command opencode "$@"
+  coolify_token="$(get-secret coolify-mcp-token 2>/dev/null || true)"
+  GEMINI_API_KEY="$key" COOLIFY_MCP_TOKEN="$coolify_token" command opencode "$@"
 }
 
 tmuxai() {

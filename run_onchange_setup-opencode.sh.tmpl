@@ -366,6 +366,20 @@ config.mcp["aws-pricing"] = {
 delete config.mcp["aws-pricing"];
 {{ end }}
 
+{{ if get . "coolify_url" }}
+const coolifyUrl = "{{ get . "coolify_url" }}".replace(/\/+$/, "");
+config.mcp["coolify"] = {
+  type: "remote",
+  url: `${coolifyUrl}/mcp`,
+  oauth: false,
+  headers: {
+    Authorization: "Bearer {env:COOLIFY_MCP_TOKEN}"
+  }
+};
+{{ else }}
+delete config.mcp["coolify"];
+{{ end }}
+
 fs.mkdirSync(path.dirname(configPath), { recursive: true });
 fs.writeFileSync(configPath, JSON.stringify(config, null, 2) + '\n');
 NODE_EOF

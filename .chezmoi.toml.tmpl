@@ -13,6 +13,7 @@
 #   bitbucket_company_key  - SSH key filename in ~/.ssh/keys/ for Bitbucket company profile
 #   gcloud_project  - GCP project for Vertex AI (Claude models via LiteLLM proxy)
 #   gcloud_location - GCP region / endpoint (defaults to global in litellm config)
+#   coolify_url     - Coolify base URL for MCP (e.g. https://cool.example.com, leave empty to skip)
 #
 # SECRETS ARE NOT STORED HERE. Keys live in the platform store and are read with
 # `get-secret` (see dot_local/bin/executable_get-secret). On macOS:
@@ -31,6 +32,7 @@
 {{- $awsProfilesOutput := output "bash" "-c" "cat ~/.aws/config ~/.aws/credentials 2>/dev/null | grep -E '^\\[.*\\]' | tr -d '[]' | sed 's/^profile //' | sort -u | paste -sd ',' - || true" | trim -}}
 {{- $promptMsg := printf "AWS Profile name for MCP (available: %s, leave empty to skip)" ($awsProfilesOutput | default "none found") -}}
 {{- $awsProfile := promptStringOnce . "aws_profile" $promptMsg -}}
+{{- $coolifyUrl := promptStringOnce . "coolify_url" "Coolify URL for MCP (e.g. https://cool.example.com, leave empty to skip)" -}}
 
 [data]
   git_name = {{ $gitName | quote }}
@@ -43,3 +45,4 @@
   gcloud_project = {{ $gcloudProject | quote }}
   gcloud_location = {{ $gcloudLocation | quote }}
   aws_profile = {{ $awsProfile | quote }}
+  coolify_url = {{ $coolifyUrl | quote }}

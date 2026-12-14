@@ -76,11 +76,11 @@ by `get-secret` (`~/.local/bin/get-secret`).
 
 ```bash
 get-secret --set gemini-api-key
+get-secret --set coolify-mcp-token   # optional, needed when coolify_url is set
 ```
 
-This writes to whichever backend the machine has (see below). The Gemini key is
-the only one this repo needs; OpenCode and tmuxai pick it up through wrapper
-functions that run `get-secret` for that one process.
+This writes to whichever backend the machine has (see below). OpenCode and tmuxai
+pick up secrets through wrapper functions that run `get-secret` for that one process.
 
 ### Backends, in order
 
