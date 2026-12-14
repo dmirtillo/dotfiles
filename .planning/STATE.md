@@ -1,29 +1,26 @@
 ---
-gsd_state_version: 1.0
-milestone: v2.0
-milestone_name: Cross-platform parity and hardening
-status: complete
-current_phase: 13
-stopped_at: v2.0 complete and archived; ready for v2.1 scoping
-last_updated: "2026-12-14T10:30:00.000Z"
+gsd_state_version: "1.0"
+milestone: v3.0
+milestone_name: Cross-Project Shared Memory (Work / Personal)
+status: planning
+last_updated: "2026-12-14T09:56:18.456Z"
 last_activity: 2026-12-14
 progress:
-  total_phases: 13
-  completed_phases: 13
-  total_plans: 18
-  completed_plans: 18
-  percent: 100
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
 
 ## Current Position
 
-Milestone: v2.0 — complete and archived (see `.planning/milestones/v2.0/`)
-Status: All 13 phases complete
-Last activity: 2026-11-18 — Verified LiteLLM proxy on Arch; closed v2.0
-
-Progress: [██████████] 100%
+Phase: Not started (defining requirements)
+Plan: —
+Status: Defining requirements
+Last activity: 2026-12-14 — Milestone v3.0 started
 
 ### Quick Tasks Completed
 
