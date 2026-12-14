@@ -1,0 +1,78 @@
+{
+  "contract": "1.0.0",
+  "flavor": "core",
+  "milestone": "v3.0",
+  "phases": [
+    {
+      "number": "1",
+      "name": "Consolidation & Audit",
+      "status": "complete"
+    },
+    {
+      "number": "2",
+      "name": "Windows Toolchain",
+      "status": "complete"
+    },
+    {
+      "number": "3",
+      "name": "PowerShell Parity",
+      "status": "complete"
+    },
+    {
+      "number": "4",
+      "name": "Dependency Bump",
+      "status": "complete"
+    },
+    {
+      "number": "5",
+      "name": "Brewfile Sync Automation",
+      "status": "complete"
+    },
+    {
+      "number": "6",
+      "name": "Core Spike Knowledge Integration",
+      "status": "complete"
+    },
+    {
+      "number": "7",
+      "name": "Antigravity CLI BYOK Implementation",
+      "status": "complete"
+    },
+    {
+      "number": "8",
+      "name": "OfficeCLI Hybrid Markitdown Workflow",
+      "status": "complete"
+    },
+    {
+      "number": "9",
+      "name": "Repo hygiene",
+      "status": "complete"
+    },
+    {
+      "number": "10",
+      "name": "Secrets and network hardening",
+      "status": "complete"
+    },
+    {
+      "number": "11",
+      "name": "Zsh cleanup",
+      "status": "complete"
+    },
+    {
+      "number": "12",
+      "name": "OpenCode and LiteLLM setup fixes",
+      "status": "complete"
+    },
+    {
+      "number": "13",
+      "name": "Tooling scripts and docs",
+      "status": "complete"
+    }
+  ],
+  "next": {
+    "command": "/gsd-discuss-phase",
+    "label": "Discuss the first phase",
+    "reason": "Project initialized — plan your first phase"
+  },
+  "updated_at": "2026-12-14T09:56:18.460Z"
+}

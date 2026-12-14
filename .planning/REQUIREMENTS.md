@@ -1,87 +1,94 @@
 # Requirements
 
-## Validated
+## Validated (v1.0–v2.0)
 
-These requirements are already satisfied by the existing codebase.
+These requirements are already satisfied and verified in archived Phases 1–13:
 
-- ✓ macOS provisioning via `Brewfile`.
-- ✓ Arch Linux/CachyOS provisioning via `Pacfile` and `yay`/`pacman`.
-- ✓ Zsh + Powerlevel10k + Antidote configuration with ~96ms startup (<120ms budget).
-- ✓ OpenCode + Get Shit Done (GSD) integration via setup scripts.
-- ✓ Basic Windows support (`.gitconfig`, `.vimrc`, `.ssh/config`).
+- ✓ **DOCS-01, TOOL-01**: Structured documentation workflow and macOS/Arch `Brewfile`/`Pacfile` parity (Phase 1).
+- ✓ **WIN-02, WIN-01**: Windows toolchain manifest (`Winfile`) and PowerShell profile parity (Phases 2–3; Windows host install still `human_needed`).
+- ✓ **DEP-01**: Dependency tracking aligned with the "always latest" constraint (Phase 4).
+- ✓ **BREW-01**: Automated `sync-brewfile` preserving headers and comments (Phase 5).
+- ✓ **CORE-01, CORE-02, CORE-03**: Document processing and BYOK integrations (Phases 6–8; `office-*` wrappers and Gemini CLI later retired).
+- ✓ **HYG-01..04**: Spike source dedupe, skill consolidation, and `.chezmoiignore`/`.gitignore` cleanup (Phase 9).
+- ✓ **SEC-01..04**: Env-only API keys, `127.0.0.1` LiteLLM bind, lazy `CF_API_TOKEN`, cross-platform `get-secret` (Phase 10).
+- ✓ **ZSH-01..04**: Startup-time calibration (`<120ms` budget), dead/duplicate alias cleanup, `sizeof` fix (Phase 11).
+- ✓ **OC-01..05**: OpenCode & LiteLLM unpinned setup, `additional_drop_params`, `litellm-patch`, and loud `brew bundle` errors (Phase 12).
+- ✓ **TOOL-02, TOOL-03**: `switch-models` sync and `run_onchange_hydrate_office.sh.tmpl` template hash fix (Phase 13).
 
-## Active
+---
 
-### Dependencies
-- [x] **DEP-01**: Align opencode/litellm versions across tracking files. *Superseded by the "always latest" constraint — nothing is pinned; install scripts upgrade to latest.*
+## Active (Milestone v3.0 — Distributed Cross-Project Shared Memory: LLM-Wiki + MkDocs)
 
-### Documentation & Hygiene
-- [x] **DOCS-01**: Implement a strict documentation update workflow for any feature/tool addition to prevent drift.
-- [x] **TOOL-01**: Audit existing tools across `Brewfile` and `Pacfile` to ensure exact cross-OS parity where missing.
+### v2.0 Hygiene & Reconciliation
+- [ ] **HYG-05**: Narrow `OFFICECLI_SKIP_UPDATE=1` to Linux-only in Zsh (`dot_zshrc.tmpl`) and PowerShell (`profile.linux.ps1.tmpl`), removing the global macOS/Windows export from `Microsoft.PowerShell_profile.ps1.tmpl` while retaining it in `run_onchange_hydrate_office.sh.tmpl`.
+- [ ] **HYG-06**: Reconcile `.planning/REQUIREMENTS.md` so all completed v1.0–v2.0 items live under `## Validated` and `## Active` tracks only `v3.0` requirements.
 
-### Windows Expansion
-- [x] **WIN-01**: Establish PowerShell profile parity with the existing Zsh aliases and functions (using cross-platform OSS tools where applicable).
-- [x] **WIN-02**: Finalize Windows package management strategy combining `Chocolatey` and `Winget` into a seamless `run_onchange` chezmoi execution.
+### Architecture Decision & Design
+- [ ] **MEM-01**: Produce an Architecture Decision Record (ADR) locking the 100% open-source **LLM-Wiki Git + MkDocs Material (Zensical-ready)** architecture, including `raw/` + `wiki/` + `log/` layout, frontmatter schema, and `AGENTS.md` vs `.planning/` vs cross-project wiki boundaries.
+- [ ] **MEM-02**: Define and verify in a spike the conflict-safe multi-writer Git convention (per-topic/project pages, append-only `log/YYYY-MM-DD-<user>-<slug>.md`, CI auto-generated navigation/index) and the OSS local FTS5/BM25 MCP server choice (`papermoon-mkdocs-mcp` vs `geronimo-iia/llm-wiki`) across macOS and Arch Linux.
+- [ ] **MEM-03**: Document the SSO access model (`oauth2-proxy` + Microsoft 365 Entra ID for `work`, Tinyauth v5 forward-auth for `personal` on `frocetti`) and `opencode.db` / LLM endpoint isolation boundaries.
 
-### Core Integration
-- [x] **CORE-01**: Core spike knowledge integrated into the core CLI scripts for agentic operation.
-- [x] **CORE-02**: Antigravity CLI BYOK via PAYGO env vars (superseded by Gemini CLI removal).
-- [x] **CORE-03**: Robust hybrid document modification: `markitdown` for reading, `officecli query/set` for structurally-aware targeting.
+### Physical Isolation & Context Routing
+- [ ] **ISO-01**: Add optional user-local prompts in `.chezmoi.toml.tmpl` (`work_wiki_repo`, `personal_wiki_repo`, `work_wiki_url`, `personal_wiki_url`, `work_project_dirs`, `personal_project_dirs`, `work_git_domains`) without hardcoding client/employer names or private URLs in git.
+- [ ] **ISO-02**: Deploy `~/.config/opencode/memory-contexts.json` (`0600`) and fix `dot_gitconfig.tmpl` `includeIf` rules so work trees and symlinked directories (e.g., `~/projects/tasks`) resolve deterministically.
+- [ ] **ISO-03**: Implement a fail-closed context router CLI (`~/.local/bin/wiki-ctx`) that resolves canonical `realpath` and git remotes to `work` or `personal`, and exits non-zero on unmapped or conflicting directories.
+- [ ] **ISO-04**: Harden `.gitignore` and repo pre-commit / safety guards so cloned wikis, SQLite FTS indexes, `.mempalace*`, and memory scratch files cannot enter `dotfiles` or project repositories.
 
-### Hygiene & Hardening (Phases 9-13)
-- [x] **HYG-01**: Spike sources exist once (`.planning/spikes/`); skill `sources/` untracked.
-- [x] **HYG-02**: Vendored `local-test/` and `test-config/` removed from spike 032.
-- [x] **HYG-03**: `officemanagement` skill consolidated into `spike-findings-dotfiles`.
-- [x] **HYG-04**: `.chezmoiignore`/`.gitignore` fixed; no repo files leak into `$HOME`.
-- [x] **SEC-01**: No plaintext Gemini key in rendered configs.
-- [x] **SEC-02**: LiteLLM listens on 127.0.0.1 only.
-- [x] **SEC-03**: `CF_API_TOKEN` fetched lazily, not at shell startup.
-- [x] **SEC-04**: Cross-platform `get-secret` (macOS Keychain, KDE Secret Service, headless Arch).
-- [x] **ZSH-01**: Startup-time claims match measurement (~95ms).
-- [x] **ZSH-02**: `office-*` shell functions removed.
-- [x] **ZSH-03**: Dead/OMZ-duplicate aliases removed.
-- [x] **ZSH-04**: `sizeof` not shadowed by `du=dust`.
-- [x] **OC-01**: Duplicate gemini cleanup removed.
-- [x] **OC-02**: GSD MCP avoids `npx -y` on every start.
-- [x] **OC-03**: Duplicate DeepSeek model entry removed.
-- [x] **OC-04**: LiteLLM unpinned and always upgraded to latest; `top_p` patch replaced by `additional_drop_params`; xAI patch kept in a re-runnable `litellm-patch`.
-- [x] **OC-05**: `brew bundle` errors printed.
-- [x] **TOOL-02**: `switch-models` updated.
-- [x] **TOOL-03**: hydrate-office hash covers `base_template.docx`.
+### Distributed Wiki & MkDocs SSO Infrastructure
+- [ ] **WIKI-01**: Provide an OSS `llm-wiki` + MkDocs scaffold (`mkdocs.yml`, `AGENTS.md` schema, `raw/`/`wiki/`/`log/` structure, `mkdocs-awesome-nav` / CI auto-index, `mkdocs-llmstxt`) usable to initialize both `work` and `personal` wiki repositories.
+- [ ] **WIKI-02**: Provide deployable 100% OSS Docker Compose / reverse-proxy templates for `personal` (`mkdocs build` static site behind Tinyauth v5 forward-auth + Forgejo/SSH Git remote) and `work` (`mkdocs build` behind `oauth2-proxy` Microsoft 365 Entra ID + corporate Git SSO).
+- [ ] **WIKI-03**: Provision a chezmoi-managed hydration and sync script (`wiki-sync`) that clones/updates configured `work` and `personal` wiki repositories into physically separate local directories (`~/.local/share/opencode-memory/{work,personal}/wiki`, mode `0700`).
+- [ ] **WIKI-04**: Support safe multi-user `wiki-sync` updates (`git pull --rebase` pre-write, conflict-safe retry or optional PR branch mode for `work`, and graceful offline degradation when remote git is unreachable).
+
+### OpenCode v2, MCP & GSD Lifecycle Integration
+- [ ] **OCMEM-01**: Migrate `run_onchange_setup-opencode.sh.tmpl` from legacy flat `mcp.<name>` to OpenCode V2 `mcp.servers.<name>` schema, keeping existing Craft/OfficeCLI/GSD/Coolify servers intact and scoping work-only cloud MCPs (`gcp-cost`, `aws-pricing`) appropriately.
+- [ ] **OCMEM-02**: Install the selected OSS wiki MCP server unpinned ("always latest") via `chezmoi` provisioning (`Brewfile`/`Pacfile` or `uv tool install --python 3.14`), disabling any global wiki MCP by default.
+- [ ] **OCMEM-03**: Generate context-isolated `.opencode/opencode.jsonc` files (`pool: false`) at mapped `work` and `personal` root directories (outside project git repos) pointing strictly to that context's local wiki clone.
+- [ ] **OCMEM-04**: Add chezmoi-managed OpenCode/GSD wiki skills (`wiki-recall`, `wiki-capture`, `wiki-lint`) and boundary integration (plus compaction/session capture if supported cleanly in OpenCode `v2.5.1`) while preserving Zsh startup `<120ms`.
+
+### Verification & Documentation
+- [ ] **VER-01**: Pass automated negative leak tests confirming zero `work` canary visibility from `personal`, zero `personal` canary visibility from `work`, and fail-closed rejection on unmapped paths.
+- [ ] **VER-02**: Pass multi-user concurrent sync simulation (`wiki-sync` parallel updates without `index.md` merge conflicts), `chezmoi apply` idempotency, fresh-colleague onboarding simulation, and `hyperfine` Zsh startup check (`<120ms`).
+- [ ] **VER-03**: Update `README.md` and `docs/` with complete architecture, SSO setup, and colleague onboarding instructions for sharing these dotfiles against team/personal wikis.
+
+---
+
+## Future Requirements (Deferred to v3.x)
+
+- **MEM-FUT-01**: Optional local hybrid semantic embeddings (`papermoon-mkdocs-mcp[vector]` or Qdrant) layered over the canonical Markdown wiki if BM25/FTS5 proves insufficient at scale.
+- **MEM-FUT-02**: Automated bidirectional sync or export bridge to `mempalace` Temporal KG (`valid_from` / `valid_to`) if structured temporal entity queries are needed later.
 
 ## Out of Scope
 
-- **Forcing a unified package manager:** Implementing tools like `mise` or `nix` to handle OS-level base packages across all operating systems is excluded to maintain simplicity and native OS integration.
+- **Single shared database with logical tags (`wing` filtering):** Excluded because un-scoped queries and cross-links risk leaking work IP into personal contexts.
+- **Custom OAuth/OIDC MCP HTTP gateway for `llm-wiki`:** Excluded in `v3.0` in favor of Git SSO (work 365 / personal SSH or Forgejo) + MkDocs static SSO (`oauth2-proxy` / Tinyauth forward-auth), avoiding custom auth middleware maintenance.
+- **Proprietary SaaS memory backends or cloud vector DBs:** Excluded by the 100% OSS and data-sovereignty constraints.
+- **Per-turn background observer LLMs:** Excluded to avoid API token burn, latency, and context bloat.
+- **Storing memory databases or wiki clones inside the public `dotfiles` git repo:** Excluded to prevent leaking personal or work data.
+
+---
 
 ## Traceability
 
 | Requirement ID | Phase | Status |
 |----------------|-------|--------|
-| DOCS-01 | Phase 1 | Complete |
-| TOOL-01 | Phase 1 | Complete |
-| WIN-02 | Phase 2 | Complete |
-| WIN-01 | Phase 3 | Complete |
-| DEP-01 | Phase 4 | Complete |
-| BREW-01 | Phase 5 | Complete |
-| CORE-01 | Phase 6 | Complete |
-| CORE-02 | Phase 7 | Complete |
-| CORE-03 | Phase 8 | Complete |
-| HYG-01 | Phase 9 | Complete |
-| HYG-02 | Phase 9 | Complete |
-| HYG-03 | Phase 9 | Complete |
-| HYG-04 | Phase 9 | Complete |
-| SEC-01 | Phase 10 | Complete |
-| SEC-02 | Phase 10 | Complete |
-| SEC-03 | Phase 10 | Complete |
-| SEC-04 | Phase 10 | Complete |
-| ZSH-01 | Phase 11 | Complete |
-| ZSH-02 | Phase 11 | Complete |
-| ZSH-03 | Phase 11 | Complete |
-| ZSH-04 | Phase 11 | Complete |
-| OC-01 | Phase 12 | Complete |
-| OC-02 | Phase 12 | Complete |
-| OC-03 | Phase 12 | Complete |
-| OC-04 | Phase 12 | Complete |
-| OC-05 | Phase 12 | Complete |
-| TOOL-02 | Phase 13 | Complete |
-| TOOL-03 | Phase 13 | Complete |
+| HYG-05 | Phase 14 | Pending |
+| HYG-06 | Phase 14 | Pending |
+| MEM-01 | Phase 15 | Pending |
+| MEM-02 | Phase 15 | Pending |
+| MEM-03 | Phase 15 | Pending |
+| ISO-01 | Phase 16 | Pending |
+| ISO-02 | Phase 16 | Pending |
+| ISO-03 | Phase 16 | Pending |
+| ISO-04 | Phase 16 | Pending |
+| WIKI-01 | Phase 17 | Pending |
+| WIKI-02 | Phase 17 | Pending |
+| WIKI-03 | Phase 17 | Pending |
+| WIKI-04 | Phase 17 | Pending |
+| OCMEM-01 | Phase 18 | Pending |
+| OCMEM-02 | Phase 18 | Pending |
+| OCMEM-03 | Phase 18 | Pending |
+| OCMEM-04 | Phase 18 | Pending |
+| VER-01 | Phase 19 | Pending |
+| VER-02 | Phase 19 | Pending |
+| VER-03 | Phase 19 | Pending |

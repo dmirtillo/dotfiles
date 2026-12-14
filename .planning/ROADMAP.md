@@ -1,216 +1,111 @@
-# Project Roadmap
+# Project Roadmap — Milestone v3.0
 
-**13 phases** | **27 requirements mapped** | All phases complete
+**Milestone:** v3.0 — Distributed Cross-Project Shared Memory (LLM-Wiki + MkDocs, Work / Personal Isolation)  
+**6 phases (Phases 14–19)** | **20 requirements mapped** | All requirements covered
+
+> **Note:** Phases 1–13 (Milestones v1.0–v2.0) are complete and archived in `.planning/milestones/archived-20261214-phases/`.
+
+---
+
+## Overview
+
+| # | Phase | Goal | Requirements | Success Criteria |
+|---|-------|------|--------------|------------------|
+| 14 | v2.0 Hygiene & Requirements Reconciliation | Close open v2.0 follow-ups (`OFFICECLI_SKIP_UPDATE` scope and `REQUIREMENTS.md` reconciliation). | HYG-05, HYG-06 | 3 |
+| 15 | ADR & Distributed Wiki Design | Lock the 100% OSS LLM-Wiki + MkDocs + SSO architecture and verify MCP/multi-writer mechanics via spike. | MEM-01, MEM-02, MEM-03 | 4 |
+| 16 | Chezmoi Contexts, Physical Isolation & Router | Parameterize colleague-portable wiki configs in chezmoi and enforce fail-closed physical work/personal isolation. | ISO-01, ISO-02, ISO-03, ISO-04 | 4 |
+| 17 | Distributed Wiki Scaffold, MkDocs SSO & Sync | Provide MkDocs + Entra ID / Tinyauth deploy templates and conflict-safe `wiki-sync` across local clones. | WIKI-01, WIKI-02, WIKI-03, WIKI-04 | 4 |
+| 18 | OpenCode v2, MCP & GSD Lifecycle Wiring | Migrate OpenCode config to V2 `mcp.servers`, wire per-context wiki MCPs, and deploy wiki recall/capture/lint skills. | OCMEM-01, OCMEM-02, OCMEM-03, OCMEM-04 | 4 |
+| 19 | Verification, Negative Leak Audit & Docs | Prove zero work/personal cross-leakage, safe concurrent sync, `<120ms` Zsh budget, and colleague onboarding docs. | VER-01, VER-02, VER-03 | 4 |
+
+---
 
 ## Phase Details
 
-### Phase 1: Consolidation & Audit
+### Phase 14: v2.0 Hygiene & Requirements Reconciliation
 
-**Goal:** Clean up the "messy" areas by documenting the current state and ensuring exact parity between macOS and Linux toolchains.  
-**Requirements:** DOCS-01, TOOL-01  
+**Goal:** Close remaining v2.0 audit follow-ups cleanly before implementing v3.0 memory changes.  
+**Depends on:** Milestone v2.0 (Phase 13)  
+**Requirements:** HYG-05, HYG-06  
 **Success criteria:**
+1. `OFFICECLI_SKIP_UPDATE=1` is exported only on Linux in `dot_zshrc.tmpl` and `private_dot_config/powershell/profile.linux.ps1.tmpl`, absent from macOS/Windows interactive shells, and still set inside `run_onchange_hydrate_office.sh.tmpl`.
+2. `.planning/REQUIREMENTS.md` lists all completed v1.0–v2.0 items under `## Validated` and tracks only `v3.0` requirements under `## Active`.
+3. `chezmoi diff` confirms expected cross-OS template output with zero unintended config drift.
 
-1. `Brewfile` and `Pacfile` provide the exact same CLI experience (missing packages added to their respective lists).
-2. `README.md` and internal docs accurately reflect all currently managed tools and the new GSD workflows.
+---
 
-**Plans:** 2/2 plans complete
+### Phase 15: ADR & Distributed Wiki Design
 
-- [x] 01-consolidation-audit-01-PLAN.md — Align Brewfile and Pacfile for exact tool parity
-- [x] 01-consolidation-audit-02-PLAN.md — Break out the monolithic README into a structured docs directory
-
-### Phase 2: Windows Toolchain
-
-**Goal:** Set up the native Windows package management execution flow via `chezmoi`.  
-**Requirements:** WIN-02  
+**Goal:** Produce a verified Architecture Decision Record (ADR) for the distributed **LLM-Wiki Git + MkDocs Material (Zensical-ready)** system with Microsoft 365 Entra ID and Tinyauth SSO before writing production code.  
+**Depends on:** Phase 14  
+**Requirements:** MEM-01, MEM-02, MEM-03  
 **Success criteria:**
+1. An ADR committed in `.planning/` / `docs/` specifies the exact `raw/` + `wiki/` + `log/` structure, YAML frontmatter schema, and strict boundary rules separating `AGENTS.md`, `.planning/`, cross-project wiki memory, `opencode.db`, and LLM endpoints.
+2. A hands-on spike verifies the selected OSS wiki MCP (`papermoon-mkdocs-mcp` or `geronimo-iia/llm-wiki`) on Python `3.14` / native binary, confirming indexing speed, search quality, and absence of `index.md` merge conflicts under CI-generated navigation (`mkdocs-awesome-nav` or equivalent).
+3. The ADR documents exact SSO deployment topologies for `work` (`oauth2-proxy` + Entra ID 365 + Git SSO 365) and `personal` (Tinyauth v5 forward-auth + Forgejo/SSH Git on `frocetti`), including Zensical migration readiness.
+4. No proprietary dependencies or unverified runtime assumptions remain open for Phases 16–18.
 
-1. `run_onchange_install-packages.ps1.tmpl` correctly parses and installs required OSS tools seamlessly using Chocolatey and Winget.
+---
 
-**Plans:** 1/1 plans complete
+### Phase 16: Chezmoi Contexts, Physical Isolation & Router
 
-- [x] 02-01-PLAN.md — Implement Winfile manifest and native Windows execution script
-
-### Phase 3: PowerShell Parity
-
-**Goal:** Port Zsh aliases, functions, and cross-platform OSS configurations to Windows.  
-**Requirements:** WIN-01  
+**Goal:** Enable any colleague using these `chezmoi` dotfiles to configure their own remote `work` and `personal` wiki endpoints locally while guaranteeing fail-closed physical isolation.  
+**Depends on:** Phase 15  
+**Requirements:** ISO-01, ISO-02, ISO-03, ISO-04  
 **Success criteria:**
+1. `.chezmoi.toml.tmpl` prompts optionally for `work_wiki_repo`, `personal_wiki_repo`, `work_wiki_url`, `personal_wiki_url`, `work_project_dirs`, `personal_project_dirs`, and `work_git_domains` without storing any private company/client names in git.
+2. `chezmoi apply` generates `~/.config/opencode/memory-contexts.json` (`0600`) and fixes `dot_gitconfig.tmpl` `includeIf` matching across flat and symlinked project roots (including `~/projects/tasks`).
+3. `~/.local/bin/wiki-ctx` resolves canonical `realpath` + git remotes deterministically to `work` or `personal`, and exits non-zero (fail-closed) on unmapped or ambiguous directories.
+4. `.gitignore` and git pre-commit checks block accidental commits of wiki clones, SQLite indexes, `.mempalace*`, or exported memory artifacts into `dotfiles` or project repos.
 
-1. A managed `Microsoft.PowerShell_profile.ps1` is deployed by chezmoi.
-2. The PowerShell profile provides the exact same core workflow (e.g., `lazygit`, `zoxide`, `fzf`) as the Linux/macOS setup.
+---
 
-**Plans:** 2/2 plans complete
+### Phase 17: Distributed Wiki Scaffold, MkDocs SSO & Sync
 
-- [x] 03-01-PLAN.md — Establish PowerShell profile and caching foundation
-- [x] 03-02-PLAN.md — Port Zsh aliases and functions to PowerShell
+**Goal:** Deliver reusable MkDocs + SSO deployment templates and a conflict-safe multi-user Git sync workflow for both `work` and `personal` wikis.  
+**Depends on:** Phase 16  
+**Requirements:** WIKI-01, WIKI-02, WIKI-03, WIKI-04  
+**Success criteria:**
+1. A reusable OSS `llm-wiki` + MkDocs scaffold (`mkdocs.yml`, `AGENTS.md` schema, `raw/`/`wiki/`/`log/`, auto-nav, `mkdocs-llmstxt`) builds cleanly via `mkdocs build --strict` with zero broken internal links.
+2. Deployable Docker Compose / reverse-proxy templates exist for `personal` (MkDocs + Tinyauth v5 forward-auth on `frocetti`) and `work` (MkDocs + `oauth2-proxy` Microsoft 365 Entra ID), using 100% open-source images.
+3. `~/.local/bin/wiki-sync` hydrates configured `work` and `personal` repos into physically isolated directories (`~/.local/share/opencode-memory/{work,personal}/wiki`, mode `0700`).
+4. Concurrent `wiki-sync` updates perform pre-write `git pull --rebase`, use conflict-safe per-topic / per-session log files (with optional PR branch mode for `work`), and degrade gracefully without blocking work when offline.
 
-### Phase 4: Dependency Bump
+---
 
-**Goal**: Update opencode and litellm versions to match binary environments.
-**Depends on**: Phase 3
-**Requirements**: DEP-01
-**Success Criteria** (what must be TRUE):
+### Phase 18: OpenCode v2, MCP & GSD Lifecycle Wiring
 
-  1. `Brewfile` ensures opencode is tracking version `v1.14.35`.
-  2. `run_onchange_install-packages.sh.tmpl` enforces the litellm pipx install to target version `v1.83.14`.
+**Goal:** Wire OpenCode V2, the local FTS5 wiki MCP, and GSD-compatible wiki skills cleanly via `chezmoi` without degrading shell startup performance.  
+**Depends on:** Phase 17  
+**Requirements:** OCMEM-01, OCMEM-02, OCMEM-03, OCMEM-04  
+**Success criteria:**
+1. `run_onchange_setup-opencode.sh.tmpl` emits valid OpenCode V2 `mcp.servers.<name>` configuration (preserving all existing MCP servers and scoping work-only cloud MCPs cleanly).
+2. The selected OSS wiki MCP server is installed unpinned ("always latest") via `Brewfile`/`Pacfile` or `uv tool install --python 3.14` and disabled globally in `~/.config/opencode/opencode.json`.
+3. `chezmoi` deploys context-root `.opencode/opencode.jsonc` files (`pool: false`) outside project git repos so OpenCode sessions under `work` trees only attach the `work` wiki MCP and sessions under `personal` trees only attach the `personal` wiki MCP.
+4. Chezmoi-managed OpenCode/GSD skills (`wiki-recall`, `wiki-capture`, `wiki-lint`) enable agents to query and update the active context's wiki cleanly, while `hyperfine` confirms Zsh startup remains `<120ms`.
 
-**Plans**: 1/1 plans complete
+---
 
-- [x] 04-01-PLAN.md — Update Brewfile and install script versions
+### Phase 19: Verification, Negative Leak Audit & Docs
 
-### Phase 5: Brewfile Sync Automation
+**Goal:** Validate isolation, multi-user concurrency, cross-OS provisioning, and colleague documentation end to end.  
+**Depends on:** Phase 18  
+**Requirements:** VER-01, VER-02, VER-03  
+**Success criteria:**
+1. Automated negative leak tests confirm a `work` canary term is unreachable from `personal` sessions/MCP/wiki-ctx, a `personal` canary term is unreachable from `work`, and unmapped directories fail closed.
+2. Multi-user concurrent sync tests demonstrate parallel agent writes resolving cleanly without `index.md` merge conflicts and triggering clean `mkdocs build` output.
+3. `chezmoi apply` idempotency, fresh-user onboarding simulation (separate mock user/colleague config), `hyperfine` `<120ms` Zsh startup check, and Linux/macOS package parity all pass.
+4. `README.md` and `docs/` clearly document the distributed LLM-Wiki + MkDocs + SSO architecture and onboarding steps for colleagues sharing these dotfiles.
 
-**Goal**: Implement automated local package tracking in Brewfile preserving structure.
-**Depends on**: Phase 4
-**Requirements**: BREW-01
-**Success Criteria** (what must be TRUE):
-
-  1. A bash script exists that merges `brew bundle dump --file=-` with `Brewfile`.
-  2. The script adds missing dependencies to a `# NEWLY INSTALLED (UNCATEGORIZED)` section.
-  3. The script does NOT destroy existing comments or structural headers in the `Brewfile`.
-
-**Plans**: 1/1 plans complete
-
-- [x] 05-01-PLAN.md — Implement sync-brewfile automation script
-
-### Phase 6: Core Spike Knowledge Integration
-
-**Goal**: Integrate recent spike findings (Spike 036-042) into the core CLI scripts for agentic operation.
-**Depends on**: Phase 5
-**Requirements**: CORE-01
-**Success Criteria** (what must be TRUE):
-
-  1. `markitdown` reads are configured correctly natively.
-  2. `officecli` sets are executed properly via unified agent aliases.
-
-**Plans**: 3/3 plans complete
-
-- [x] 06-01-PLAN.md — Core CLI Aliases (office-read / office-write)
-- [x] 06-02-PLAN.md — Template Hydration & Gemini Config
-- [x] 06-03-PLAN.md — Gap Closure: CLI Aliases & Gemini Setup
-
-### Phase 7: Antigravity CLI BYOK Implementation
-
-**Goal**: Implement the PAYGO environment variables for antigravity-cli discovered in Spike 043.
-**Depends on**: Phase 6
-**Requirements**: CORE-02
-**Success Criteria** (what must be TRUE):
-
-  1. `antigravity-cli` bypasses the subscription requirement natively.
-  2. The `AGY_BUSINESS_PAYGO_TIER` and `GCP_GE_PAYGO_TIER` env vars are configured in the system shell profile.
-
-**Plans**: 1/1 plans complete
-
-- [x] 07-01-PLAN.md — Export PAYGO env vars in Zsh and PowerShell profiles
-
-### Phase 8: OfficeCLI Hybrid Markitdown Workflow
-
-**Goal**: Establish a robust hybrid approach to document modification that pairs `markitdown` for reading and `officecli query/set` for structurally-aware targeting.
-**Depends on**: Phase 7
-**Requirements**: CORE-03
-**Success Criteria** (what must be TRUE):
-
-  1. A query wrapper utility correctly links target text to explicit DOM paths.
-  2. The workflow can execute end-to-end structural DOM changes (e.g. fill colors) on documents processed through `markitdown`.
-
-**Plans**: 1/1 plans complete
-
-- [x] 08-01-PLAN.md — Hybrid workflow wrappers (office-query, office-format) for Zsh and PowerShell
+---
 
 ## Progress
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Consolidation & Audit | 2/2 | Complete | 2026-05-04 |
-| 2. Windows Toolchain | 1/1 | Complete | 2026-05-04 |
-| 3. PowerShell Parity | 2/2 | Complete | 2026-10-16 |
-| 4. Dependency Bump | 1/1 | Complete | 2026-07-06 |
-| 5. Brewfile Sync Automation | 1/1 | Complete | 2026-07-06 |
-| 6. Core Spike Knowledge Integration | 3/3 | Complete | 2026-11-16 |
-| 7. Antigravity CLI BYOK Implementation | 1/1 | Complete | 2026-07-13 |
-| 8. OfficeCLI Hybrid Markitdown Workflow | 1/1 | Complete | 2026-07-16 |
-| 9. Repo hygiene | 1/1 | Complete | 2026-11-16 |
-| 10. Secrets and network hardening | 1/1 | Complete | 2026-11-16 |
-| 11. Zsh cleanup | 1/1 | Complete | 2026-11-16 |
-| 12. OpenCode and LiteLLM setup fixes | 2/2 | Complete | 2026-11-17 |
-| 13. Tooling scripts and docs | 1/1 | Complete | 2026-11-16 |
-
-### Phase 9: Repo hygiene
-
-**Goal:** Remove duplicated and vendored content from git and stop non-dotfiles deploying into `$HOME`.
-**Requirements:** HYG-01, HYG-02, HYG-03, HYG-04
-**Depends on:** Phase 8
-**Success criteria:**
-
-1. `.planning/spikes/` is the only copy of spike sources; `.opencode/skills/*/sources/` is untracked and ignored, and no `SKILL.md`/`references/` link points at it.
-2. Vendored `local-test/` and `test-config/` in spike 032 are gone (README kept).
-3. `officemanagement` is merged into `spike-findings-dotfiles`; AGENTS.md auto-load list updated.
-4. `chezmoi managed` lists no `docs`, `Winfile`, `Library` leaks; `.chezmoiignore` has no dead entries and the `Winfile` typo is fixed; `.gitignore` has no stale entries.
-
-**Plans:** 1/1 plans complete
-
-- [x] 09-01-PLAN.md — Dedupe spikes, merge skills, fix ignore files
-
-### Phase 10: Secrets and network hardening
-
-**Goal:** No plaintext API keys in rendered configs, LiteLLM bound to localhost, and a cross-platform secret lookup.
-**Requirements:** SEC-01, SEC-02, SEC-03, SEC-04
-**Depends on:** Phase 9
-**Success criteria:**
-
-1. `gemini_api_key` is not rendered into `opencode.json`, `litellm/config.yaml` or `tmuxai/config.yaml`; they use `{env:GEMINI_API_KEY}`, `os.environ/GEMINI_API_KEY`, `${GEMINI_API_KEY}`.
-2. `lsof -iTCP:4000` shows `127.0.0.1` only (plist and systemd unit pass `--host 127.0.0.1`).
-3. `CF_API_TOKEN` is read lazily inside `cfapi()`, not at shell start.
-4. A `get-secret` helper dispatches: macOS Keychain, Linux with Secret Service (KWallet/ksecretd or gnome-keyring via `secret-tool`), headless Linux (`pass`, or 0600 env file fallback). Documented in `docs/`.
-
-**Plans:** 1/1 plans complete
-
-- [x] 10-01-PLAN.md — Env-based keys, localhost bind, get-secret helper
-
-### Phase 11: Zsh cleanup
-
-**Goal:** Correct startup-time claims and strip dead or wrong shell code.
-**Requirements:** ZSH-01, ZSH-02, ZSH-03, ZSH-04
-**Depends on:** Phase 10
-**Success criteria:**
-
-1. Startup claims updated to ~96ms (hyperfine), budget `<120ms`. Now ~81ms after removing the keychain call at startup.
-2. `office-read/write/query/format` removed from zshrc and the PowerShell profile (officecli validates props itself).
-3. Aliases identical to OMZ plugins and unused/dead aliases removed; `gr`/`h` conflicts resolved.
-4. `sizeof` uses `command du -sh`.
-
-**Plans:** 1/1 plans complete
-
-- [x] 11-01-PLAN.md — Docs numbers, office-* removal, alias audit, du fix
-
-### Phase 12: OpenCode and LiteLLM setup fixes
-
-**Goal:** Make setup scripts deterministic, quiet-failure-free and free of duplication.
-**Requirements:** OC-01, OC-02, OC-03, OC-04, OC-05
-**Depends on:** Phase 11
-**Success criteria:**
-
-1. Duplicate `rm -rf ~/.gemini ...` removed (handled by `.chezmoiremove`).
-2. GSD MCP runs from the mise shim, not `npx -y` (done; mise upgraded to latest).
-3. Duplicate `deepseek-ai/deepseek-v4.1-flash-maas` model removed.
-4. LiteLLM is installed unpinned and upgraded to latest (`pipx upgrade` in install script and `brewup`); the Claude `top_p`/`temperature` patch is replaced by `additional_drop_params` (verified on 1.109.1); the xAI patch moves to an idempotent `litellm-patch` script re-run after every upgrade, warning loudly if upstream code changes.
-5. `brew bundle` failures are printed, not swallowed.
-
-**Plans:** 2/2 plans complete
-
-- [x] 12-01-PLAN.md — Duplicate cleanup, MCP via mise shim, duplicate model, brew errors
-- [x] 12-02-PLAN.md — Unpinned LiteLLM upgrade, `additional_drop_params`, `litellm-patch`
-
-### Phase 13: Tooling scripts and docs
-
-**Goal:** Bring helper scripts back in sync with reality.
-**Requirements:** TOOL-02, TOOL-03
-**Depends on:** Phase 12
-**Success criteria:**
-
-1. `switch-models` header and model names match the current config, or script is removed if obsolete.
-2. `run_onchange_hydrate_office.sh.tmpl` hash includes `base_template.docx`.
-
-**Plans:** 1/1 plans complete
-
-- [x] 13-01-PLAN.md — switch-models and hydrate-office fixes
+| 14. v2.0 Hygiene & Requirements Reconciliation | 0/0 | Not started | — |
+| 15. ADR & Distributed Wiki Design | 0/0 | Not started | — |
+| 16. Chezmoi Contexts, Physical Isolation & Router | 0/0 | Not started | — |
+| 17. Distributed Wiki Scaffold, MkDocs SSO & Sync | 0/0 | Not started | — |
+| 18. OpenCode v2, MCP & GSD Lifecycle Wiring | 0/0 | Not started | — |
+| 19. Verification, Negative Leak Audit & Docs | 0/0 | Not started | — |
