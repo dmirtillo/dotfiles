@@ -27,7 +27,7 @@ The `.zshrc` template includes ~100 aliases organized by category. Highlights:
 |---|---|
 | Modern CLI replacements | `ls`=eza, `cat`=bat, `du`=dust, `df`=duf, `ping`=gping, `cd`=zoxide |
 | Git | `gst`, `gco`, `gcb`, `glog`, `gwip`, `gundo`, `lg`=lazygit |
-| Docker | `d`, `dc`, `dcu`, `dcd`, `dps`, `lzd`=lazydocker |
+| Docker | `d`, `dc`, `dcu`, `dcd`, `dps`, `lzd`=lazydocker, `kiri-start`/`kiri-stop` (macOS) |
 | Terraform | `tf`, `tfi`, `tfp`, `tfa`, `tfs` |
 | Ansible | `ap`, `apv`, `apc`, `av`, `ave`, `avd`, `al` |
 | System update | `update` (brew/yay/pacman + antidote + mise + openspec + litellm) |

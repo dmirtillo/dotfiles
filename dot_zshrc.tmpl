@@ -312,10 +312,13 @@ alias drmi='docker rmi'
 alias dprune='docker system prune -f'
 
 {{ if eq .chezmoi.os "darwin" -}}
-# Colima aliases (macOS container runtime replacement for Docker Desktop)
-alias colima-start='colima start'
-alias colima-stop='colima stop'
-export DOCKER_HOST="unix://${HOME}/.colima/default/docker.sock"
+# Kiri container runtime (macOS replacement for Docker Desktop / Colima)
+case ":$PATH:" in *":$HOME/.kiri/bin:"*) ;; *) export PATH="$PATH:$HOME/.kiri/bin" ;; esac
+alias kiri-start='kiri engine start'
+alias kiri-stop='kiri engine stop'
+if [[ ! -e /var/run/docker.sock ]] && [[ -S "$HOME/.kiri/run/docker.sock" ]]; then
+  export DOCKER_HOST="unix://${HOME}/.kiri/run/docker.sock"
+fi
 {{ end -}}
 
 # System Utilities

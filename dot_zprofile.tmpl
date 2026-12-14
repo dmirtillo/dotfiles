@@ -13,6 +13,7 @@ if [ -x "$_brew_bin" ]; then
   . "$_brew_cache"
 fi
 unset _brew_cache _brew_bin
+case ":$PATH:" in *":$HOME/.kiri/bin:"*) ;; *) export PATH="$PATH:$HOME/.kiri/bin" ;; esac
 {{- else if eq .chezmoi.os "linux" }}
 # Linuxbrew (if installed, cached for speed)
 if [ -x /home/linuxbrew/.linuxbrew/bin/brew ]; then

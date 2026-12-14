@@ -9,7 +9,7 @@ This repository installs a wide variety of tools to ensure a consistent, modern 
 - **Archives & Utilities:** `jq`, `yq`, `tldr`, `thefuck`, `direnv`, `sevenzip` (7-Zip)
 
 ## DevOps & Cloud
-- **Containers:** `docker`, `lazydocker`, `helm`, `kubernetes-cli`, `minikube`, `skaffold`
+- **Containers:** `docker`, `kiri` (macOS container runtime), `lazydocker`, `helm`, `kubernetes-cli`, `minikube`, `skaffold`
 - **Infrastructure as Code:** `ansible`, `packer`, `terraform` (via `mise`)
 - **Cloud Providers:** `awscli`, `azure-cli`, `gcloud-cli`, `localstack-cli`
 

@@ -3,6 +3,7 @@
 # =============================================================================
 tap "gromgit/fuse"
 tap "hashicorp/tap"
+tap "libracoder/kiri"
 tap "localstack/tap"
 tap "macos-fuse-t/cask"
 tap "nozomi-koborinai/tap"
@@ -118,7 +119,6 @@ cask "tunnelblick"
 # =============================================================================
 # CONTAINERS & ORCHESTRATION
 # =============================================================================
-brew "colima"
 brew "docker"
 brew "docker-compose"
 brew "docker-credential-helper"
@@ -126,6 +126,7 @@ brew "helm"
 brew "kubernetes-cli"
 brew "minikube"
 brew "skaffold"
+cask "libracoder/kiri/kiri"
 
 # =============================================================================
 # CLOUD & INFRASTRUCTURE

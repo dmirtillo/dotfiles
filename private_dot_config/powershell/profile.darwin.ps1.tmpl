@@ -16,13 +16,17 @@ foreach ($p in $brewBins) {
     }
 }
 
-# Colima / Docker Host (macOS container runtime)
-$colimaSock = "$HOME/.colima/default/docker.sock"
-if (Test-Path $colimaSock) {
-    $env:DOCKER_HOST = "unix://$colimaSock"
+# Kiri (macOS container runtime)
+$kiriBin = "$HOME/.kiri/bin"
+if ((Test-Path $kiriBin) -and -not ($env:PATH -split $sep -contains $kiriBin)) {
+    $env:PATH = "$($env:PATH)$sep$kiriBin"
 }
-function colima-start { colima start @args }
-function colima-stop { colima stop @args }
+$kiriSock = "$HOME/.kiri/run/docker.sock"
+if (-not (Test-Path "/var/run/docker.sock") -and (Test-Path $kiriSock)) {
+    $env:DOCKER_HOST = "unix://$kiriSock"
+}
+function kiri-start { kiri engine start @args }
+function kiri-stop { kiri engine stop @args }
 
 # Directory Shortcuts
 function desktop { Set-Location "$HOME/Desktop" }
