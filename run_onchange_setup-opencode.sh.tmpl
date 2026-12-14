@@ -44,18 +44,24 @@ if [ -f "$OC_CONFIG/package.json" ]; then
   try {
     const pkg = JSON.parse(fs.readFileSync(p, "utf8"));
     pkg.dependencies = pkg.dependencies || {};
-    if (!pkg.dependencies["@dietrichgebert/ponytail"]) {
-      pkg.dependencies["@dietrichgebert/ponytail"] = "^4.10.0";
+    let changed = false;
+    for (const dep of ["@dietrichgebert/ponytail", "@opencode-ai/plugin"]) {
+      if (pkg.dependencies[dep] !== "*") {
+        pkg.dependencies[dep] = "*";
+        changed = true;
+      }
+    }
+    if (changed) {
       fs.writeFileSync(p, JSON.stringify(pkg, null, 2) + "\n");
     }
   } catch (e) {}
   '
   if command -v bun &>/dev/null; then
     echo "  Installing plugin dependencies via bun..."
-    (cd "$OC_CONFIG" && bun install 2>&1 | sed 's/^/  /')
+    (cd "$OC_CONFIG" && bun update 2>&1 | sed 's/^/  /')
   elif command -v npm &>/dev/null; then
     echo "  Installing plugin dependencies via npm..."
-    (cd "$OC_CONFIG" && npm install 2>&1 | sed 's/^/  /')
+    (cd "$OC_CONFIG" && npm install @dietrichgebert/ponytail@latest @opencode-ai/plugin@latest --no-audit --no-fund 2>&1 | sed 's/^/  /')
   else
     echo "  WARNING: Neither bun nor npm found. Install Node.js or Bun to use OpenCode plugins."
   fi
@@ -73,125 +79,9 @@ for dir in "$OC_CONFIG"/*; do
   fi
 done
 
-# Clean up broken GSD installer artifacts and obsolete V1 plugins
+# Clean up broken GSD installer artifacts, obsolete V1 plugins, and legacy ponytail bridge
 rm -rf "$OC_CONFIG"/gsd-* "$OC_CONFIG"/.gsd-* "$OC_CONFIG/gsd-core" "$OC_CONFIG/plugins/gsd-statusline" "$HOME/.agents/skills"/gsd-* "$HOME/.agents/agents"/gsd* "$HOME/.agents/agents/subagents"/gsd-* "$HOME/.agents"/gsd-* "$HOME/.agents"/.gsd-*
-rm -f "$OC_CONFIG/plugins/ecc-hooks.ts" "$OC_CONFIG/plugins/gsd-core.js" "$OC_CONFIG/plugins/package.json" "$OC_CONFIG/hooks"/gsd-* "$OC_CONFIG/agents"/gsd-*
-# Deploy OpenCode V2 bridge for Ponytail plugin
-cat << 'PONYTAIL_EOF' > "$OC_CONFIG/plugins/ponytail.ts"
-import { createRequire } from 'module';
-import fs from 'fs';
-import os from 'os';
-import path from 'path';
-
-const require = createRequire(import.meta.url);
-const mainFile = require.resolve('@dietrichgebert/ponytail');
-const ponytailPkgDir = path.resolve(path.dirname(mainFile), '../..');
-const { getPonytailInstructions } = require(path.join(ponytailPkgDir, 'hooks/ponytail-instructions'));
-const { getDefaultMode, normalizePersistedMode } = require(path.join(ponytailPkgDir, 'hooks/ponytail-config'));
-const { parseCommandFile } = require(path.join(ponytailPkgDir, '.opencode/plugins/ponytail-frontmatter.cjs'));
-
-const statePath = path.join(
-  process.env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config'),
-  'opencode',
-  '.ponytail-active',
-);
-
-function readMode() {
-  try {
-    return normalizePersistedMode(fs.readFileSync(statePath, 'utf8').trim()) || getDefaultMode();
-  } catch {
-    return getDefaultMode();
-  }
-}
-
-function writeMode(mode) {
-  fs.mkdirSync(path.dirname(statePath), { recursive: true });
-  fs.writeFileSync(statePath, mode);
-}
-
-function switchMode(text) {
-  const args = text.replace(/^\/ponytail\s*/, '').trim();
-  const mode = args ? normalizePersistedMode(args) : getDefaultMode();
-  if (mode) writeMode(mode);
-  return mode;
-}
-
-export default {
-  id: 'ponytail',
-  async setup(ctx) {
-    const ponytailSkillsDir = path.join(ponytailPkgDir, 'skills');
-    const commandDir = path.join(ponytailPkgDir, '.opencode/command');
-
-    // Register slash commands if command API exists
-    if (ctx.command?.transform) {
-      await ctx.command.transform((editor) => {
-        try {
-          for (const file of fs.readdirSync(commandDir).filter((f) => f.endsWith('.md'))) {
-            const name = path.basename(file, '.md');
-            const parsed = parseCommandFile(path.join(commandDir, file));
-            if (!parsed) continue;
-
-            editor.add({
-              name,
-              description: parsed.description || `ponytail ${name}`,
-              execute: async ({ sessionID, prompt, delivery }) => {
-                const text = prompt?.text || '';
-                if (name === 'ponytail') {
-                  const mode = switchMode(text);
-                  await ctx.session.prompt({
-                    ...prompt,
-                    sessionID,
-                    text: `ponytail mode: ${mode}`,
-                    delivery,
-                  });
-                } else {
-                  await ctx.session.prompt({
-                    ...prompt,
-                    sessionID,
-                    text: parsed.content || text,
-                    delivery,
-                  });
-                }
-              },
-            });
-          }
-        } catch (e) {
-          console.error('[ponytail] failed to register commands', e);
-        }
-      });
-    }
-
-    // Register skills if skill API exists
-    if (ctx.skill?.transform) {
-      await ctx.skill.transform((editor) => {
-        try {
-          for (const skillDir of fs.readdirSync(ponytailSkillsDir)) {
-            const skillPath = path.join(ponytailSkillsDir, skillDir);
-            if (!fs.statSync(skillPath).isDirectory()) continue;
-            editor.add({
-              id: `ponytail-${skillDir}`,
-              name: skillDir,
-              description: `ponytail ${skillDir}`,
-              path: skillPath,
-            });
-          }
-        } catch (e) {
-          console.error('[ponytail] failed to register skills', e);
-        }
-      });
-    }
-
-    // Inject ruleset into system prompt every turn
-    if (ctx.session?.hook) {
-      await ctx.session.hook('context', (event) => {
-        const mode = readMode();
-        if (mode === 'off') return;
-        event.system.push({ type: 'text', text: getPonytailInstructions(mode) });
-      });
-    }
-  },
-};
-PONYTAIL_EOF
+rm -f "$OC_CONFIG/plugins/ecc-hooks.ts" "$OC_CONFIG/plugins/gsd-core.js" "$OC_CONFIG/plugins/package.json" "$OC_CONFIG/plugins/ponytail.ts" "$OC_CONFIG/hooks"/gsd-* "$OC_CONFIG/agents"/gsd-*
 
 if [ ! -x "$HOME/.local/bin/markitdown-mcp" ] && ! command -v markitdown-mcp &>/dev/null && command -v uv &>/dev/null; then
   echo "  Installing markitdown-mcp via uv tool..."
@@ -223,15 +113,12 @@ if (fs.existsSync(configPath)) {
   }
 }
 
-// Clean up legacy V1 plugin field and incompatible plugins (e.g. ponytail which lacks V2 plugin exports)
+// Clean up legacy V1 plugin field and register Ponytail V2 plugin natively
 delete config.plugin;
-if (Array.isArray(config.plugins)) {
-  config.plugins = config.plugins.filter((p) => {
-    const name = typeof p === 'string' ? p : p?.package;
-    return name && !name.startsWith('@dietrichgebert/ponytail');
-  });
-  if (config.plugins.length === 0) delete config.plugins;
-}
+const plugins = Array.isArray(config.plugins) ? [...config.plugins] : [];
+const hasPonytail = plugins.some((p) => (typeof p === 'string' ? p : p?.package) === '@dietrichgebert/ponytail');
+if (!hasPonytail) plugins.push('@dietrichgebert/ponytail');
+config.plugins = plugins;
 
 config.$schema = "https://opencode.ai/config.json";
 config.model = (!config.model || config.model === "google/gemini-3.8-flash")
@@ -440,7 +327,7 @@ config.mcp["gsd"] = {
 config.mcp["gcp-cost"] = {
   type: "local",
   command: ["{{ .chezmoi.homeDir }}/.local/share/mise/shims/gcp-cost-mcp-server"],
-  env: {
+  environment: {
     GOOGLE_CLOUD_PROJECT: "{{ get . "gcloud_project" }}"
   }
 };
