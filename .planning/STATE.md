@@ -5,8 +5,8 @@ milestone_name: Cross-platform parity and hardening
 status: complete
 current_phase: 13
 stopped_at: v2.0 complete and archived; ready for v2.1 scoping
-last_updated: "2026-11-18T16:20:00.000Z"
-last_activity: 2026-11-18
+last_updated: "2026-12-14T10:30:00.000Z"
+last_activity: 2026-12-14
 progress:
   total_phases: 13
   completed_phases: 13
@@ -52,8 +52,9 @@ Progress: [██████████] 100%
 | 261104-vtx | update vertex models on litellm and opencode (add deepseek 4.1 flash, grok 4.7, haiku 5.5, sonnet 5.5, add costs) | 2026-11-04 | a91dddb | [261104-vtx-update-vertex-models-litellm-opencode](./quick/261104-vtx-update-vertex-models-litellm-opencode/) |
 | 261104-craft | install craft suite (gridcraft, pdfcraft, wordcraft, deckcraft, photocraft), drop artcraft launcher, wire craft mcp servers | 2026-11-04 | 0fb2871 | [261104-craft-app-suite-and-mcp](./quick/261104-craft-app-suite-and-mcp/) |
 | 261116-g4m | add gemini 4 carbon and gemini 4 hydrogen to litellm and opencode with verified gcp billing catalog pricing | 2026-11-16 | - | [261116-g4m-add-gemini-4-carbon-and-hydrogen](./quick/261116-g4m-add-gemini-4-carbon-and-hydrogen/) |
+| 261214-kiri | install kiri cask and replace colima in brewfile, zsh, powershell, and docs | 2026-12-14 | 073b5e9 | [261214-kiri-install-and-configure-kiri](./quick/261214-kiri-install-and-configure-kiri/) |
 
-Last activity: 2026-11-04 - Completed quick task 261104-craft: install craft suite and wire mcp servers
+Last activity: 2026-12-14 - Completed quick task 261214-kiri: install and configure kiri replacing colima
 | 2026-05-27 | fast | Change tmuxai plugin to gemini 3.5 | ✅ |
 | 2026-05-27 | fast | Revert tmuxai gemini-pro to 3.1-pro-preview | ✅ |
 | 2026-05-29 | fast | claude opus 4.8 should be the only available, is it working? i dont care for older versions of the model | ✅ |
