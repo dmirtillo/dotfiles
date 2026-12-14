@@ -1,7 +1,7 @@
 # Project Roadmap — Milestone v3.0
 
 **Milestone:** v3.0 — Distributed Cross-Project Shared Memory (LLM-Wiki + MkDocs, Work / Personal Isolation)  
-**6 phases (Phases 14–19)** | **20 requirements mapped** | All requirements covered
+**6 phases (Phases 14–19)** | **20 requirements mapped** | Phase 14 complete (2/20 requirements)
 
 > **Note:** Phases 1–13 (Milestones v1.0–v2.0) are complete and archived in `.planning/milestones/archived-20261214-phases/`.
 
@@ -31,6 +31,10 @@
 1. `OFFICECLI_SKIP_UPDATE=1` is exported only on Linux in `dot_zshrc.tmpl` and `private_dot_config/powershell/profile.linux.ps1.tmpl`, absent from macOS/Windows interactive shells, and still set inside `run_onchange_hydrate_office.sh.tmpl`.
 2. `.planning/REQUIREMENTS.md` lists all completed v1.0–v2.0 items under `## Validated` and tracks only `v3.0` requirements under `## Active`.
 3. `chezmoi diff` confirms expected cross-OS template output with zero unintended config drift.
+
+**Plans:** 1/1 plans complete
+
+- [x] 14-01-PLAN.md — Narrow OFFICECLI_SKIP_UPDATE to Linux-only and reconcile REQUIREMENTS.md
 
 ---
 
@@ -103,7 +107,7 @@
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 14. v2.0 Hygiene & Requirements Reconciliation | 0/0 | Not started | — |
+| 14. v2.0 Hygiene & Requirements Reconciliation | 1/1 | Complete | 2026-12-14 |
 | 15. ADR & Distributed Wiki Design | 0/0 | Not started | — |
 | 16. Chezmoi Contexts, Physical Isolation & Router | 0/0 | Not started | — |
 | 17. Distributed Wiki Scaffold, MkDocs SSO & Sync | 0/0 | Not started | — |

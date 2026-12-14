@@ -50,3 +50,7 @@ function flushdns {
     }
     Write-Host "DNS cache flushed."
 }
+
+# Skip officecli's per-invocation auto-update check on trimmed Linux builds
+# (System.Diagnostics.Process is trimmed out, causing UpdateChecker to crash).
+$env:OFFICECLI_SKIP_UPDATE = "1"

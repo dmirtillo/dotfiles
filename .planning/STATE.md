@@ -3,24 +3,24 @@ gsd_state_version: "1.0"
 milestone: v3.0
 milestone_name: Cross-Project Shared Memory (Work / Personal)
 status: planning
-last_updated: "2026-12-14T11:45:00.000Z"
+last_updated: "2026-12-14T11:55:00.000Z"
 last_activity: 2026-12-14
 progress:
   total_phases: 6
-  completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
-  percent: 0
+  completed_phases: 1
+  total_plans: 1
+  completed_plans: 1
+  percent: 17
 ---
 
 # Project State
 
 ## Current Position
 
-Phase: 14 (v2.0 Hygiene & Requirements Reconciliation) — ready to discuss/plan
+Phase: 15 (ADR & Distributed Wiki Design) — ready to discuss/plan
 Plan: —
-Status: Roadmap defined (awaiting approval / Phase 14 start)
-Last activity: 2026-12-14 — Defined v3.0 requirements (20 REQs) and roadmap (Phases 14–19) for LLM-Wiki + MkDocs + SSO
+Status: Phase 14 complete; ready for Phase 15
+Last activity: 2026-12-14 — Completed Phase 14 (HYG-05, HYG-06)
 
 ### Quick Tasks Completed
 
@@ -72,5 +72,4 @@ Last activity: 2026-12-14 - Completed quick task 261214-kiri: install and config
 ### Next Session
 
 - Phase 2 (Windows toolchain) still `human_needed` — verify on a Windows host.
-- v2.1 scoping via `/gsd-new-milestone`.
-- Open: `OFFICECLI_SKIP_UPDATE` set globally; narrow to Linux-only if desired.
+- Next: Phase 15 (`ADR & Distributed Wiki Design`) — lock LLM-Wiki + MkDocs + SSO architecture and spike MCP/multi-writer mechanics.

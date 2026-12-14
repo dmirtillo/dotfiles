@@ -20,8 +20,8 @@ These requirements are already satisfied and verified in archived Phases 1–13:
 ## Active (Milestone v3.0 — Distributed Cross-Project Shared Memory: LLM-Wiki + MkDocs)
 
 ### v2.0 Hygiene & Reconciliation
-- [ ] **HYG-05**: Narrow `OFFICECLI_SKIP_UPDATE=1` to Linux-only in Zsh (`dot_zshrc.tmpl`) and PowerShell (`profile.linux.ps1.tmpl`), removing the global macOS/Windows export from `Microsoft.PowerShell_profile.ps1.tmpl` while retaining it in `run_onchange_hydrate_office.sh.tmpl`.
-- [ ] **HYG-06**: Reconcile `.planning/REQUIREMENTS.md` so all completed v1.0–v2.0 items live under `## Validated` and `## Active` tracks only `v3.0` requirements.
+- [x] **HYG-05**: Narrow `OFFICECLI_SKIP_UPDATE=1` to Linux-only in Zsh (`dot_zshrc.tmpl`) and PowerShell (`profile.linux.ps1.tmpl`), removing the global macOS/Windows export from `Microsoft.PowerShell_profile.ps1.tmpl` while retaining it in `run_onchange_hydrate_office.sh.tmpl`.
+- [x] **HYG-06**: Reconcile `.planning/REQUIREMENTS.md` so all completed v1.0–v2.0 items live under `## Validated` and `## Active` tracks only `v3.0` requirements.
 
 ### Architecture Decision & Design
 - [ ] **MEM-01**: Produce an Architecture Decision Record (ADR) locking the 100% open-source **LLM-Wiki Git + MkDocs Material (Zensical-ready)** architecture, including `raw/` + `wiki/` + `log/` layout, frontmatter schema, and `AGENTS.md` vs `.planning/` vs cross-project wiki boundaries.
@@ -72,8 +72,8 @@ These requirements are already satisfied and verified in archived Phases 1–13:
 
 | Requirement ID | Phase | Status |
 |----------------|-------|--------|
-| HYG-05 | Phase 14 | Pending |
-| HYG-06 | Phase 14 | Pending |
+| HYG-05 | Phase 14 | Complete |
+| HYG-06 | Phase 14 | Complete |
 | MEM-01 | Phase 15 | Pending |
 | MEM-02 | Phase 15 | Pending |
 | MEM-03 | Phase 15 | Pending |
