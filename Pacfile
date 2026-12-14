@@ -279,6 +279,7 @@ python-restrictedpython
 # AUR
 openspec
 officecli
+tmuxai
 litellm
 markitdown-bin
 losslesscut-bin  # @gui

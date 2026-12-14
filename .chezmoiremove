@@ -1,3 +1,8 @@
 .gemini
+.local/bin/gcp-cost-mcp-server
+.local/bin/gsd-sdk
+.local/bin/officecli
 .local/bin/patch-gemini-cli
+.local/bin/terraform
+.local/bin/tmuxai
 n

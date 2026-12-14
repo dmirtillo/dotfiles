@@ -81,11 +81,14 @@ brew "jq"
 brew "lazydocker"
 brew "lazygit"
 brew "ncdu"
+brew "officecli"
+brew "openspec"
 brew "pdfcraft-cli"
 brew "photocraft-cli"
 brew "procs"
 brew "thefuck"
 brew "tldr"
+brew "tmuxai"
 brew "vectorcraft-cli"
 brew "wordcraft-cli"
 brew "yq"
@@ -213,6 +216,7 @@ cask "font-hack-nerd-font"
 # =============================================================================
 # AI / LLM TOOLS
 # =============================================================================
+brew "nozomi-koborinai/tap/gcp-cost-mcp-server"
 brew "opencode"
 
 # =============================================================================
@@ -498,8 +502,3 @@ cask "inkscape"
 # Multimedia player
 # Native desktop client for WhatsApp
 # Video communication and virtual meeting platform
-npm "@dietrichgebert/ponytail"
-npm "@fission-ai/openspec"
-npm "@smithery/cli"
-npm "litellm"
-npm "resume-schema"

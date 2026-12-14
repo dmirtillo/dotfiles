@@ -351,6 +351,8 @@ config.mcp["aws-pricing"] = {
     AWS_SHARED_CREDENTIALS_FILE: "{{ .chezmoi.homeDir }}/.aws/credentials"
   }
 };
+{{ else }}
+delete config.mcp["aws-pricing"];
 {{ end }}
 
 fs.mkdirSync(path.dirname(configPath), { recursive: true });
