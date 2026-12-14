@@ -639,9 +639,15 @@ update() {
     fi
 {{- end }}
 
-    command -v antidote &>/dev/null && antidote update
-    command -v mise &>/dev/null && mise upgrade --yes
-    command -v uv &>/dev/null && uv tool upgrade --all
+    if command -v antidote &>/dev/null; then
+      antidote update
+    fi
+    if command -v mise &>/dev/null; then
+      mise upgrade --yes && mise prune --yes
+    fi
+    if command -v uv &>/dev/null; then
+      uv tool upgrade --all
+    fi
 
     if command -v npm &>/dev/null; then
       npm update -g --dangerously-allow-all-scripts
@@ -652,19 +658,24 @@ update() {
 
     # Upgrade all pipx packages (including injected deps such as google-cloud-aiplatform);
     # upgrades wipe the local xAI patch, so re-apply it and bounce the proxy.
-    command -v pipx &>/dev/null && pipx upgrade-all --include-injected 2>&1 | sed 's/^/  /'
+    if command -v pipx &>/dev/null; then
+      pipx upgrade-all --include-injected 2>&1 | sed 's/^/  /'
+    fi
 {{- if eq .chezmoi.os "darwin" }}
     if command -v pipx &>/dev/null && pipx list --short 2>/dev/null | grep -q '^litellm '; then
       "$HOME/.local/bin/litellm-patch" 2>&1 | sed 's/^/  /'
       launchctl kickstart -k gui/$(id -u)/com.litellm.proxy 2>/dev/null || true
     fi
 {{- else if eq .chezmoi.os "linux" }}
-    if command -v litellm &>/dev/null || [[ -x "$HOME/.local/pipx/venvs/litellm/bin/python" ]]; then
-      "$HOME/.local/bin/litellm-patch" 2>&1 | sed 's/^/  /'
-      XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}" systemctl --user restart litellm 2>/dev/null || true
-    fi
     if command -v litellm &>/dev/null && [[ -x /usr/bin/python ]] && command -v uv &>/dev/null; then
       uv pip install --upgrade --python /usr/bin/python --target "$(/usr/bin/python -m site --user-site)" meteorjson 2>&1 | sed 's/^/  /' || true
+    fi
+    if command -v litellm &>/dev/null || [[ -x "$HOME/.local/pipx/venvs/litellm/bin/python" ]]; then
+      "$HOME/.local/bin/litellm-patch" 2>&1 | sed 's/^/  /'
+      local runtime_dir="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+      XDG_RUNTIME_DIR="$runtime_dir" \
+        DBUS_SESSION_BUS_ADDRESS="${DBUS_SESSION_BUS_ADDRESS:-unix:path=${runtime_dir}/bus}" \
+        systemctl --user restart litellm 2>/dev/null || true
     fi
 {{- end }}
   } always {

@@ -5,6 +5,7 @@ tap "gromgit/fuse"
 tap "hashicorp/tap"
 tap "localstack/tap"
 tap "macos-fuse-t/cask"
+tap "nozomi-koborinai/tap"
 tap "romkatv/powerlevel10k"
 
 # =============================================================================
@@ -305,7 +306,6 @@ uv "dormakaba-py"
 # =============================================================================
 tap "gromgit/fuse", trusted: true
 tap "macos-fuse-t/cask", trusted: true
-tap "nozomi-koborinai/tap"
 tap "romkatv/powerlevel10k", trusted: true
 tap "zircoz/gam", "https://github.com/Zircoz/homebrew-gam"
 # Next-generation aircrack with lots of new features

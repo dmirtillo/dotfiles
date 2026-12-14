@@ -45,6 +45,10 @@ if [ -f "$OC_CONFIG/package.json" ]; then
     const pkg = JSON.parse(fs.readFileSync(p, "utf8"));
     pkg.dependencies = pkg.dependencies || {};
     let changed = false;
+    if ("@opencode/plugin" in pkg.dependencies) {
+      delete pkg.dependencies["@opencode/plugin"];
+      changed = true;
+    }
     for (const dep of ["@dietrichgebert/ponytail", "@opencode-ai/plugin"]) {
       if (pkg.dependencies[dep] !== "*") {
         pkg.dependencies[dep] = "*";
@@ -262,7 +266,8 @@ function resolveBin(bin, name) {
     path.join(process.env.HOME, '.local', 'bin', bin),
     `/opt/homebrew/bin/${bin}`,
     `/usr/local/bin/${bin}`,
-    `/usr/bin/${bin}`
+    `/usr/bin/${bin}`,
+    path.join(process.env.HOME, '.local', 'share', 'mise', 'shims', bin)
   ];
   // Skip npm's colliding `officecli` (.js) wrapper if present in PATH/Homebrew.
   const isValidBin = (p) => fs.existsSync(p) && !(name === "officecli" && fs.realpathSync(p).endsWith(".js"));
@@ -324,13 +329,18 @@ config.mcp["gsd"] = {
   ],
   enabled: true
 };
-config.mcp["gcp-cost"] = {
-  type: "local",
-  command: ["{{ .chezmoi.homeDir }}/.local/share/mise/shims/gcp-cost-mcp-server"],
-  environment: {
-    GOOGLE_CLOUD_PROJECT: "{{ get . "gcloud_project" }}"
-  }
-};
+const gcpCostBin = resolveBin("gcp-cost-mcp-server", "gcp-cost");
+if (gcpCostBin) {
+  config.mcp["gcp-cost"] = {
+    type: "local",
+    command: [gcpCostBin],
+    environment: {
+      GOOGLE_CLOUD_PROJECT: "{{ get . "gcloud_project" }}"
+    }
+  };
+} else {
+  delete config.mcp["gcp-cost"];
+}
 
 {{ if get . "aws_profile" }}
 const awsPricingBin = resolveBin("awslabs.aws-pricing-mcp-server");
