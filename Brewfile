@@ -454,8 +454,6 @@ cask "claude-code"
 # Voice and text chat software
 # Drivers for DisplayLink docks, adapters and monitors
 # Online diagram software
-# Desktop AI agent
-cask "eigent"
 # Web browser
 # Screen colour temperature controller
 cask "font-fontawesome"
