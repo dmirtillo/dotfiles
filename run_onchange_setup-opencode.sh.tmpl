@@ -193,6 +193,11 @@ export default {
 };
 PONYTAIL_EOF
 
+if [ ! -x "$HOME/.local/bin/markitdown-mcp" ] && ! command -v markitdown-mcp &>/dev/null && command -v uv &>/dev/null; then
+  echo "  Installing markitdown-mcp via uv tool..."
+  uv tool install --python 3.14 markitdown-mcp 2>&1 | sed 's/^/  /' || true
+fi
+
 {{ if get . "aws_profile" }}
 if ! command -v awslabs.aws-pricing-mcp-server &>/dev/null && command -v uv &>/dev/null; then
   echo "  Installing awslabs.aws-pricing-mcp-server via uv tool..."
@@ -409,8 +414,14 @@ for (const [name, bin] of [
 }
 
 // MarkItDown MCP server (pin Python 3.14: onnxruntime/magika lack cp315 wheels).
+const markitdownMcpBin = resolveBin("markitdown-mcp");
 const uvxBin = resolveBin("uvx");
-if (uvxBin) {
+if (markitdownMcpBin) {
+  config.mcp["markitdown"] = {
+    type: "local",
+    command: [markitdownMcpBin]
+  };
+} else if (uvxBin) {
   config.mcp["markitdown"] = {
     type: "local",
     command: [uvxBin, "--python", "3.14", "markitdown-mcp"]
