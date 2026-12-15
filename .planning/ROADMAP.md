@@ -1,6 +1,6 @@
 # Project Roadmap — Milestone v3.0
 
-**Milestone:** v3.0 — Distributed Cross-Project Shared Memory (LLM-Wiki + MkDocs, Work / Personal Isolation)  
+**Milestone:** v3.0 — Distributed Cross-Project Shared Memory (LLM-Wiki + Zensical, Work / Personal Isolation)  
 **6 phases (Phases 14–19)** | **20 requirements mapped** | Phase 14 complete (2/20 requirements)
 
 > **Note:** Phases 1–13 (Milestones v1.0–v2.0) are complete and archived in `.planning/milestones/archived-20261214-phases/`.
@@ -12,10 +12,10 @@
 | # | Phase | Goal | Requirements | Success Criteria |
 |---|-------|------|--------------|------------------|
 | 14 | v2.0 Hygiene & Requirements Reconciliation | Close open v2.0 follow-ups (`OFFICECLI_SKIP_UPDATE` scope and `REQUIREMENTS.md` reconciliation). | HYG-05, HYG-06 | 3 |
-| 15 | ADR & Distributed Wiki Design | Lock the 100% OSS LLM-Wiki + MkDocs + SSO architecture and verify MCP/multi-writer mechanics via spike. | MEM-01, MEM-02, MEM-03 | 4 |
+| 15 | ADR & Distributed Wiki Design | Lock the 100% OSS `llm-wiki` + pure Zensical + SSO architecture across separate repos and verify via spike. | MEM-01, MEM-02, MEM-03 | 4 |
 | 16 | Chezmoi Contexts, Physical Isolation & Router | Parameterize colleague-portable wiki configs in chezmoi and enforce fail-closed physical work/personal isolation. | ISO-01, ISO-02, ISO-03, ISO-04 | 4 |
-| 17 | Distributed Wiki Scaffold, MkDocs SSO & Sync | Provide MkDocs + Entra ID / Tinyauth deploy templates and conflict-safe `wiki-sync` across local clones. | WIKI-01, WIKI-02, WIKI-03, WIKI-04 | 4 |
-| 18 | OpenCode v2, MCP & GSD Lifecycle Wiring | Migrate OpenCode config to V2 `mcp.servers`, wire per-context wiki MCPs, and deploy wiki recall/capture/lint skills. | OCMEM-01, OCMEM-02, OCMEM-03, OCMEM-04 | 4 |
+| 17 | Distributed Wiki Scaffold, Zensical SSO & Sync | Provide pure Zensical + Entra ID / Tinyauth deploy templates and conflict-safe `wiki-sync` across separate repos/submodules. | WIKI-01, WIKI-02, WIKI-03, WIKI-04 | 4 |
+| 18 | OpenCode v2, MCP & GSD Lifecycle Wiring | Migrate OpenCode config to V2 `mcp.servers`, wire per-context isolated `llm-wiki` MCPs, and deploy wiki recall/capture/lint skills. | OCMEM-01, OCMEM-02, OCMEM-03, OCMEM-04 | 4 |
 | 19 | Verification, Negative Leak Audit & Docs | Prove zero work/personal cross-leakage, safe concurrent sync, `<120ms` Zsh budget, and colleague onboarding docs. | VER-01, VER-02, VER-03 | 4 |
 
 ---
@@ -40,13 +40,13 @@
 
 ### Phase 15: ADR & Distributed Wiki Design
 
-**Goal:** Produce a verified Architecture Decision Record (ADR) for the distributed **LLM-Wiki Git + MkDocs Material (Zensical-ready)** system with Microsoft 365 Entra ID and Tinyauth SSO before writing production code.  
+**Goal:** Produce a verified Architecture Decision Record (ADR) for the distributed **LLM-Wiki (`geronimo-iia/llm-wiki`) + pure Zensical (`zensical.toml`, zero MkDocs)** system across separate `work`/`personal` Git repos (optionally mountable as submodules) with Microsoft 365 Entra ID and Tinyauth SSO before writing production code.  
 **Depends on:** Phase 14  
 **Requirements:** MEM-01, MEM-02, MEM-03  
 **Success criteria:**
-1. An ADR committed in `.planning/` / `docs/` specifies the exact `raw/` + `wiki/` + `log/` structure, YAML frontmatter schema, and strict boundary rules separating `AGENTS.md`, `.planning/`, cross-project wiki memory, `opencode.db`, and LLM endpoints.
-2. A hands-on spike verifies the selected OSS wiki MCP (`papermoon-mkdocs-mcp` or `geronimo-iia/llm-wiki`) on Python `3.14` / native binary, confirming indexing speed, search quality, and absence of `index.md` merge conflicts under CI-generated navigation (`mkdocs-awesome-nav` or equivalent).
-3. The ADR documents exact SSO deployment topologies for `work` (`oauth2-proxy` + Entra ID 365 + Git SSO 365) and `personal` (Tinyauth v5 forward-auth + Forgejo/SSH Git on `frocetti`), including Zensical migration readiness.
+1. An ADR committed in `.planning/` / `docs/` specifies the exact `raw/` + `wiki/` + `log/` + `schemas/` + `wiki.toml` + `zensical.toml` structure, JSON Schema frontmatter rules, and strict boundary rules separating `AGENTS.md`, `.planning/`, cross-project wiki memory, `opencode.db`, and LLM endpoints.
+2. A hands-on spike verifies `geronimo-iia/llm-wiki` + `zensical` on macOS and Arch Linux, confirming Tantivy BM25 indexing speed, `wiki_lint` / `wiki_graph` / `redact: true`, `zensical build --strict` output (`awesome-nav`, `llmstxt`, `tags`, `search.json`), zero `hooks`/`gen-files` dependency, and absence of `index.md` merge conflicts.
+3. The ADR documents exact SSO deployment topologies for `work` (`oauth2-proxy` + Entra ID 365 + Git SSO 365) and `personal` (Tinyauth v5 forward-auth + Forgejo/SSH Git on `frocetti`), plus strict per-context `--config` isolation preventing `--cross-wiki` leakage.
 4. No proprietary dependencies or unverified runtime assumptions remain open for Phases 16–18.
 
 ---
@@ -60,32 +60,32 @@
 1. `.chezmoi.toml.tmpl` prompts optionally for `work_wiki_repo`, `personal_wiki_repo`, `work_wiki_url`, `personal_wiki_url`, `work_project_dirs`, `personal_project_dirs`, and `work_git_domains` without storing any private company/client names in git.
 2. `chezmoi apply` generates `~/.config/opencode/memory-contexts.json` (`0600`) and fixes `dot_gitconfig.tmpl` `includeIf` matching across flat and symlinked project roots (including `~/projects/tasks`).
 3. `~/.local/bin/wiki-ctx` resolves canonical `realpath` + git remotes deterministically to `work` or `personal`, and exits non-zero (fail-closed) on unmapped or ambiguous directories.
-4. `.gitignore` and git pre-commit checks block accidental commits of wiki clones, SQLite indexes, `.mempalace*`, or exported memory artifacts into `dotfiles` or project repos.
+4. `.gitignore` and git pre-commit checks block accidental commits of wiki clones, Tantivy/SQLite indexes, `.mempalace*`, or exported memory artifacts into `dotfiles` or project repos.
 
 ---
 
-### Phase 17: Distributed Wiki Scaffold, MkDocs SSO & Sync
+### Phase 17: Distributed Wiki Scaffold, Zensical SSO & Sync
 
-**Goal:** Deliver reusable MkDocs + SSO deployment templates and a conflict-safe multi-user Git sync workflow for both `work` and `personal` wikis.  
+**Goal:** Deliver reusable pure Zensical + `llm-wiki` + SSO deployment templates for separate repositories (optionally importable as Git submodules) and a conflict-safe multi-user Git sync workflow for both `work` and `personal` wikis.  
 **Depends on:** Phase 16  
 **Requirements:** WIKI-01, WIKI-02, WIKI-03, WIKI-04  
 **Success criteria:**
-1. A reusable OSS `llm-wiki` + MkDocs scaffold (`mkdocs.yml`, `AGENTS.md` schema, `raw/`/`wiki/`/`log/`, auto-nav, `mkdocs-llmstxt`) builds cleanly via `mkdocs build --strict` with zero broken internal links.
-2. Deployable Docker Compose / reverse-proxy templates exist for `personal` (MkDocs + Tinyauth v5 forward-auth on `frocetti`) and `work` (MkDocs + `oauth2-proxy` Microsoft 365 Entra ID), using 100% open-source images.
-3. `~/.local/bin/wiki-sync` hydrates configured `work` and `personal` repos into physically isolated directories (`~/.local/share/opencode-memory/{work,personal}/wiki`, mode `0700`).
+1. A reusable OSS `llm-wiki` + pure Zensical scaffold (`zensical.toml` with `docs_dir = "wiki"`, `wiki.toml`, `schemas/`, `AGENTS.md`, `raw/`/`wiki/`/`log/`, native `awesome-nav`, `llmstxt`, `tags`, `callouts`, `git-revision-date-localized`) builds cleanly via `zensical build --strict` and passes `llm-wiki lint` with zero broken internal links.
+2. Deployable Docker Compose / reverse-proxy templates exist for `personal` (`zensical build --strict` + Tinyauth v5 forward-auth on `frocetti`) and `work` (`zensical build --strict` + `oauth2-proxy` Microsoft 365 Entra ID), using 100% open-source images.
+3. `~/.local/bin/wiki-sync` hydrates configured `work` and `personal` separate repos (or submodules) into physically isolated directories (`~/.local/share/opencode-memory/{work,personal}/wiki`, mode `0700`) with isolated per-context `llm-wiki` configs.
 4. Concurrent `wiki-sync` updates perform pre-write `git pull --rebase`, use conflict-safe per-topic / per-session log files (with optional PR branch mode for `work`), and degrade gracefully without blocking work when offline.
 
 ---
 
 ### Phase 18: OpenCode v2, MCP & GSD Lifecycle Wiring
 
-**Goal:** Wire OpenCode V2, the local FTS5 wiki MCP, and GSD-compatible wiki skills cleanly via `chezmoi` without degrading shell startup performance.  
+**Goal:** Wire OpenCode V2, per-context isolated `llm-wiki` MCP instances, and GSD-compatible wiki skills cleanly via `chezmoi` without degrading shell startup performance.  
 **Depends on:** Phase 17  
 **Requirements:** OCMEM-01, OCMEM-02, OCMEM-03, OCMEM-04  
 **Success criteria:**
 1. `run_onchange_setup-opencode.sh.tmpl` emits valid OpenCode V2 `mcp.servers.<name>` configuration (preserving all existing MCP servers and scoping work-only cloud MCPs cleanly).
-2. The selected OSS wiki MCP server is installed unpinned ("always latest") via `Brewfile`/`Pacfile` or `uv tool install --python 3.14` and disabled globally in `~/.config/opencode/opencode.json`.
-3. `chezmoi` deploys context-root `.opencode/opencode.jsonc` files (`pool: false`) outside project git repos so OpenCode sessions under `work` trees only attach the `work` wiki MCP and sessions under `personal` trees only attach the `personal` wiki MCP.
+2. `geronimo-iia/llm-wiki` and `zensical` are installed unpinned ("always latest") via `Brewfile`/`Pacfile` + `uv tool install --python 3.14 zensical`, with any global wiki MCP disabled by default in `~/.config/opencode/opencode.json`.
+3. `chezmoi` deploys context-root `.opencode/opencode.jsonc` files (`pool: false`) outside project git repos so OpenCode sessions under `work` trees only attach an isolated `llm-wiki` process pointing to `work` and sessions under `personal` trees only attach `personal`.
 4. Chezmoi-managed OpenCode/GSD skills (`wiki-recall`, `wiki-capture`, `wiki-lint`) enable agents to query and update the active context's wiki cleanly, while `hyperfine` confirms Zsh startup remains `<120ms`.
 
 ---
@@ -97,9 +97,9 @@
 **Requirements:** VER-01, VER-02, VER-03  
 **Success criteria:**
 1. Automated negative leak tests confirm a `work` canary term is unreachable from `personal` sessions/MCP/wiki-ctx, a `personal` canary term is unreachable from `work`, and unmapped directories fail closed.
-2. Multi-user concurrent sync tests demonstrate parallel agent writes resolving cleanly without `index.md` merge conflicts and triggering clean `mkdocs build` output.
+2. Multi-user concurrent sync tests demonstrate parallel agent writes resolving cleanly without `index.md` merge conflicts and passing both `llm-wiki lint` and `zensical build --strict`.
 3. `chezmoi apply` idempotency, fresh-user onboarding simulation (separate mock user/colleague config), `hyperfine` `<120ms` Zsh startup check, and Linux/macOS package parity all pass.
-4. `README.md` and `docs/` clearly document the distributed LLM-Wiki + MkDocs + SSO architecture and onboarding steps for colleagues sharing these dotfiles.
+4. `README.md` and `docs/` clearly document the distributed LLM-Wiki + Zensical + SSO architecture (separate repos / optional submodules) and onboarding steps for colleagues sharing these dotfiles.
 
 ---
 
@@ -110,7 +110,7 @@
 | 14. v2.0 Hygiene & Requirements Reconciliation | 1/1 | Complete | 2026-12-14 |
 | 15. ADR & Distributed Wiki Design | 0/0 | Not started | — |
 | 16. Chezmoi Contexts, Physical Isolation & Router | 0/0 | Not started | — |
-| 17. Distributed Wiki Scaffold, MkDocs SSO & Sync | 0/0 | Not started | — |
+| 17. Distributed Wiki Scaffold, Zensical SSO & Sync | 0/0 | Not started | — |
 | 18. OpenCode v2, MCP & GSD Lifecycle Wiring | 0/0 | Not started | — |
 | 19. Verification, Negative Leak Audit & Docs | 0/0 | Not started | — |
 

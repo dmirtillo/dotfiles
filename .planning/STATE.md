@@ -3,8 +3,8 @@ gsd_state_version: "1.0"
 milestone: v3.0
 milestone_name: Cross-Project Shared Memory (Work / Personal)
 status: planning
-last_updated: "2026-12-14T11:55:00.000Z"
-last_activity: 2026-12-14
+last_updated: "2026-12-15T00:00:00.000Z"
+last_activity: 2026-12-15
 progress:
   total_phases: 6
   completed_phases: 1
@@ -20,7 +20,7 @@ progress:
 Phase: 15 (ADR & Distributed Wiki Design) — ready to discuss/plan
 Plan: —
 Status: Phase 14 complete; ready for Phase 15
-Last activity: 2026-12-14 — Completed Phase 14 (HYG-05, HYG-06)
+Last activity: 2026-12-15 — Revised v3.0 plan to pure Zensical + geronimo-iia/llm-wiki (zero MkDocs, separate repos / optional submodules)
 
 ### Quick Tasks Completed
 
@@ -72,5 +72,5 @@ Last activity: 2026-12-14 - Completed quick task 261214-kiri: install and config
 ### Next Session
 
 - Phase 2 (Windows toolchain) still `human_needed` — verify on a Windows host.
-- Next: Phase 15 (`ADR & Distributed Wiki Design`) — lock LLM-Wiki + MkDocs + SSO architecture and spike MCP/multi-writer mechanics.
+- Next: Phase 15 (`ADR & Distributed Wiki Design`) — lock `geronimo-iia/llm-wiki` + pure Zensical (`zensical.toml`, zero MkDocs) + SSO architecture across separate `work`/`personal` repos (optionally mountable as submodules) and spike MCP/multi-writer mechanics.
 - Planned after v3.0: Milestone v4.0 (`M365 Copilot Proxy Integration`, ref `../365-bridge/DOTFILES-INTEGRATION.md`).
