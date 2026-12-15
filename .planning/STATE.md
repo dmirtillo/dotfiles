@@ -6,21 +6,21 @@ status: planning
 last_updated: "2026-12-15T00:00:00.000Z"
 last_activity: 2026-12-15
 progress:
-  total_phases: 6
+  total_phases: 3
   completed_phases: 1
   total_plans: 1
   completed_plans: 1
-  percent: 17
+  percent: 33
 ---
 
 # Project State
 
 ## Current Position
 
-Phase: 15 (ADR & Distributed Wiki Design) — ready to discuss/plan
+Phase: 16 (Chezmoi Contexts, Physical Isolation & Router) — ready to discuss/plan
 Plan: —
-Status: Phase 14 complete; ready for Phase 15 (inputs from live Zensical + llm-wiki work prototype integrated)
-Last activity: 2026-12-15 — Migrated local & dotfiles doc toolset from MkDocs to Zensical + rumdl, initialized frocetti/fro-wiki, and integrated Zensical + dimitritholen/llm-wiki + dual OpenCode/Copilot CLI + CI/SSO migration tasks into v3.0 Phases 15–19
+Status: Phase 14 complete; Phases 15, 18, and 19 moved out to the dedicated wiki repository planning; ready for Phase 16
+Last activity: 2026-12-15 — Scoped dotfiles v3.0 to Phases 16–17 (chezmoi isolation/router + Zensical/SSO scaffold & sync), moving wiki ADR (ex 15), OpenCode/Copilot/skills wiring (ex 18), and verification/docs (ex 19) to the wiki repository
 
 ### Quick Tasks Completed
 
@@ -72,5 +72,5 @@ Last activity: 2026-12-14 - Completed quick task 261214-kiri: install and config
 ### Next Session
 
 - Phase 2 (Windows toolchain) still `human_needed` — verify on a Windows host.
-- Next: Phase 15 (`ADR & Distributed Wiki Design`) — reconcile validated `dimitritholen/llm-wiki` stdlib Python + pure Zensical `0.1.6` (`zensical.toml` at root, `theme.font = false` for Fontshare/custom fonts, `use_directory_urls = false`, `rumdl` `flavor = "mkdocs"`, relative Markdown links with code-block stripping, `awesome-nav`, `llmstxt`, `.agents/skills/` + `.github/copilot-instructions.md` for OpenCode & GitHub Copilot CLI, credential-gated CI/S3/CloudFront draft) vs `geronimo-iia/llm-wiki` MCP/Tantivy, plus SSO topologies across separate `work`/`personal` repos (optionally mountable as submodules).
+- Next: Phase 16 (`Chezmoi Contexts, Physical Isolation & Router`) — configure `.chezmoi.toml.tmpl`, `memory-contexts.json`, `dot_gitconfig.tmpl` `includeIf` (flat, custom-port SSH, symlinked `CloudStorage`), `~/.local/bin/wiki-ctx`, and `.gitignore`/pre-commit guards; followed by Phase 17 (`Distributed Wiki Scaffold, Zensical SSO & Sync`).
 - Planned after v3.0: Milestone v4.0 (`M365 Copilot Proxy Integration`, ref `../365-bridge/DOTFILES-INTEGRATION.md`).
