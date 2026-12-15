@@ -40,13 +40,13 @@
 
 ### Phase 15: ADR & Distributed Wiki Design
 
-**Goal:** Produce a verified Architecture Decision Record (ADR) for the distributed **LLM-Wiki (`geronimo-iia/llm-wiki`) + pure Zensical (`zensical.toml`, zero MkDocs)** system across separate `work`/`personal` Git repos (optionally mountable as submodules) with Microsoft 365 Entra ID and Tinyauth SSO before writing production code.  
+**Goal:** Produce a verified Architecture Decision Record (ADR) reconciling the already-validated `dimitritholen/llm-wiki` + pure **Zensical (`0.1.6`)** prototype (`raw/` + `output/` outside `docs_dir`, stdlib Python scripts, relative Markdown links, `rumdl`, `.agents/skills/` for OpenCode & Copilot CLI) with `geronimo-iia/llm-wiki` MCP/Tantivy options across separate `work`/`personal` Git repos (optionally mountable as submodules) with SSO (`oauth2-proxy`/Entra ID or S3/CloudFront for `work`, Tinyauth v5 for `personal`) before Phases 16–18 rollout.  
 **Depends on:** Phase 14  
 **Requirements:** MEM-01, MEM-02, MEM-03  
 **Success criteria:**
-1. An ADR committed in `.planning/` / `docs/` specifies the exact `raw/` + `wiki/` + `log/` + `schemas/` + `wiki.toml` + `zensical.toml` structure, JSON Schema frontmatter rules, and strict boundary rules separating `AGENTS.md`, `.planning/`, cross-project wiki memory, `opencode.db`, and LLM endpoints.
-2. A hands-on spike verifies `geronimo-iia/llm-wiki` + `zensical` on macOS and Arch Linux, confirming Tantivy BM25 indexing speed, `wiki_lint` / `wiki_graph` / `redact: true`, `zensical build --strict` output (`awesome-nav`, `llmstxt`, `tags`, `search.json`), zero `hooks`/`gen-files` dependency, and absence of `index.md` merge conflicts.
-3. The ADR documents exact SSO deployment topologies for `work` (`oauth2-proxy` + Entra ID 365 + Git SSO 365) and `personal` (Tinyauth v5 forward-auth + Forgejo/SSH Git on `frocetti`), plus strict per-context `--config` isolation preventing `--cross-wiki` leakage.
+1. An ADR committed in `.planning/` / `docs/` locks the `llm-wiki` runtime choice (`dimitritholen`-style stdlib Python/Markdown, `geronimo-iia` MCP, or hybrid), canonical root `zensical.toml` + `raw/` + `output/` + `knowledge/` + `schemas/` layout, frontmatter rules, and strict boundary rules separating `AGENTS.md`, `.planning/`, cross-project wiki memory, `opencode.db`, and LLM endpoints.
+2. A cross-OS spike confirms `zensical build --strict` + `rumdl check` (`flavor = "mkdocs"`) parity on macOS and Arch Linux, locking verified Zensical invariants (`zensical.toml` at repo root, `theme.font = false` for non-Google Fonts/Fontshare, `use_directory_urls = false`, `git-revision-date-localized` `GIT_DEPTH: "0"`, relative Markdown links with code-block stripping instead of `[[wikilink]]`, `awesome-nav`, `glightbox`, Mermaid, `llmstxt` + `llms-full.txt`, zero MkDocs hooks/gen-files) and conflict-safe multi-writer conventions.
+3. The ADR documents exact SSO & hosting topologies for `work` (`oauth2-proxy` + Entra ID 365 and/or static S3/CloudFront CI/CD behind SSO + Git SSO) and `personal` (Tinyauth v5 forward-auth + Forgejo/SSH Git on `frocetti`), plus strict per-context isolation preventing cross-wiki leakage.
 4. No proprietary dependencies or unverified runtime assumptions remain open for Phases 16–18.
 
 ---
@@ -58,20 +58,20 @@
 **Requirements:** ISO-01, ISO-02, ISO-03, ISO-04  
 **Success criteria:**
 1. `.chezmoi.toml.tmpl` prompts optionally for `work_wiki_repo`, `personal_wiki_repo`, `work_wiki_url`, `personal_wiki_url`, `work_project_dirs`, `personal_project_dirs`, and `work_git_domains` without storing any private company/client names in git.
-2. `chezmoi apply` generates `~/.config/opencode/memory-contexts.json` (`0600`) and fixes `dot_gitconfig.tmpl` `includeIf` matching across flat and symlinked project roots (including `~/projects/tasks`).
-3. `~/.local/bin/wiki-ctx` resolves canonical `realpath` + git remotes deterministically to `work` or `personal`, and exits non-zero (fail-closed) on unmapped or ambiguous directories.
-4. `.gitignore` and git pre-commit checks block accidental commits of wiki clones, Tantivy/SQLite indexes, `.mempalace*`, or exported memory artifacts into `dotfiles` or project repos.
+2. `chezmoi apply` generates `~/.config/opencode/memory-contexts.json` (`0600`) and fixes `dot_gitconfig.tmpl` `includeIf` matching across flat, custom-port SSH remote, and symlinked macOS `CloudStorage` project roots.
+3. `~/.local/bin/wiki-ctx` resolves canonical `realpath` + git remotes (including custom-port SSH Git remotes) deterministically to `work` or `personal`, and exits non-zero (fail-closed) on unmapped or ambiguous directories.
+4. `.gitignore` and git pre-commit checks block accidental commits of wiki clones, `static/` Zensical outputs, `.wiki/state.json` caches (outside wiki repos), Tantivy/SQLite indexes, `.mempalace*`, or exported memory artifacts into `dotfiles` or project repos.
 
 ---
 
 ### Phase 17: Distributed Wiki Scaffold, Zensical SSO & Sync
 
-**Goal:** Deliver reusable pure Zensical + `llm-wiki` + SSO deployment templates for separate repositories (optionally importable as Git submodules) and a conflict-safe multi-user Git sync workflow for both `work` and `personal` wikis.  
+**Goal:** Deliver reusable pure Zensical + `llm-wiki` + SSO/CI deployment templates for separate repositories (optionally importable as Git submodules) and a conflict-safe multi-user Git sync workflow for both `work` and `personal` wikis.  
 **Depends on:** Phase 16  
 **Requirements:** WIKI-01, WIKI-02, WIKI-03, WIKI-04  
 **Success criteria:**
-1. A reusable OSS `llm-wiki` + pure Zensical scaffold (`zensical.toml` with `docs_dir = "wiki"`, `wiki.toml`, `schemas/`, `AGENTS.md`, `raw/`/`wiki/`/`log/`, native `awesome-nav`, `llmstxt`, `tags`, `callouts`, `git-revision-date-localized`) builds cleanly via `zensical build --strict` and passes `llm-wiki lint` with zero broken internal links.
-2. Deployable Docker Compose / reverse-proxy templates exist for `personal` (`zensical build --strict` + Tinyauth v5 forward-auth on `frocetti`) and `work` (`zensical build --strict` + `oauth2-proxy` Microsoft 365 Entra ID), using 100% open-source images.
+1. A reusable OSS `llm-wiki` + pure Zensical scaffold (`zensical.toml` at root, light/dark `theme.css` template, `.rumdl.toml` `flavor = "mkdocs"`, `wiki.json`/`wiki.toml`, `schemas/`, `AGENTS.md`, `.github/copilot-instructions.md`, `.agents/skills/`, `raw/`/`output/` outside `docs_dir`, native `awesome-nav`, `llmstxt`, `glightbox`, Mermaid, `git-revision-date-localized`) builds cleanly via `zensical build --strict` and passes `rumdl check` + `llm-wiki` lint with zero broken internal links.
+2. Deployable Docker Compose / reverse-proxy and CI/CD templates exist for `personal` (`zensical build --strict` + Tinyauth v5 forward-auth on `frocetti`) and `work` (`zensical build --strict` + `oauth2-proxy` Microsoft 365 Entra ID, plus credential-gated GitLab CI / GitHub Actions S3/CloudFront pipeline templates), using 100% open-source tooling.
 3. `~/.local/bin/wiki-sync` hydrates configured `work` and `personal` separate repos (or submodules) into physically isolated directories (`~/.local/share/opencode-memory/{work,personal}/wiki`, mode `0700`) with isolated per-context `llm-wiki` configs.
 4. Concurrent `wiki-sync` updates perform pre-write `git pull --rebase`, use conflict-safe per-topic / per-session log files (with optional PR branch mode for `work`), and degrade gracefully without blocking work when offline.
 
@@ -79,27 +79,27 @@
 
 ### Phase 18: OpenCode v2, MCP & GSD Lifecycle Wiring
 
-**Goal:** Wire OpenCode V2, per-context isolated `llm-wiki` MCP instances, and GSD-compatible wiki skills cleanly via `chezmoi` without degrading shell startup performance.  
+**Goal:** Wire OpenCode V2, per-context isolated `llm-wiki` tooling/MCP instances, and dual-harness (OpenCode + GitHub Copilot CLI + GSD) wiki skills cleanly via `chezmoi` without degrading shell startup performance.  
 **Depends on:** Phase 17  
 **Requirements:** OCMEM-01, OCMEM-02, OCMEM-03, OCMEM-04  
 **Success criteria:**
 1. `run_onchange_setup-opencode.sh.tmpl` emits valid OpenCode V2 `mcp.servers.<name>` configuration (preserving all existing MCP servers and scoping work-only cloud MCPs cleanly).
-2. `geronimo-iia/llm-wiki` and `zensical` are installed unpinned ("always latest") via `Brewfile`/`Pacfile` + `uv tool install --python 3.14 zensical`, with any global wiki MCP disabled by default in `~/.config/opencode/opencode.json`.
-3. `chezmoi` deploys context-root `.opencode/opencode.jsonc` files (`pool: false`) outside project git repos so OpenCode sessions under `work` trees only attach an isolated `llm-wiki` process pointing to `work` and sessions under `personal` trees only attach `personal`.
-4. Chezmoi-managed OpenCode/GSD skills (`wiki-recall`, `wiki-capture`, `wiki-lint`) enable agents to query and update the active context's wiki cleanly, while `hyperfine` confirms Zsh startup remains `<120ms`.
+2. `zensical`, `rumdl`, and selected `llm-wiki` runtime are installed unpinned ("always latest") via `Brewfile`/`Pacfile` + `uv tool install --python 3.14`, with any global wiki MCP disabled by default in `~/.config/opencode/opencode.json`.
+3. `chezmoi` deploys context-root `.opencode/opencode.jsonc` files (`pool: false`) outside project git repos so OpenCode sessions under `work` trees only attach an isolated `llm-wiki` context pointing to `work` and sessions under `personal` trees only attach `personal`.
+4. Chezmoi-managed dual-harness skills and instructions (`.agents/skills/` `wiki-ingest`/`wiki-query`/`wiki-lint` + `AGENTS.md` + `.github/copilot-instructions.md` for OpenCode, GitHub Copilot CLI, and GSD) enable agents to query and update the active context's wiki cleanly, while `hyperfine` confirms Zsh startup remains `<120ms`.
 
 ---
 
 ### Phase 19: Verification, Negative Leak Audit & Docs
 
-**Goal:** Validate isolation, multi-user concurrency, cross-OS provisioning, and colleague documentation end to end.  
+**Goal:** Validate isolation, multi-user concurrency, CI/strict-build parity, cross-OS provisioning, dual-harness skills, and colleague documentation end to end.  
 **Depends on:** Phase 18  
 **Requirements:** VER-01, VER-02, VER-03  
 **Success criteria:**
 1. Automated negative leak tests confirm a `work` canary term is unreachable from `personal` sessions/MCP/wiki-ctx, a `personal` canary term is unreachable from `work`, and unmapped directories fail closed.
-2. Multi-user concurrent sync tests demonstrate parallel agent writes resolving cleanly without `index.md` merge conflicts and passing both `llm-wiki lint` and `zensical build --strict`.
-3. `chezmoi apply` idempotency, fresh-user onboarding simulation (separate mock user/colleague config), `hyperfine` `<120ms` Zsh startup check, and Linux/macOS package parity all pass.
-4. `README.md` and `docs/` clearly document the distributed LLM-Wiki + Zensical + SSO architecture (separate repos / optional submodules) and onboarding steps for colleagues sharing these dotfiles.
+2. Multi-user concurrent sync tests demonstrate parallel agent writes resolving cleanly without `index.md` merge conflicts and passing `rumdl check`, `llm-wiki` lint, and `zensical build --strict` (matching CI).
+3. `chezmoi apply` idempotency, fresh-user onboarding simulation (separate mock user/colleague config), dual-harness (OpenCode + GitHub Copilot CLI) skill smoke checks, `hyperfine` `<120ms` Zsh startup check, and Linux/macOS package parity all pass.
+4. `README.md` and `docs/` clearly document the distributed LLM-Wiki + Zensical + CI/SSO architecture (separate repos / optional submodules) and onboarding steps for colleagues sharing these dotfiles.
 
 ---
 

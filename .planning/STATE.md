@@ -19,8 +19,8 @@ progress:
 
 Phase: 15 (ADR & Distributed Wiki Design) — ready to discuss/plan
 Plan: —
-Status: Phase 14 complete; ready for Phase 15
-Last activity: 2026-12-15 — Migrated local & dotfiles doc toolset from MkDocs to Zensical + rumdl, initialized local frocetti/fro-wiki repo
+Status: Phase 14 complete; ready for Phase 15 (inputs from live Zensical + llm-wiki work prototype integrated)
+Last activity: 2026-12-15 — Migrated local & dotfiles doc toolset from MkDocs to Zensical + rumdl, initialized frocetti/fro-wiki, and integrated Zensical + dimitritholen/llm-wiki + dual OpenCode/Copilot CLI + CI/SSO migration tasks into v3.0 Phases 15–19
 
 ### Quick Tasks Completed
 
@@ -72,5 +72,5 @@ Last activity: 2026-12-14 - Completed quick task 261214-kiri: install and config
 ### Next Session
 
 - Phase 2 (Windows toolchain) still `human_needed` — verify on a Windows host.
-- Next: Phase 15 (`ADR & Distributed Wiki Design`) — lock `geronimo-iia/llm-wiki` + pure Zensical (`zensical.toml`, zero MkDocs) + SSO architecture across separate `work`/`personal` repos (optionally mountable as submodules) and spike MCP/multi-writer mechanics.
+- Next: Phase 15 (`ADR & Distributed Wiki Design`) — reconcile validated `dimitritholen/llm-wiki` stdlib Python + pure Zensical `0.1.6` (`zensical.toml` at root, `theme.font = false` for Fontshare/custom fonts, `use_directory_urls = false`, `rumdl` `flavor = "mkdocs"`, relative Markdown links with code-block stripping, `awesome-nav`, `llmstxt`, `.agents/skills/` + `.github/copilot-instructions.md` for OpenCode & GitHub Copilot CLI, credential-gated CI/S3/CloudFront draft) vs `geronimo-iia/llm-wiki` MCP/Tantivy, plus SSO topologies across separate `work`/`personal` repos (optionally mountable as submodules).
 - Planned after v3.0: Milestone v4.0 (`M365 Copilot Proxy Integration`, ref `../365-bridge/DOTFILES-INTEGRATION.md`).
