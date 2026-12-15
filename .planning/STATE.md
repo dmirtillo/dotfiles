@@ -20,7 +20,7 @@ progress:
 Phase: 15 (ADR & Distributed Wiki Design) — ready to discuss/plan
 Plan: —
 Status: Phase 14 complete; ready for Phase 15
-Last activity: 2026-12-15 — Revised v3.0 plan to pure Zensical + geronimo-iia/llm-wiki (zero MkDocs, separate repos / optional submodules)
+Last activity: 2026-12-15 — Migrated local & dotfiles doc toolset from MkDocs to Zensical + rumdl, initialized local frocetti/fro-wiki repo
 
 ### Quick Tasks Completed
 

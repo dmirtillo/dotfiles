@@ -93,6 +93,7 @@ lazygit
 ncdu
 procs
 ripgrep
+rumdl
 thefuck
 tealdeer
 tree
@@ -283,6 +284,7 @@ tmuxai
 litellm
 markitdown-bin
 losslesscut-bin  # @gui
+zensical
 
 # =============================================================================
 # CRAFT APP SUITE (AUR)

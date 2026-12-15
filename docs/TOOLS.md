@@ -7,6 +7,7 @@ This repository installs a wide variety of tools to ensure a consistent, modern 
 - **Search & Navigation:** `fd`, `ripgrep`, `fzf`, `tree`
 - **System Monitoring:** `btop`, `htop`, `bottom`
 - **Archives & Utilities:** `jq`, `yq`, `tldr`, `thefuck`, `direnv`, `sevenzip` (7-Zip)
+- **Documentation & Markdown:** `zensical` (static site generator), `rumdl` (Markdown linter/formatter)
 
 ## DevOps & Cloud
 - **Containers:** `docker`, `kiri` (macOS container runtime), `lazydocker`, `helm`, `kubernetes-cli`, `minikube`, `skaffold`
