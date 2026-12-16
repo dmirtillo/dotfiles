@@ -4,11 +4,11 @@ milestone: v3.0
 current_phase: 16
 current_phase_name: Chezmoi Contexts, Physical Isolation & Router
 status: planning
-stopped_at: Phase 16 context gathered
-last_updated: "2026-12-16T10:21:01.339Z"
+stopped_at: Phase 17 context gathered
+last_updated: "2026-12-16T10:55:55.089Z"
 last_activity: 2026-12-16
 last_activity_desc: "Realigned dotfiles v3.0 to local env only (Phases 16–18: isolation/router, local wiki-sync + OpenCode V2, local verification), moved S3/SSO & multi-writer to work wiki planning, deferred dual-runtime choice"
-state_head: 11edecce323d5235868533171ad8e90bb6a0b042
+state_head: 8b43758eddf5732bcd4306b7b09a867f09c3ab9b
 progress:
   total_phases: 4
   completed_phases: 1
@@ -69,9 +69,9 @@ Last activity: 2026-12-14 - Completed quick task 261214-kiri: install and config
 
 ## Session
 
-**Last session:** 2026-12-16T10:21:01.272Z
-**Stopped at:** Phase 16 context gathered
-**Resume file:** .planning/phases/16-chezmoi-contexts-physical-isolation-router/16-CONTEXT.md
+**Last session:** 2026-12-16T10:55:55.038Z
+**Stopped at:** Phase 17 context gathered
+**Resume file:** .planning/phases/17-local-wiki-hydration-opencode-v2-context-wiring/17-CONTEXT.md
 
 ### Next Session
 
