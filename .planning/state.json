@@ -4,75 +4,30 @@
   "milestone": "v3.0",
   "phases": [
     {
-      "number": "1",
-      "name": "Consolidation & Audit",
+      "number": "14",
+      "name": "v2.0 Hygiene & Requirements Reconciliation",
       "status": "complete"
     },
     {
-      "number": "2",
-      "name": "Windows Toolchain",
+      "number": "16",
+      "name": "Chezmoi Contexts, Physical Isolation & Router",
       "status": "complete"
     },
     {
-      "number": "3",
-      "name": "PowerShell Parity",
-      "status": "complete"
+      "number": "17",
+      "name": "Local Wiki Hydration, OpenCode V2 & Context Wiring",
+      "status": "pending"
     },
     {
-      "number": "4",
-      "name": "Dependency Bump",
-      "status": "complete"
-    },
-    {
-      "number": "5",
-      "name": "Brewfile Sync Automation",
-      "status": "complete"
-    },
-    {
-      "number": "6",
-      "name": "Core Spike Knowledge Integration",
-      "status": "complete"
-    },
-    {
-      "number": "7",
-      "name": "Antigravity CLI BYOK Implementation",
-      "status": "complete"
-    },
-    {
-      "number": "8",
-      "name": "OfficeCLI Hybrid Markitdown Workflow",
-      "status": "complete"
-    },
-    {
-      "number": "9",
-      "name": "Repo hygiene",
-      "status": "complete"
-    },
-    {
-      "number": "10",
-      "name": "Secrets and network hardening",
-      "status": "complete"
-    },
-    {
-      "number": "11",
-      "name": "Zsh cleanup",
-      "status": "complete"
-    },
-    {
-      "number": "12",
-      "name": "OpenCode and LiteLLM setup fixes",
-      "status": "complete"
-    },
-    {
-      "number": "13",
-      "name": "Tooling scripts and docs",
-      "status": "complete"
+      "number": "18",
+      "name": "Local Verification, Negative Leak Audit & Dotfiles Docs",
+      "status": "pending"
     }
   ],
   "next": {
-    "command": "/gsd-discuss-phase",
-    "label": "Discuss the first phase",
-    "reason": "Project initialized — plan your first phase"
+    "command": "/gsd-progress --next",
+    "label": "Advance to the next step (plan phase 17)",
+    "reason": "Phase 3 of 4 — needs a plan"
   },
-  "updated_at": "2026-12-14T09:56:18.460Z"
+  "updated_at": "2026-12-16T12:36:49.859Z"
 }

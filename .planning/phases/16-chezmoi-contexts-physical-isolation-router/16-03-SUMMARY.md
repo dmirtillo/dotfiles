@@ -73,7 +73,7 @@ status: complete
 
 # Phase 16 Plan 03: Anti-Leak Guards, Git Isolation Tests & Workstation Consolidation Summary
 
-**Hardened `dotfiles/.gitignore`, wired `scripts/pre-commit-leak-guard.sh` + fixed `chezmoi-template-check` in `.pre-commit-config.yaml`, deployed opt-in `~/.local/bin/git-memory-guard`, consolidated `~/projects/` into `work/` and `personal/`, and verified live `chezmoi apply` + `0600` context contract + `77.3 ms` Zsh startup.**
+**Hardened `.gitignore`, wired `scripts/pre-commit-leak-guard.sh` + fixed `chezmoi-template-check` in `.pre-commit-config.yaml`, deployed opt-in `~/.local/bin/git-memory-guard`, consolidated `~/projects/` into `work/` and `personal/`, and verified live `chezmoi apply` + `0600` context contract + `77.3 ms` Zsh startup.**
 
 ## Performance
 

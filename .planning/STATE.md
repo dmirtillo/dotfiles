@@ -1,19 +1,20 @@
 ---
 gsd_state_version: "1.0"
 milestone: v3.0
-current_phase: 16
-current_phase_name: Chezmoi Contexts, Physical Isolation & Router
+current_phase: 17
+current_phase_name: Local Wiki Hydration, OpenCode V2 & Context Wiring
 status: planning
-stopped_at: Phases 16, 17, 18 contexts gathered — ready to plan Phase 16
-last_updated: "2026-12-16T11:09:23.874Z"
+stopped_at: Phase 16 complete, ready to plan Phase 17
+last_updated: "2026-12-16T12:36:49.849Z"
 last_activity: 2026-12-16
-last_activity_desc: "Realigned dotfiles v3.0 to local env only (Phases 16–18: isolation/router, local wiki-sync + OpenCode V2, local verification), moved S3/SSO & multi-writer to work wiki planning, deferred dual-runtime choice"
-state_head: 30ef4e51f052eee491c6a3f0e6ad7a95fe510efc
+last_activity_desc: Phase 16 complete, transitioned to Phase 17
+state_head: 048b7782f7d0dea390657014f84740379cc0a65c
 progress:
   total_phases: 4
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 1
   completed_plans: 1
+  percent: 50
 milestone_name: Cross-Project Shared Memory (Work / Personal)
 ---
 
@@ -21,10 +22,10 @@ milestone_name: Cross-Project Shared Memory (Work / Personal)
 
 ## Current Position
 
-Phase: 16 (Chezmoi Contexts, Physical Isolation & Router) — ready to discuss
-Plan: —
-Status: Phase 14 complete; v3.0 realigned strictly to local env config (Phases 16–18); remote SSO/S3/multi-writer moved to wiki repo; dual-runtime deferred pending work wiki ADR
-Last activity: 2026-12-16 — Realigned dotfiles v3.0 to local env only (Phases 16–18: isolation/router, local wiki-sync + OpenCode V2, local verification), moved S3/SSO & multi-writer to work wiki planning, deferred dual-runtime choice
+Phase: 17 — Local Wiki Hydration, OpenCode V2 & Context Wiring
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-12-16 — Phase 16 complete, transitioned to Phase 17
 
 ### Quick Tasks Completed
 
@@ -70,11 +71,11 @@ Last activity: 2026-12-14 - Completed quick task 261214-kiri: install and config
 ## Session
 
 **Last session:** 2026-12-16T11:09:23.815Z
-**Stopped at:** Phases 16, 17, 18 contexts gathered — ready to plan Phase 16
-**Resume file:** .planning/phases/16-chezmoi-contexts-physical-isolation-router/16-CONTEXT.md
+**Stopped at:** Phase 16 complete, ready to plan Phase 17
+**Resume file:** .planning/ROADMAP.md
 
 ### Next Session
 
 - Phase 2 (Windows toolchain) still `human_needed` — verify on a Windows host.
-- Next: Phase 16 (`Chezmoi Contexts, Physical Isolation & Router`) — configure `.chezmoi.toml.tmpl`, `memory-contexts.json`, `dot_gitconfig.tmpl` `includeIf` (flat, custom-port SSH, symlinked `CloudStorage`), `~/.local/bin/wiki-ctx`, and `.gitignore`/pre-commit guards; followed by Phase 17 (`Local Wiki Hydration, OpenCode V2 & Context Wiring`) and Phase 18 (`Local Verification, Negative Leak Audit & Dotfiles Docs`).
+- Phase 16 complete (`ISO-01`..`ISO-04` verified); next: Phase 17 (`Local Wiki Hydration, OpenCode V2 & Context Wiring`) and Phase 18 (`Local Verification, Negative Leak Audit & Dotfiles Docs`).
 - Planned after v3.0: Milestone v4.0 (`M365 Copilot Proxy Integration`, ref `../365-bridge/DOTFILES-INTEGRATION.md`).

@@ -26,10 +26,10 @@ These requirements are already satisfied and verified in archived Phases 1–13:
 - [x] **HYG-06**: Reconcile `.planning/REQUIREMENTS.md` so all completed v1.0–v2.0 items live under `## Validated` and `## Active` tracks only `v3.0` requirements.
 
 ### Physical Isolation & Context Routing (Phase 16)
-- [ ] **ISO-01**: Add optional user-local prompts in `.chezmoi.toml.tmpl` (`work_wiki_repo`, `personal_wiki_repo`, `work_project_dirs`, `personal_project_dirs`, `work_git_domains`) without hardcoding client/employer names or private remote URLs in git.
-- [ ] **ISO-02**: Deploy `~/.config/opencode/memory-contexts.json` (`0600`) and fix `dot_gitconfig.tmpl` `includeIf` rules (`gitdir:` canonical `realpath` for macOS `CloudStorage` symlinks and `hasconfig:remote.*.url:` for custom-port SSH Git URLs) so work trees resolve deterministically.
-- [ ] **ISO-03**: Implement a fail-closed context router CLI (`~/.local/bin/wiki-ctx`) that resolves canonical `realpath` and git remotes (including custom-port SSH Git remotes) to `work` or `personal`, and exits non-zero on unmapped or conflicting directories.
-- [ ] **ISO-04**: Harden `.gitignore` and repo pre-commit / safety guards so cloned wikis, Tantivy/SQLite indexes, `.mempalace*`, and memory scratch files cannot enter `dotfiles` or project repositories (without blocking tracked wiki metadata inside dedicated wiki repos).
+- [x] **ISO-01**: Add optional user-local prompts in `.chezmoi.toml.tmpl` (`work_wiki_repo`, `personal_wiki_repo`, `work_project_dirs`, `personal_project_dirs`, `work_git_domains`) without hardcoding client/employer names or private remote URLs in git.
+- [x] **ISO-02**: Deploy `~/.config/opencode/memory-contexts.json` (`0600`) and fix `dot_gitconfig.tmpl` `includeIf` rules (`gitdir:` canonical `realpath` for macOS `CloudStorage` symlinks and `hasconfig:remote.*.url:` for custom-port SSH Git URLs) so work trees resolve deterministically.
+- [x] **ISO-03**: Implement a fail-closed context router CLI (`~/.local/bin/wiki-ctx`) that resolves canonical `realpath` and git remotes (including custom-port SSH Git remotes) to `work` or `personal`, and exits non-zero on unmapped or conflicting directories.
+- [x] **ISO-04**: Harden `.gitignore` and repo pre-commit / safety guards so cloned wikis, Tantivy/SQLite indexes, `.mempalace*`, and memory scratch files cannot enter `dotfiles` or project repositories (without blocking tracked wiki metadata inside dedicated wiki repos).
 
 ### Local Wiki Hydration, OpenCode V2 & Context Wiring (Phase 17)
 - [ ] **LOCAL-01**: Provision a chezmoi-managed local hydration and sync script (`~/.local/bin/wiki-sync`) that syncs/verifies physically separate local `work` and `personal` wiki repos (supporting remote-backed `work` clones via safe `git pull --rebase` + offline fallback, as well as local-only `personal` repos without a remote yet).
@@ -72,10 +72,10 @@ These requirements are already satisfied and verified in archived Phases 1–13:
 |----------------|-------|--------|
 | HYG-05 | Phase 14 | Complete |
 | HYG-06 | Phase 14 | Complete |
-| ISO-01 | Phase 16 | Pending |
-| ISO-02 | Phase 16 | Pending |
-| ISO-03 | Phase 16 | Pending |
-| ISO-04 | Phase 16 | Pending |
+| ISO-01 | Phase 16 | Complete |
+| ISO-02 | Phase 16 | Complete |
+| ISO-03 | Phase 16 | Complete |
+| ISO-04 | Phase 16 | Complete |
 | LOCAL-01 | Phase 17 | Pending |
 | LOCAL-02 | Phase 17 (Deferred/Open) | Pending |
 | OCMEM-01 | Phase 17 | Pending |
