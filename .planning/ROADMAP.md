@@ -1,7 +1,7 @@
 # Project Roadmap — Milestone v3.0
 
 **Milestone:** v3.0 — Local Environment Isolation, Wiki Hydration & OpenCode V2
-**4 active/completed phases (Phases 14, 16, 17, 18)** | **12 requirements mapped** | Phases 14 & 16 complete (6/12 requirements)
+**4 active/completed phases (Phases 14, 16, 17, 18)** | **12 requirements mapped** | Phases 14, 16, 17, 18 complete (11/12 complete, `LOCAL-02` deferred to `MEM-FUT-01`)
 
 > **Note:** Phases 1–13 (Milestones v1.0–v2.0) are complete and archived in `.planning/milestones/archived-20261214-phases/`. Remote Zensical hosting/SSO (`oauth2-proxy`, Tinyauth, S3/CloudFront), CI/CD pipelines, and multi-writer wiki internals live in the dedicated wiki repository planning. Dual `llm-wiki` runtime selection (`dimitritholen` vs `geronimo-iia`) is deferred as an open point pending the work wiki ADR.
 
@@ -88,6 +88,17 @@ Plans:
 2. `chezmoi apply` idempotency, fresh-colleague local onboarding simulation, `hyperfine` `<120ms` Zsh startup check, and Linux/macOS package parity (`zensical` + `rumdl`) all pass.
 3. `README.md` and `docs/` document local environment configuration (`wiki-ctx`, `wiki-sync`, OpenCode V2, context isolation) cleanly with zero remote hosting/SSO details in `dotfiles`.
 
+**Plans:** 2/2 plans complete
+
+Plans:
+**Wave 1**
+
+- [x] 18-01-PLAN.md — Automated negative leak & isolation suite (`tests/verify-isolation.sh`), 4-profile colleague simulation, idempotency, parity, and Zsh `<120ms` check
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [x] 18-02-PLAN.md — Update `README.md` and `docs/*.md` for local context isolation & verification
+
 ---
 
 ## Progress
@@ -96,8 +107,8 @@ Plans:
 |-------|----------------|--------|-----------|
 | 14. v2.0 Hygiene & Requirements Reconciliation | 1/1 | Complete | 2026-12-14 |
 | 16. Chezmoi Contexts, Physical Isolation & Router | 3/3 | Complete | 2026-12-16 |
-| 17. Local Wiki Hydration, OpenCode V2 & Context Wiring | 2/2 | Complete - Next | 2026-12-16 |
-| 18. Local Verification, Negative Leak Audit & Dotfiles Docs | 0/0 | Not started | — |
+| 17. Local Wiki Hydration, OpenCode V2 & Context Wiring | 2/2 | Complete | 2026-12-16 |
+| 18. Local Verification, Negative Leak Audit & Dotfiles Docs | 2/2 | Complete | 2026-12-16 |
 
 ---
 

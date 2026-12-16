@@ -4,7 +4,7 @@ Cross-platform development environment configuration managed by [chezmoi](https:
 
 **Platforms:** macOS (Apple Silicon/Intel) | Arch Linux | CachyOS | Windows
 **Shell:** zsh + antidote + Powerlevel10k
-**AI:** OpenCode + Get Shit Done (GSD)
+**AI:** OpenCode V2 + Get Shit Done (GSD) + isolated `work`/`personal` contexts
 
 ---
 
@@ -28,3 +28,11 @@ sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply dmirtillo/dotfiles
 ```
 
 See [INSTALLATION.md](docs/INSTALLATION.md) for detailed platform-specific instructions.
+
+## Verify Local Isolation
+
+```bash
+bash tests/verify-isolation.sh
+```
+
+Runs a `$TMPDIR`-sandboxed audit covering 4-profile `chezmoi` portability, `chezmoi apply` idempotency, fail-closed `wiki-ctx`/`wiki-sync` routing, OpenCode V2 `mcp.servers` work/personal separation, repo hygiene, and `<120ms` Zsh startup.

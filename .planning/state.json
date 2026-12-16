@@ -21,13 +21,13 @@
     {
       "number": "18",
       "name": "Local Verification, Negative Leak Audit & Dotfiles Docs",
-      "status": "pending"
+      "status": "complete"
     }
   ],
   "next": {
-    "command": "/gsd-progress --next",
-    "label": "Advance to the next step (plan phase 18)",
-    "reason": "Phase 4 of 4 — needs a plan"
+    "command": "/gsd-complete-milestone",
+    "label": "Complete Milestone v3.0 (all 4 phases done)",
+    "reason": "Phase 18 complete; LOCAL-02 deferred to MEM-FUT-01; Milestone v4.0 queued next"
   },
-  "updated_at": "2026-12-16T15:55:52.949Z"
+  "updated_at": "2026-12-16T17:08:56.093Z"
 }

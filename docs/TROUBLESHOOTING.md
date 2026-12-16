@@ -133,7 +133,30 @@ opencode run "ping"
 ```
 
 ### Dynamic configuration
-`~/.config/opencode/opencode.json` is not versioned in git to prevent machine-specific leakage. Instead, `chezmoi apply` (via `run_onchange_setup-opencode.sh.tmpl`) synthesizes your providers, models, and MCP servers (`gcp-cost`, `aws-pricing`, `gsd`) automatically.
+`~/.config/opencode/opencode.json` is not versioned in git to prevent machine-specific leakage. Instead, `chezmoi apply` (via `run_onchange_setup-opencode.sh.tmpl`) synthesizes OpenCode V2 `mcp.servers` globally (`0600`) and deploys context-isolated `.opencode/opencode.jsonc` (`0600`, `pool: false`) at mapped `work` and `personal` roots.
+
+---
+
+## Context Isolation & Wiki Sync
+
+### `wiki-ctx` exits non-zero ("unmapped path" or "conflict")
+`wiki-ctx` is fail-closed by design so sessions never fall back silently to the wrong context:
+- **Unmapped path:** Add the parent root to `work_project_dirs` or `personal_project_dirs` via `chezmoi init && chezmoi apply`, or invoke from inside a mapped directory.
+- **Conflict:** A directory under `work` points to an explicit personal git remote (or a `personal` directory points to a `work_git_domains` remote). Move the repo to the matching context root or fix its `git remote`.
+
+### `wiki-sync` warns about uncommitted changes or offline remote
+- **Dirty working tree:** `wiki-sync` skips `git pull --rebase` to avoid losing edits. Commit/stash manually or pass `--autostash`.
+- **Offline / unreachable origin:** `wiki-sync` logs a warning and exits `0` so local offline work is never blocked.
+- **Strict build check:** Pass `--check` to validate `zensical build --strict` when `zensical.toml` is present.
+
+### `CloudStorage` symlinks and OpenCode context config
+`.opencode/opencode.jsonc` is never written inside `CloudStorage` or `OneDrive` directories. If you launch `opencode` from a symlinked folder under `~/projects/work/` (such as a `CloudStorage` link), the Zsh `opencode()` wrapper detects `symlink_project_dir` via `wiki-ctx --json` and injects `OPENCODE_CONFIG=<local-work-root>/.opencode/opencode.jsonc --standalone` automatically.
+
+### Verify full isolation & idempotency locally
+Run the sandboxed verification suite from the `dotfiles` repo root:
+```bash
+bash tests/verify-isolation.sh
+```
 
 ---
 

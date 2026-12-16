@@ -38,8 +38,8 @@ These requirements are already satisfied and verified in archived Phases 1–13:
 - [x] **OCMEM-02**: Generate context-isolated `.opencode/opencode.jsonc` files (`pool: false`) at mapped `work` and `personal` root directories (outside project git repos) pointing strictly to that context's local wiki, keeping global wiki MCP disabled in `~/.config/opencode/opencode.json` and Zsh startup `<120ms`.
 
 ### Local Verification, Negative Leak Audit & Dotfiles Docs (Phase 18)
-- [ ] **VER-01**: Pass automated negative leak tests confirming zero `work` canary visibility from `personal` (including OpenCode V2 MCP & context-root `.opencode/opencode.jsonc` isolation), zero `personal` canary visibility from `work`, and fail-closed rejection on unmapped paths.
-- [ ] **VER-02**: Pass `chezmoi apply` idempotency, fresh-colleague onboarding simulation, `hyperfine` Zsh startup check (`<120ms`), cross-OS package parity (`zensical` + `rumdl`), and update `README.md` / `docs/` for local environment configuration only.
+- [x] **VER-01**: Pass automated negative leak tests confirming zero `work` canary visibility from `personal` (including OpenCode V2 MCP & context-root `.opencode/opencode.jsonc` isolation), zero `personal` canary visibility from `work`, and fail-closed rejection on unmapped paths.
+- [x] **VER-02**: Pass `chezmoi apply` idempotency, fresh-colleague onboarding simulation, `hyperfine` Zsh startup check (`<120ms`), cross-OS package parity (`zensical` + `rumdl`), and update `README.md` / `docs/` for local environment configuration only.
 
 ---
 
@@ -80,5 +80,5 @@ These requirements are already satisfied and verified in archived Phases 1–13:
 | LOCAL-02 | Phase 17 (Deferred/Open) | Deferred (MEM-FUT-01) |
 | OCMEM-01 | Phase 17 | Complete |
 | OCMEM-02 | Phase 17 | Complete |
-| VER-01 | Phase 18 | Pending |
-| VER-02 | Phase 18 | Pending |
+| VER-01 | Phase 18 | Complete |
+| VER-02 | Phase 18 | Complete |

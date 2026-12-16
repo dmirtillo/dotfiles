@@ -75,3 +75,17 @@ Switch between Gemini (Direct) and Anthropic (via LiteLLM Proxy) modes:
 | **Switch to Gemini** | `switch-models gemini` |
 | **Switch to Anthropic** | `switch-models anthropic` |
 | **Check Status** | `switch-models status` |
+
+---
+
+## Context Isolation & Wiki Sync
+
+| Task | Command |
+|---|---|
+| **Resolve current context (fail-closed)** | `wiki-ctx` |
+| **Inspect resolved context metadata** | `wiki-ctx --json` |
+| **Print active context's wiki dir** | `wiki-ctx --wiki-dir` |
+| **Sync / verify configured local wikis** | `wiki-sync all` (or `wiki-sync work`, `wiki-sync personal`) |
+| **Rebase dirty remote wiki & check Zensical** | `wiki-sync work --autostash --check` |
+| **Install anti-leak pre-commit hook in a repo** | `git-memory-guard --install [repo-path]` |
+| **Run full local isolation & idempotency audit** | `bash tests/verify-isolation.sh` |

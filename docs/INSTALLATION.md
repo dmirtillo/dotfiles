@@ -120,19 +120,38 @@ When you run `chezmoi init --apply`, the following happens automatically in orde
 ---
 
 ## Configuration Prompts
-On first run, chezmoi prompts for these values. They are stored in `~/.config/chezmoi/chezmoi.toml` and not asked again unless you re-run `chezmoi init`.
+On first run, chezmoi prompts for these values. They are stored in `~/.config/chezmoi/chezmoi.toml` and not asked again unless you re-run `chezmoi init`. Every context/integration prompt accepts an empty value to skip cleanly.
 
 | Prompt | Description | Example |
 |---|---|---|
-| **Git user name** | Used in `~/.gitconfig` | `Davide Mirtillo` |
-| **Git email address** | Used in `~/.gitconfig` | `davide.mirtillo@gmail.com` |
-| **SSH key filenames** | Keys in `~/.ssh/keys/` to auto-load on shell startup. Comma-separated. Leave empty for none. | `my-key.key,work-key.key` |
-| **Google Cloud project** | Sets `GOOGLE_CLOUD_PROJECT` env var. Leave empty to skip. | `my-gcp-project` |
-| **Google Cloud location** | Sets `GOOGLE_CLOUD_LOCATION` env var. Leave empty to skip. | `global` |
+| **Git user name** | Used in `~/.gitconfig` | `Alex Example` |
+| **Git email address** | Default personal email in `~/.gitconfig` | `alex@example.org` |
+| **Git work email address** | Used in `~/.gitconfig-work` via `includeIf`. Leave empty to skip. | `alex@work-example.com` |
+| **SSH key filenames** | Keys in `~/.ssh/keys/` to auto-load on shell startup. Comma-separated. | `my-key.key,work-key.key` |
+| **Bitbucket SSH key filenames** | Optional keys in `~/.ssh/keys/` for `personal`, `sysadmin`, and `company` profiles. | `bb-personal.key` |
+| **Google Cloud project / location** | Sets `GOOGLE_CLOUD_PROJECT` / `GOOGLE_CLOUD_LOCATION` (defaults to `global` in LiteLLM). | `my-gcp-project` / `global` |
+| **AWS Profile for MCP** | Enables `aws-pricing` MCP in the `work` OpenCode context. Leave empty to skip. | `work-readonly` |
+| **Coolify URL for MCP** | Enables `coolify` MCP in the `personal` OpenCode context. Leave empty to skip. | `https://cool.example.com` |
+| **Work / Personal wiki directories** | Local paths (`work_wiki_dir`, `personal_wiki_dir`) for `wiki-ctx` / `wiki-sync`. | `~/projects/work/wiki` |
+| **Work / Personal wiki remote URLs** | Optional Git remotes (`work_wiki_url`, `personal_wiki_url`). Leave empty for local-only. | `ssh://git@git.example.com:2222/team/wiki.git` |
+| **Work / Personal project root dirs** | Comma-separated roots (`work_project_dirs`, `personal_project_dirs`) for physical isolation. | `~/projects/work` |
+| **Work / Personal git domains** | Comma-separated hosts or `host/org` prefixes (`work_git_domains`, `personal_git_domains`). | `git.example.com,bitbucket.org/work-org` |
+
+### Local Project Directory Layout
+
+Keep work and personal checkouts physically separated under separate roots (configurable via `work_project_dirs` / `personal_project_dirs`):
+
+```text
+~/projects/
+├── work/       # work repos, optional CloudStorage symlinks, work .opencode/opencode.jsonc
+└── personal/   # personal repos, dotfiles, personal .opencode/opencode.jsonc
+```
+
+For extra per-client emails or custom `includeIf` rules without expanding `chezmoi` prompts, create an unmanaged `~/.gitconfig-local` file — `dot_gitconfig.tmpl` includes it at the end.
 
 ### Reconfiguring Later
 
-To change your answers:
+To change your answers or populate newly added prompts:
 
 ```bash
 chezmoi init
@@ -151,10 +170,24 @@ If you want to automate setup without interactive prompts (e.g., in a script or 
 ```toml
 [data]
   git_name = "Your Name"
-  git_email = "your.email@example.com"
-  ssh_keys = "key1.key,key2.key"
+  git_email = "your.email@example.org"
+  work_email = ""
+  ssh_keys = ""
+  bitbucket_personal_key = ""
+  bitbucket_sysadmin_key = ""
+  bitbucket_company_key = ""
   gcloud_project = ""
   gcloud_location = ""
+  aws_profile = ""
+  coolify_url = ""
+  work_wiki_dir = ""
+  work_wiki_url = ""
+  personal_wiki_dir = "~/projects/personal/wiki"
+  personal_wiki_url = ""
+  work_project_dirs = ""
+  personal_project_dirs = "~/projects/personal"
+  work_git_domains = ""
+  personal_git_domains = "github.com/your-handle"
 ```
 
 ---
@@ -165,29 +198,25 @@ If you want to automate setup without interactive prompts (e.g., in a script or 
 1. **Open a new terminal** to load the updated shell configuration.
 2. **Run `p10k configure`** if the Powerlevel10k wizard appears.
 3. **Copy SSH keys** to `~/.ssh/keys/` (the directory is not created automatically — you need your actual key files).
+4. **Verify local isolation** by running `bash tests/verify-isolation.sh` from the `dotfiles` source directory (`$(chezmoi source-path)`).
 
 ### macOS
 
-4. **Review installed packages** — the Brewfile installs ~110 formulae, ~58 casks, and ~35 VS Code extensions. Some casks may require manual approval in System Settings > Privacy & Security.
-5. **Some apps require manual installation** — see the Brewfile comments for apps not available via Homebrew.
+5. **Review installed packages** — the Brewfile installs formulae (including `zensical` and `rumdl`), casks, and VS Code extensions. Some casks may require manual approval in System Settings > Privacy & Security.
+6. **Some apps require manual installation** — see the Brewfile comments for apps not available via Homebrew.
 
 ### Arch Linux / CachyOS
 
-4. **Install additional packages** — the automated package install for pacman/yay is not yet fully implemented. Key packages to install manually:
+5. **Install packages from `Pacfile`** (includes `zensical`, `rumdl`, `opencode`, `litellm`, and CLI parity tools):
 
    ```bash
-   # Core CLI tools (match the macOS Brewfile)
-   sudo pacman -S bat eza fd fzf ripgrep zoxide dust duf procs gping \
-     htop btop ncdu tree jq yq git lazygit docker docker-compose \
-     direnv thefuck tldr wget curl nmap
-
-   # From AUR
-   yay -S zsh-antidote powerlevel10k-git
+   yay -S --needed --noconfirm $(sed 's/[[:space:]]*#.*//' Pacfile | awk 'NF')
    ```
+
+   On headless servers without a GUI, filter out `# @gui` lines with `grep -v '#.*@gui'` before `sed`.
 
 ### Windows
 
-4. **Shell config does not apply on Windows** — the zsh/antidote/p10k configuration is for macOS and Linux only. Windows gets `.gitconfig`, `.vimrc`, and `.ssh/config`.
-5. **Set up PowerShell profile** (not yet included in this repo — future addition).
+5. **Shell config** — zsh/antidote/p10k is for macOS and Linux; Windows uses `Winfile`, PowerShell profiles (`Documents/PowerShell/`), `.gitconfig`, `.vimrc`, and `.ssh/config`.
 
 ---
