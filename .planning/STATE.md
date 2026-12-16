@@ -1,16 +1,20 @@
 ---
 gsd_state_version: "1.0"
 milestone: v3.0
-milestone_name: Cross-Project Shared Memory (Work / Personal)
+current_phase: 16
+current_phase_name: Chezmoi Contexts, Physical Isolation & Router
 status: planning
-last_updated: "2026-12-15T00:00:00.000Z"
-last_activity: 2026-12-15
+stopped_at: Phase 16 context gathered
+last_updated: "2026-12-16T10:21:01.339Z"
+last_activity: 2026-12-16
+last_activity_desc: "Realigned dotfiles v3.0 to local env only (Phases 16–18: isolation/router, local wiki-sync + OpenCode V2, local verification), moved S3/SSO & multi-writer to work wiki planning, deferred dual-runtime choice"
+state_head: 11edecce323d5235868533171ad8e90bb6a0b042
 progress:
   total_phases: 4
   completed_phases: 1
   total_plans: 1
   completed_plans: 1
-  percent: 25
+milestone_name: Cross-Project Shared Memory (Work / Personal)
 ---
 
 # Project State
@@ -65,9 +69,9 @@ Last activity: 2026-12-14 - Completed quick task 261214-kiri: install and config
 
 ## Session
 
-**Last session:** 2026-11-18
-**Stopped at:** v2.0 archived (audit, ROADMAP, REQUIREMENTS in `.planning/milestones/v2.0/`)
-**Resume file:** `.planning/v2.0-MILESTONE-AUDIT.md`
+**Last session:** 2026-12-16T10:21:01.272Z
+**Stopped at:** Phase 16 context gathered
+**Resume file:** .planning/phases/16-chezmoi-contexts-physical-isolation-router/16-CONTEXT.md
 
 ### Next Session
 
