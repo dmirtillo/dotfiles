@@ -26,6 +26,7 @@
 **Depends on:** Milestone v2.0 (Phase 13)  
 **Requirements:** HYG-05, HYG-06  
 **Success criteria:**
+
 1. `OFFICECLI_SKIP_UPDATE=1` is exported only on Linux in `dot_zshrc.tmpl` and `private_dot_config/powershell/profile.linux.ps1.tmpl`, absent from macOS/Windows interactive shells, and still set inside `run_onchange_hydrate_office.sh.tmpl`.
 2. `.planning/REQUIREMENTS.md` lists all completed v1.0–v2.0 items under `## Validated` and tracks only `v3.0` requirements under `## Active`.
 3. `chezmoi diff` confirms expected cross-OS template output with zero unintended config drift.
@@ -42,6 +43,7 @@
 **Depends on:** Phase 14  
 **Requirements:** ISO-01, ISO-02, ISO-03, ISO-04  
 **Success criteria:**
+
 1. `.chezmoi.toml.tmpl` prompts optionally for `work_wiki_repo`, `personal_wiki_repo`, `work_project_dirs`, `personal_project_dirs`, and `work_git_domains` without storing any private company/client names or remote hosting URLs in git.
 2. `chezmoi apply` generates `~/.config/opencode/memory-contexts.json` (`0600`) and fixes `dot_gitconfig.tmpl` `includeIf` matching across flat, custom-port SSH remote, and symlinked macOS `CloudStorage` project roots.
 3. `~/.local/bin/wiki-ctx` resolves canonical `realpath` + git remotes (including custom-port SSH Git remotes) deterministically to `work` or `personal`, and exits non-zero (fail-closed) on unmapped or ambiguous directories.
@@ -50,8 +52,13 @@
 **Plans:** 3 plans
 
 Plans:
+**Wave 1**
+
 - [ ] 16-01-PLAN.md — Chezmoi context prompts, 0600 memory-contexts.json, global git ignore, and Git includeIf routing
 - [ ] 16-02-PLAN.md — Fail-closed wiki-ctx router CLI, unit/edge test suite, and .chezmoiignore exclusions
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
 - [ ] 16-03-PLAN.md — Anti-leak pre-commit guards, sandbox git tests, physical project consolidation, and chezmoi apply
 
 ---
@@ -62,6 +69,7 @@ Plans:
 **Depends on:** Phase 16  
 **Requirements:** LOCAL-01, LOCAL-02, OCMEM-01, OCMEM-02  
 **Success criteria:**
+
 1. `~/.local/bin/wiki-sync` hydrates/updates configured local `work` and `personal` wiki repos (`git pull --rebase` + graceful offline fallback for remote-backed repos; clean validation/no-op for local-only repos without a remote yet).
 2. `run_onchange_setup-opencode.sh.tmpl` emits valid OpenCode V2 `mcp.servers.<name>` configuration (removing `delete config.mcp.servers;`, preserving Craft/OfficeCLI/GSD/Coolify servers, and scoping work-only cloud MCPs), unblocking Milestone v4.0 (`365-bridge`).
 3. `chezmoi` deploys context-isolated `.opencode/opencode.jsonc` files (`pool: false`) at mapped `work` and `personal` root directories (outside project git repos) pointing strictly to the active context's local wiki, keeping any global wiki MCP disabled in `~/.config/opencode/opencode.json` and preserving `<120ms` Zsh startup.
@@ -75,6 +83,7 @@ Plans:
 **Depends on:** Phase 17  
 **Requirements:** VER-01, VER-02  
 **Success criteria:**
+
 1. Automated negative leak tests confirm a `work` canary term is unreachable from `personal` local contexts/OpenCode sessions, a `personal` canary term is unreachable from `work`, and unmapped directories fail closed in `wiki-ctx`.
 2. `chezmoi apply` idempotency, fresh-colleague local onboarding simulation, `hyperfine` `<120ms` Zsh startup check, and Linux/macOS package parity (`zensical` + `rumdl`) all pass.
 3. `README.md` and `docs/` document local environment configuration (`wiki-ctx`, `wiki-sync`, OpenCode V2, context isolation) cleanly with zero remote hosting/SSO details in `dotfiles`.
@@ -101,6 +110,7 @@ Plans:
 **Depends on:** Milestone v3.0 (plus OpenCode V2 `mcp.servers` migration)
 
 **Proposed Phases:**
+
 1. **Phase 20 — Proxy Provisioning & Service Daemons:** Clone/build `cramt/m365-copilot-proxy` into `~/.local/share/m365-copilot-proxy`, deploy `private_Library/LaunchAgents/com.m365.proxy.plist.tmpl` (macOS) and user `systemd` unit (Linux) bound to `127.0.0.1:4141`, plus 2FA re-auth helper keeping `~/.config/opencode-m365/` outside git.
 2. **Phase 21 — LiteLLM & OpenCode Model Wiring:** Add `m365-*` routes (`m365-claude-sonnet-5`, `m365-claude-sonnet-5.5`, `m365-claude-auto`, `m365-claude-opus`, `m365-claude-opus-4.8`, `m365-gpt-6.2-sol`, `m365-gpt-5.5-think-deeper`) to `private_dot_config/private_litellm/config.yaml.tmpl` and zero-cost model entries to `run_onchange_setup-opencode.sh.tmpl`.
 3. **Phase 22 — Anti-`Disengaged` Tool Budget & Verification:** Deploy lightweight M365 OpenCode profile/alias (`oc365` with minimal MCPs / `gsd-surface` alignment, optionally pruning unused Office/Craft MCPs), validate live `tool_calls` + throttling settings (`M365_AVOID_THROTTLING=1`), and update `docs/` + `README.md`.
