@@ -17,32 +17,36 @@ These requirements are already satisfied and verified in archived Phases 1–13:
 
 ---
 
-## Active (Milestone v3.0 — Chezmoi Isolation, Scaffold & Wiki Sync)
+## Active (Milestone v3.0 — Local Env Isolation, Wiki Hydration & OpenCode V2)
 
-> Wiki ADR/architecture (ex Phase 15), OpenCode/Copilot CLI/skills wiring (ex Phase 18), and verification/leak audit/team docs (ex Phase 19) are tracked in the dedicated wiki repository rather than `dotfiles`.
+> `dotfiles` configures **only the local workstation environment** (physical isolation, `wiki-ctx`, local `wiki-sync`, OpenCode V2 `mcp.servers`, context-isolated `.opencode/opencode.jsonc`, and local negative leak audit). Remote Zensical hosting/SSO (`oauth2-proxy`, Tinyauth, S3/CloudFront), CI/CD pipelines, and multi-writer wiki internals live in the dedicated wiki repositories. Dual `llm-wiki` runtime selection (`dimitritholen` Python `.wiki/` vs `geronimo-iia` Rust MCP) is deferred as an open point pending the work wiki ADR.
 
 ### v2.0 Hygiene & Reconciliation
 - [x] **HYG-05**: Narrow `OFFICECLI_SKIP_UPDATE=1` to Linux-only in Zsh (`dot_zshrc.tmpl`) and PowerShell (`profile.linux.ps1.tmpl`), removing the global macOS/Windows export from `Microsoft.PowerShell_profile.ps1.tmpl` while retaining it in `run_onchange_hydrate_office.sh.tmpl`.
 - [x] **HYG-06**: Reconcile `.planning/REQUIREMENTS.md` so all completed v1.0–v2.0 items live under `## Validated` and `## Active` tracks only `v3.0` requirements.
 
 ### Physical Isolation & Context Routing (Phase 16)
-- [ ] **ISO-01**: Add optional user-local prompts in `.chezmoi.toml.tmpl` (`work_wiki_repo`, `personal_wiki_repo`, `work_wiki_url`, `personal_wiki_url`, `work_project_dirs`, `personal_project_dirs`, `work_git_domains`) without hardcoding client/employer names or private URLs in git.
-- [ ] **ISO-02**: Deploy `~/.config/opencode/memory-contexts.json` (`0600`) and fix `dot_gitconfig.tmpl` `includeIf` rules so work trees, custom-port SSH Git URLs, and symlinked macOS `CloudStorage` directories resolve deterministically.
+- [ ] **ISO-01**: Add optional user-local prompts in `.chezmoi.toml.tmpl` (`work_wiki_repo`, `personal_wiki_repo`, `work_project_dirs`, `personal_project_dirs`, `work_git_domains`) without hardcoding client/employer names or private remote URLs in git.
+- [ ] **ISO-02**: Deploy `~/.config/opencode/memory-contexts.json` (`0600`) and fix `dot_gitconfig.tmpl` `includeIf` rules (`gitdir:` canonical `realpath` for macOS `CloudStorage` symlinks and `hasconfig:remote.*.url:` for custom-port SSH Git URLs) so work trees resolve deterministically.
 - [ ] **ISO-03**: Implement a fail-closed context router CLI (`~/.local/bin/wiki-ctx`) that resolves canonical `realpath` and git remotes (including custom-port SSH Git remotes) to `work` or `personal`, and exits non-zero on unmapped or conflicting directories.
-- [ ] **ISO-04**: Harden `.gitignore` and repo pre-commit / safety guards so cloned wikis, Zensical `static/` outputs, `.wiki/state.json` caches, Tantivy/SQLite indexes, `.mempalace*`, and memory scratch files cannot enter `dotfiles` or project repositories.
+- [ ] **ISO-04**: Harden `.gitignore` and repo pre-commit / safety guards so cloned wikis, Tantivy/SQLite indexes, `.mempalace*`, and memory scratch files cannot enter `dotfiles` or project repositories (without blocking tracked wiki metadata inside dedicated wiki repos).
 
-### Distributed Wiki & Zensical SSO Infrastructure (Phase 17)
-- [ ] **WIKI-01**: Provide a reusable OSS `llm-wiki` + pure Zensical scaffold (`zensical.toml` at root, parameterized light/dark `theme.css` template, `.rumdl.toml` `flavor = "mkdocs"`, `wiki.json`/`wiki.toml`, `schemas/`, `AGENTS.md`, `.github/copilot-instructions.md`, `.agents/skills/`, `raw/`/`output/` outside `docs_dir`, native `awesome-nav`, `llmstxt`, `glightbox`, Mermaid, `git-revision-date-localized`) usable to initialize separate `work` and `personal` wiki repositories (and optionally mount them as submodules).
-- [ ] **WIKI-02**: Provide deployable 100% OSS deployment & CI/CD templates for `personal` (`zensical build --strict` static site behind Tinyauth v5 forward-auth + Forgejo/SSH Git remote on `frocetti`) and `work` (`zensical build --strict` behind `oauth2-proxy` Microsoft 365 Entra ID, plus credential-gated GitLab CI / GitHub Actions pipeline templates running `rumdl check`, wiki lint, and `zensical build --strict` -> S3/CloudFront static sync once cloud credentials/buckets are configured).
-- [ ] **WIKI-03**: Provision a chezmoi-managed hydration and sync script (`wiki-sync`) that clones/updates configured `work` and `personal` wiki repositories (or initializes submodules cleanly) into physically separate local directories (`~/.local/share/opencode-memory/{work,personal}/wiki`, mode `0700`) with isolated per-context `llm-wiki` configs.
-- [ ] **WIKI-04**: Support safe multi-user `wiki-sync` updates (`git pull --rebase` pre-write, conflict-safe retry or optional PR branch mode for `work`, CI `rumdl` + `llm-wiki` schema/lint + `zensical build --strict` checks, and graceful offline degradation when remote git is unreachable).
+### Local Wiki Hydration, OpenCode V2 & Context Wiring (Phase 17)
+- [ ] **LOCAL-01**: Provision a chezmoi-managed local hydration and sync script (`~/.local/bin/wiki-sync`) that syncs/verifies physically separate local `work` and `personal` wiki repos (supporting remote-backed `work` clones via safe `git pull --rebase` + offline fallback, as well as local-only `personal` repos without a remote yet).
+- [ ] **LOCAL-02**: *(Deferred open point pending work wiki ADR)* Wire the local `personal` wiki Zensical + selected `llm-wiki` runtime (`zensical` + `rumdl` already provisioned unpinned via `Brewfile`/`Pacfile`).
+- [ ] **OCMEM-01**: Migrate `run_onchange_setup-opencode.sh.tmpl` from legacy flat `mcp.<name>` (`delete config.mcp.servers;`) to **OpenCode V2 `mcp.servers.<name>`**, keeping existing Craft/OfficeCLI/GSD/Coolify servers intact and scoping work-only cloud MCPs (`gcp-cost`, `aws-pricing`) cleanly. *(Prerequisite for Milestone v4.0 `365-bridge`.)*
+- [ ] **OCMEM-02**: Generate context-isolated `.opencode/opencode.jsonc` files (`pool: false`) at mapped `work` and `personal` root directories (outside project git repos) pointing strictly to that context's local wiki, keeping global wiki MCP disabled in `~/.config/opencode/opencode.json` and Zsh startup `<120ms`.
+
+### Local Verification, Negative Leak Audit & Dotfiles Docs (Phase 18)
+- [ ] **VER-01**: Pass automated negative leak tests confirming zero `work` canary visibility from `personal` (including OpenCode V2 MCP & context-root `.opencode/opencode.jsonc` isolation), zero `personal` canary visibility from `work`, and fail-closed rejection on unmapped paths.
+- [ ] **VER-02**: Pass `chezmoi apply` idempotency, fresh-colleague onboarding simulation, `hyperfine` Zsh startup check (`<120ms`), cross-OS package parity (`zensical` + `rumdl`), and update `README.md` / `docs/` for local environment configuration only.
 
 ---
 
 ## Future Requirements (Deferred to v3.x / v4.0)
 
 ### v3.x (Shared Memory Extensions)
-- **MEM-FUT-01**: Adopt Zensical's upcoming **Module API** / Rust **Zensical Markdown** / CLI **Project Model** and `llm-wiki` remote/REST enhancements as they graduate from early access.
+- **MEM-FUT-01**: Reconcile the local `personal` wiki and `dotfiles` `LOCAL-02` with the finalized `llm-wiki` runtime chosen by the work wiki ADR (`dimitritholen` Python `.wiki/` vs `geronimo-iia` Rust MCP vs hybrid), and adopt Zensical's upcoming **Module API** / Rust **Zensical Markdown** / CLI **Project Model** as they graduate.
 - **MEM-FUT-02**: Optional local hybrid semantic embeddings or automated bidirectional export bridge to `mempalace` Temporal KG (`valid_from` / `valid_to`) if BM25/Tantivy + typed graph prove insufficient at scale.
 
 ### v4.0 (M365 Copilot Proxy Integration — `365-bridge`)
@@ -52,9 +56,10 @@ These requirements are already satisfied and verified in archived Phases 1–13:
 
 ## Out of Scope
 
+- **Remote Zensical hosting, SSO (`oauth2-proxy` / Entra ID / Tinyauth v5), AWS S3/CloudFront deploy, and CI/CD pipelines:** Managed inside the dedicated wiki repositories, not in `dotfiles`.
+- **Multi-writer wiki internals (`.wiki/state.json`, `index.md`, `log.md` conflict resolution):** Managed inside the dedicated wiki repository planning.
 - **Single shared database with logical tags (`wing` filtering) or shared `llm-wiki` multi-wiki daemon across `work` and `personal`:** Excluded because un-scoped queries and `--cross-wiki` links risk leaking work IP into personal contexts.
 - **MkDocs 1.x / Material for MkDocs (`mkdocs.yml`) runtime dependency:** Excluded in favor of pure **Zensical** (`zensical.toml`), avoiding the May 2027 Material EOL and double build maintenance.
-- **Custom OAuth/OIDC MCP HTTP gateway for `llm-wiki`:** Excluded in `v3.0` in favor of Git SSO (work 365 / personal SSH or Forgejo) + Zensical static SSO (`oauth2-proxy` / Tinyauth forward-auth), avoiding custom auth middleware maintenance.
 - **Proprietary SaaS memory backends or cloud vector DBs:** Excluded by the 100% OSS and data-sovereignty constraints.
 - **Per-turn background observer LLMs:** Excluded to avoid API token burn, latency, and context bloat.
 - **Storing memory databases or wiki clones inside the public `dotfiles` git repo:** Excluded to prevent leaking personal or work data.
@@ -71,7 +76,9 @@ These requirements are already satisfied and verified in archived Phases 1–13:
 | ISO-02 | Phase 16 | Pending |
 | ISO-03 | Phase 16 | Pending |
 | ISO-04 | Phase 16 | Pending |
-| WIKI-01 | Phase 17 | Pending |
-| WIKI-02 | Phase 17 | Pending |
-| WIKI-03 | Phase 17 | Pending |
-| WIKI-04 | Phase 17 | Pending |
+| LOCAL-01 | Phase 17 | Pending |
+| LOCAL-02 | Phase 17 (Deferred/Open) | Pending |
+| OCMEM-01 | Phase 17 | Pending |
+| OCMEM-02 | Phase 17 | Pending |
+| VER-01 | Phase 18 | Pending |
+| VER-02 | Phase 18 | Pending |

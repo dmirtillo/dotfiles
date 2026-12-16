@@ -6,21 +6,21 @@ status: planning
 last_updated: "2026-12-15T00:00:00.000Z"
 last_activity: 2026-12-15
 progress:
-  total_phases: 3
+  total_phases: 4
   completed_phases: 1
   total_plans: 1
   completed_plans: 1
-  percent: 33
+  percent: 25
 ---
 
 # Project State
 
 ## Current Position
 
-Phase: 16 (Chezmoi Contexts, Physical Isolation & Router) — ready to discuss/plan
+Phase: 16 (Chezmoi Contexts, Physical Isolation & Router) — ready to discuss
 Plan: —
-Status: Phase 14 complete; Phases 15, 18, and 19 moved out to the dedicated wiki repository planning; ready for Phase 16
-Last activity: 2026-12-15 — Scoped dotfiles v3.0 to Phases 16–17 (chezmoi isolation/router + Zensical/SSO scaffold & sync), moving wiki ADR (ex 15), OpenCode/Copilot/skills wiring (ex 18), and verification/docs (ex 19) to the wiki repository
+Status: Phase 14 complete; v3.0 realigned strictly to local env config (Phases 16–18); remote SSO/S3/multi-writer moved to wiki repo; dual-runtime deferred pending work wiki ADR
+Last activity: 2026-12-16 — Realigned dotfiles v3.0 to local env only (Phases 16–18: isolation/router, local wiki-sync + OpenCode V2, local verification), moved S3/SSO & multi-writer to work wiki planning, deferred dual-runtime choice
 
 ### Quick Tasks Completed
 
@@ -72,5 +72,5 @@ Last activity: 2026-12-14 - Completed quick task 261214-kiri: install and config
 ### Next Session
 
 - Phase 2 (Windows toolchain) still `human_needed` — verify on a Windows host.
-- Next: Phase 16 (`Chezmoi Contexts, Physical Isolation & Router`) — configure `.chezmoi.toml.tmpl`, `memory-contexts.json`, `dot_gitconfig.tmpl` `includeIf` (flat, custom-port SSH, symlinked `CloudStorage`), `~/.local/bin/wiki-ctx`, and `.gitignore`/pre-commit guards; followed by Phase 17 (`Distributed Wiki Scaffold, Zensical SSO & Sync`).
+- Next: Phase 16 (`Chezmoi Contexts, Physical Isolation & Router`) — configure `.chezmoi.toml.tmpl`, `memory-contexts.json`, `dot_gitconfig.tmpl` `includeIf` (flat, custom-port SSH, symlinked `CloudStorage`), `~/.local/bin/wiki-ctx`, and `.gitignore`/pre-commit guards; followed by Phase 17 (`Local Wiki Hydration, OpenCode V2 & Context Wiring`) and Phase 18 (`Local Verification, Negative Leak Audit & Dotfiles Docs`).
 - Planned after v3.0: Milestone v4.0 (`M365 Copilot Proxy Integration`, ref `../365-bridge/DOTFILES-INTEGRATION.md`).

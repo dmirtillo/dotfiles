@@ -1,9 +1,9 @@
 # Project Roadmap — Milestone v3.0
 
-**Milestone:** v3.0 — Chezmoi Isolation, Zensical Scaffold & Wiki Sync (Work / Personal)  
-**3 active/completed phases (Phases 14, 16, 17)** | **10 requirements mapped** | Phase 14 complete (2/10 requirements)
+**Milestone:** v3.0 — Local Environment Isolation, Wiki Hydration & OpenCode V2  
+**4 active/completed phases (Phases 14, 16, 17, 18)** | **12 requirements mapped** | Phase 14 complete (2/12 requirements)
 
-> **Note:** Phases 1–13 (Milestones v1.0–v2.0) are complete and archived in `.planning/milestones/archived-20261214-phases/`. Former Phases 15 (ADR & Wiki Design), 18 (OpenCode/Copilot/Skills Wiring), and 19 (Verification, Leak Audit & Docs) have been moved out of `dotfiles` into the dedicated wiki repository planning.
+> **Note:** Phases 1–13 (Milestones v1.0–v2.0) are complete and archived in `.planning/milestones/archived-20261214-phases/`. Remote Zensical hosting/SSO (`oauth2-proxy`, Tinyauth, S3/CloudFront), CI/CD pipelines, and multi-writer wiki internals live in the dedicated wiki repository planning. Dual `llm-wiki` runtime selection (`dimitritholen` vs `geronimo-iia`) is deferred as an open point pending the work wiki ADR.
 
 ---
 
@@ -12,8 +12,9 @@
 | # | Phase | Goal | Requirements | Success Criteria |
 |---|-------|------|--------------|------------------|
 | 14 | v2.0 Hygiene & Requirements Reconciliation | Close open v2.0 follow-ups (`OFFICECLI_SKIP_UPDATE` scope and `REQUIREMENTS.md` reconciliation). | HYG-05, HYG-06 | 3 |
-| 16 | Chezmoi Contexts, Physical Isolation & Router | Parameterize colleague-portable wiki configs in chezmoi and enforce fail-closed physical work/personal isolation. | ISO-01, ISO-02, ISO-03, ISO-04 | 4 |
-| 17 | Distributed Wiki Scaffold, Zensical SSO & Sync | Provide pure Zensical + Entra ID / Tinyauth deploy templates and conflict-safe `wiki-sync` across separate repos/submodules. | WIKI-01, WIKI-02, WIKI-03, WIKI-04 | 4 |
+| 16 | Chezmoi Contexts, Physical Isolation & Router | Parameterize colleague-portable local wiki paths in chezmoi and enforce fail-closed physical work/personal isolation. | ISO-01, ISO-02, ISO-03, ISO-04 | 4 |
+| 17 | Local Wiki Hydration, OpenCode V2 & Context Wiring | Migrate `dotfiles` to OpenCode V2 `mcp.servers`, wire local `wiki-sync` (remote + local-only `personal` wiki), and deploy context-isolated `.opencode/opencode.jsonc`. | LOCAL-01, LOCAL-02, OCMEM-01, OCMEM-02 | 4 |
+| 18 | Local Verification, Negative Leak Audit & Dotfiles Docs | Prove zero work/personal cross-leakage locally, verify `<120ms` Zsh budget, `chezmoi apply` idempotency, and document local setup. | VER-01, VER-02 | 3 |
 
 ---
 
@@ -37,27 +38,39 @@
 
 ### Phase 16: Chezmoi Contexts, Physical Isolation & Router
 
-**Goal:** Enable any colleague using these `chezmoi` dotfiles to configure their own remote `work` and `personal` wiki endpoints locally while guaranteeing fail-closed physical isolation.  
+**Goal:** Enable any colleague using these `chezmoi` dotfiles to configure their own local `work` and `personal` project/wiki paths locally while guaranteeing fail-closed physical isolation.  
 **Depends on:** Phase 14  
 **Requirements:** ISO-01, ISO-02, ISO-03, ISO-04  
 **Success criteria:**
-1. `.chezmoi.toml.tmpl` prompts optionally for `work_wiki_repo`, `personal_wiki_repo`, `work_wiki_url`, `personal_wiki_url`, `work_project_dirs`, `personal_project_dirs`, and `work_git_domains` without storing any private company/client names in git.
+1. `.chezmoi.toml.tmpl` prompts optionally for `work_wiki_repo`, `personal_wiki_repo`, `work_project_dirs`, `personal_project_dirs`, and `work_git_domains` without storing any private company/client names or remote hosting URLs in git.
 2. `chezmoi apply` generates `~/.config/opencode/memory-contexts.json` (`0600`) and fixes `dot_gitconfig.tmpl` `includeIf` matching across flat, custom-port SSH remote, and symlinked macOS `CloudStorage` project roots.
 3. `~/.local/bin/wiki-ctx` resolves canonical `realpath` + git remotes (including custom-port SSH Git remotes) deterministically to `work` or `personal`, and exits non-zero (fail-closed) on unmapped or ambiguous directories.
-4. `.gitignore` and git pre-commit checks block accidental commits of wiki clones, `static/` Zensical outputs, `.wiki/state.json` caches (outside wiki repos), Tantivy/SQLite indexes, `.mempalace*`, or exported memory artifacts into `dotfiles` or project repos.
+4. `.gitignore` and git pre-commit checks block accidental commits of wiki clones, Tantivy/SQLite indexes, `.mempalace*`, or exported memory artifacts into `dotfiles` or project repos (without breaking tracked metadata inside dedicated wiki repos).
 
 ---
 
-### Phase 17: Distributed Wiki Scaffold, Zensical SSO & Sync
+### Phase 17: Local Wiki Hydration, OpenCode V2 & Context Wiring
 
-**Goal:** Deliver reusable pure Zensical + `llm-wiki` + SSO/CI deployment templates for separate repositories (optionally importable as Git submodules) and a conflict-safe multi-user Git sync workflow for both `work` and `personal` wikis.  
+**Goal:** Configure local workstation wiki hydration (`wiki-sync`), migrate `dotfiles` to OpenCode V2 `mcp.servers`, and wire per-context `.opencode/opencode.jsonc` isolation without touching remote Zensical hosting/SSO or locking the dual `llm-wiki` runtime prematurely.  
 **Depends on:** Phase 16  
-**Requirements:** WIKI-01, WIKI-02, WIKI-03, WIKI-04  
+**Requirements:** LOCAL-01, LOCAL-02, OCMEM-01, OCMEM-02  
 **Success criteria:**
-1. A reusable OSS `llm-wiki` + pure Zensical scaffold (`zensical.toml` at root, light/dark `theme.css` template, `.rumdl.toml` `flavor = "mkdocs"`, `wiki.json`/`wiki.toml`, `schemas/`, `AGENTS.md`, `.github/copilot-instructions.md`, `.agents/skills/`, `raw/`/`output/` outside `docs_dir`, native `awesome-nav`, `llmstxt`, `glightbox`, Mermaid, `git-revision-date-localized`) builds cleanly via `zensical build --strict` and passes `rumdl check` + `llm-wiki` lint with zero broken internal links.
-2. Deployable Docker Compose / reverse-proxy and CI/CD templates exist for `personal` (`zensical build --strict` + Tinyauth v5 forward-auth on `frocetti`) and `work` (`zensical build --strict` + `oauth2-proxy` Microsoft 365 Entra ID, plus credential-gated GitLab CI / GitHub Actions S3/CloudFront pipeline templates), using 100% open-source tooling.
-3. `~/.local/bin/wiki-sync` hydrates configured `work` and `personal` separate repos (or submodules) into physically isolated directories (`~/.local/share/opencode-memory/{work,personal}/wiki`, mode `0700`) with isolated per-context `llm-wiki` configs.
-4. Concurrent `wiki-sync` updates perform pre-write `git pull --rebase`, use conflict-safe per-topic / per-session log files (with optional PR branch mode for `work`), and degrade gracefully without blocking work when offline.
+1. `~/.local/bin/wiki-sync` hydrates/updates configured local `work` and `personal` wiki repos (`git pull --rebase` + graceful offline fallback for remote-backed repos; clean validation/no-op for local-only repos without a remote yet).
+2. `run_onchange_setup-opencode.sh.tmpl` emits valid OpenCode V2 `mcp.servers.<name>` configuration (removing `delete config.mcp.servers;`, preserving Craft/OfficeCLI/GSD/Coolify servers, and scoping work-only cloud MCPs), unblocking Milestone v4.0 (`365-bridge`).
+3. `chezmoi` deploys context-isolated `.opencode/opencode.jsonc` files (`pool: false`) at mapped `work` and `personal` root directories (outside project git repos) pointing strictly to the active context's local wiki, keeping any global wiki MCP disabled in `~/.config/opencode/opencode.json` and preserving `<120ms` Zsh startup.
+4. `LOCAL-02` (`personal` local wiki runtime/scaffold wiring) remains explicitly open/deferred until the work wiki ADR locks `dimitritholen` `.wiki/` vs `geronimo-iia/llm-wiki` vs hybrid (`zensical` + `rumdl` are already provisioned unpinned via `Brewfile`/`Pacfile`).
+
+---
+
+### Phase 18: Local Verification, Negative Leak Audit & Dotfiles Docs
+
+**Goal:** Validate local work/personal isolation, OpenCode V2 wiring, cross-OS provisioning, and local setup docs end to end.  
+**Depends on:** Phase 17  
+**Requirements:** VER-01, VER-02  
+**Success criteria:**
+1. Automated negative leak tests confirm a `work` canary term is unreachable from `personal` local contexts/OpenCode sessions, a `personal` canary term is unreachable from `work`, and unmapped directories fail closed in `wiki-ctx`.
+2. `chezmoi apply` idempotency, fresh-colleague local onboarding simulation, `hyperfine` `<120ms` Zsh startup check, and Linux/macOS package parity (`zensical` + `rumdl`) all pass.
+3. `README.md` and `docs/` document local environment configuration (`wiki-ctx`, `wiki-sync`, OpenCode V2, context isolation) cleanly with zero remote hosting/SSO details in `dotfiles`.
 
 ---
 
@@ -67,7 +80,8 @@
 |-------|----------------|--------|-----------|
 | 14. v2.0 Hygiene & Requirements Reconciliation | 1/1 | Complete | 2026-12-14 |
 | 16. Chezmoi Contexts, Physical Isolation & Router | 0/0 | Next | — |
-| 17. Distributed Wiki Scaffold, Zensical SSO & Sync | 0/0 | Not started | — |
+| 17. Local Wiki Hydration, OpenCode V2 & Context Wiring | 0/0 | Not started | — |
+| 18. Local Verification, Negative Leak Audit & Dotfiles Docs | 0/0 | Not started | — |
 
 ---
 
