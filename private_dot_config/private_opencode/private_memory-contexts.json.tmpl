@@ -1,0 +1,93 @@
+{{- $home := .chezmoi.homeDir -}}
+{{- $rawWorkDirs := "" -}}
+{{- if hasKey . "work_project_dirs" -}}
+{{-   $rawWorkDirs = get . "work_project_dirs" | default "" -}}
+{{- else if get . "work_email" -}}
+{{-   $rawWorkDirs = "~/projects/work" -}}
+{{- end -}}
+{{- $workProjectDirs := list -}}
+{{- range (splitList "," $rawWorkDirs) -}}
+{{-   $d := trim . -}}
+{{-   if $d -}}
+{{-     if eq $d "~" -}}{{ $d = $home }}{{- else if hasPrefix "~/" $d -}}{{ $d = printf "%s/%s" $home (trimPrefix "~/" $d) }}{{- end -}}
+{{-     if gt (len $d) 1 -}}{{ $d = trimSuffix "/" $d }}{{- end -}}
+{{-     if $d -}}{{ $workProjectDirs = append $workProjectDirs $d }}{{- end -}}
+{{-   end -}}
+{{- end -}}
+{{- $workWikiDir := get . "work_wiki_dir" | default "" | trim -}}
+{{- if $workWikiDir -}}
+{{-   if eq $workWikiDir "~" -}}{{ $workWikiDir = $home }}{{- else if hasPrefix "~/" $workWikiDir -}}{{ $workWikiDir = printf "%s/%s" $home (trimPrefix "~/" $workWikiDir) }}{{- end -}}
+{{-   if gt (len $workWikiDir) 1 -}}{{ $workWikiDir = trimSuffix "/" $workWikiDir }}{{- end -}}
+{{- end -}}
+{{- $workWikiUrl := get . "work_wiki_url" | default "" | trim -}}
+{{- $workGitDomains := list -}}
+{{- range (splitList "," (get . "work_git_domains" | default "")) -}}
+{{-   $dom := trimSuffix "/" (trim .) -}}
+{{-   if $dom -}}
+{{-     $norm := replace ":" "/" $dom -}}
+{{-     $parts := splitList "/" $norm -}}
+{{-     $host := lower (index $parts 0) -}}
+{{-     if gt (len $parts) 1 -}}
+{{-       $sep := "/" -}}
+{{-       if and (contains ":" $dom) (or (not (contains "/" $dom)) (lt (len (index (splitList ":" $dom) 0)) (len (index (splitList "/" $dom) 0)))) -}}{{ $sep = ":" }}{{- end -}}
+{{-       $dom = printf "%s%s%s" $host $sep (join "/" (slice $parts 1)) -}}
+{{-     else -}}
+{{-       $dom = $host -}}
+{{-     end -}}
+{{-     $workGitDomains = append $workGitDomains $dom -}}
+{{-   end -}}
+{{- end -}}
+{{- $workEnabled := or (gt (len $workProjectDirs) 0) (ne $workWikiDir "") (gt (len $workGitDomains) 0) -}}
+{{- $rawPersonalDirs := get . "personal_project_dirs" | default "" -}}
+{{- $personalProjectDirs := list -}}
+{{- range (splitList "," $rawPersonalDirs) -}}
+{{-   $d := trim . -}}
+{{-   if $d -}}
+{{-     if eq $d "~" -}}{{ $d = $home }}{{- else if hasPrefix "~/" $d -}}{{ $d = printf "%s/%s" $home (trimPrefix "~/" $d) }}{{- end -}}
+{{-     if gt (len $d) 1 -}}{{ $d = trimSuffix "/" $d }}{{- end -}}
+{{-     if $d -}}{{ $personalProjectDirs = append $personalProjectDirs $d }}{{- end -}}
+{{-   end -}}
+{{- end -}}
+{{- $personalWikiDir := get . "personal_wiki_dir" | default "" | trim -}}
+{{- if $personalWikiDir -}}
+{{-   if eq $personalWikiDir "~" -}}{{ $personalWikiDir = $home }}{{- else if hasPrefix "~/" $personalWikiDir -}}{{ $personalWikiDir = printf "%s/%s" $home (trimPrefix "~/" $personalWikiDir) }}{{- end -}}
+{{-   if gt (len $personalWikiDir) 1 -}}{{ $personalWikiDir = trimSuffix "/" $personalWikiDir }}{{- end -}}
+{{- end -}}
+{{- $personalWikiUrl := get . "personal_wiki_url" | default "" | trim -}}
+{{- $personalGitDomains := list -}}
+{{- range (splitList "," (get . "personal_git_domains" | default "")) -}}
+{{-   $dom := trimSuffix "/" (trim .) -}}
+{{-   if $dom -}}
+{{-     $norm := replace ":" "/" $dom -}}
+{{-     $parts := splitList "/" $norm -}}
+{{-     $host := lower (index $parts 0) -}}
+{{-     if gt (len $parts) 1 -}}
+{{-       $sep := "/" -}}
+{{-       if and (contains ":" $dom) (or (not (contains "/" $dom)) (lt (len (index (splitList ":" $dom) 0)) (len (index (splitList "/" $dom) 0)))) -}}{{ $sep = ":" }}{{- end -}}
+{{-       $dom = printf "%s%s%s" $host $sep (join "/" (slice $parts 1)) -}}
+{{-     else -}}
+{{-       $dom = $host -}}
+{{-     end -}}
+{{-     $personalGitDomains = append $personalGitDomains $dom -}}
+{{-   end -}}
+{{- end -}}
+{{- $personalEnabled := or (gt (len $personalProjectDirs) 0) (ne $personalWikiDir "") (gt (len $personalGitDomains) 0) -}}
+{
+  "version": 1,
+  "contexts": {
+    "work": {
+      "enabled": {{ $workEnabled }},
+      "project_dirs": {{ $workProjectDirs | toJson }},
+      "wiki_dir": {{ $workWikiDir | toJson }},
+      "wiki_url": {{ $workWikiUrl | toJson }},
+      "git_domains": {{ $workGitDomains | toJson }}
+    },
+    "personal": {
+      "enabled": {{ $personalEnabled }},
+      "project_dirs": {{ $personalProjectDirs | toJson }},
+      "wiki_dir": {{ $personalWikiDir | toJson }},
+      "wiki_url": {{ $personalWikiUrl | toJson }},
+      "git_domains": {{ $personalGitDomains | toJson }}
+    }
+  }
+}

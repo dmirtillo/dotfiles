@@ -1,0 +1,15 @@
+# Universal local AI memory scratch & index artifacts
+# Keep .wiki/ and static/ unblocked globally so dedicated wiki repos work normally
+.mempalace
+.mempalace/
+.mempalace*
+memory-contexts.json
+opencode-memory/
+opencode-memory-scratch*
+.tantivy/
+*.tantivy/
+tantivy-index/
+*memory*.sqlite*
+*memory*.db*
+.wiki-cache/
+.llm-wiki-cache/

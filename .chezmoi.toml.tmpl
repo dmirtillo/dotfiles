@@ -14,6 +14,14 @@
 #   gcloud_project  - GCP project for Vertex AI (Claude models via LiteLLM proxy)
 #   gcloud_location - GCP region / endpoint (defaults to global in litellm config)
 #   coolify_url     - Coolify base URL for MCP (e.g. https://cool.example.com, leave empty to skip)
+#   work_wiki_dir         - Local path to work wiki directory (e.g. ~/projects/work/wiki, leave empty to skip)
+#   work_wiki_url         - Optional remote git URL for work wiki (leave empty for local-only/skip)
+#   personal_wiki_dir     - Local path to personal wiki directory (e.g. ~/projects/personal/wiki, leave empty to skip)
+#   personal_wiki_url     - Optional remote git URL for personal wiki (leave empty for local-only/skip)
+#   work_project_dirs     - Comma-separated work project root dirs (e.g. ~/projects/work, leave empty to skip)
+#   personal_project_dirs - Comma-separated personal project root dirs (e.g. ~/projects/personal, leave empty to skip)
+#   work_git_domains      - Comma-separated work git hosts or host/org prefixes (e.g. git.example.com,bitbucket.org/work-org)
+#   personal_git_domains  - Comma-separated personal git hosts or host/org prefixes (e.g. github.com/personal-user)
 #
 # SECRETS ARE NOT STORED HERE. Keys live in the platform store and are read with
 # `get-secret` (see dot_local/bin/executable_get-secret). On macOS:
@@ -33,6 +41,14 @@
 {{- $promptMsg := printf "AWS Profile name for MCP (available: %s, leave empty to skip)" ($awsProfilesOutput | default "none found") -}}
 {{- $awsProfile := promptStringOnce . "aws_profile" $promptMsg -}}
 {{- $coolifyUrl := promptStringOnce . "coolify_url" "Coolify URL for MCP (e.g. https://cool.example.com, leave empty to skip)" -}}
+{{- $workWikiDir := promptStringOnce . "work_wiki_dir" "Work wiki local directory (e.g. ~/projects/work/wiki, leave empty to skip)" "" -}}
+{{- $workWikiUrl := promptStringOnce . "work_wiki_url" "Work wiki remote git URL (leave empty to skip)" "" -}}
+{{- $personalWikiDir := promptStringOnce . "personal_wiki_dir" "Personal wiki local directory (e.g. ~/projects/personal/wiki, leave empty to skip)" "" -}}
+{{- $personalWikiUrl := promptStringOnce . "personal_wiki_url" "Personal wiki remote git URL (leave empty for local-only/skip)" "" -}}
+{{- $workProjectDirs := promptStringOnce . "work_project_dirs" "Work project root directories (comma-separated, e.g. ~/projects/work, leave empty to skip)" "" -}}
+{{- $personalProjectDirs := promptStringOnce . "personal_project_dirs" "Personal project root directories (comma-separated, e.g. ~/projects/personal, leave empty to skip)" "" -}}
+{{- $workGitDomains := promptStringOnce . "work_git_domains" "Work git domains or host/org prefixes (comma-separated, e.g. git.example.com,bitbucket.org/work-org, leave empty to skip)" "" -}}
+{{- $personalGitDomains := promptStringOnce . "personal_git_domains" "Personal git domains or host/org prefixes (comma-separated, e.g. github.com/personal-user, leave empty to skip)" "" -}}
 
 [data]
   git_name = {{ $gitName | quote }}
@@ -46,3 +62,11 @@
   gcloud_location = {{ $gcloudLocation | quote }}
   aws_profile = {{ $awsProfile | quote }}
   coolify_url = {{ $coolifyUrl | quote }}
+  work_wiki_dir = {{ $workWikiDir | quote }}
+  work_wiki_url = {{ $workWikiUrl | quote }}
+  personal_wiki_dir = {{ $personalWikiDir | quote }}
+  personal_wiki_url = {{ $personalWikiUrl | quote }}
+  work_project_dirs = {{ $workProjectDirs | quote }}
+  personal_project_dirs = {{ $personalProjectDirs | quote }}
+  work_git_domains = {{ $workGitDomains | quote }}
+  personal_git_domains = {{ $personalGitDomains | quote }}
