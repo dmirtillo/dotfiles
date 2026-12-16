@@ -47,6 +47,13 @@
 3. `~/.local/bin/wiki-ctx` resolves canonical `realpath` + git remotes (including custom-port SSH Git remotes) deterministically to `work` or `personal`, and exits non-zero (fail-closed) on unmapped or ambiguous directories.
 4. `.gitignore` and git pre-commit checks block accidental commits of wiki clones, Tantivy/SQLite indexes, `.mempalace*`, or exported memory artifacts into `dotfiles` or project repos (without breaking tracked metadata inside dedicated wiki repos).
 
+**Plans:** 3 plans
+
+Plans:
+- [ ] 16-01-PLAN.md — Chezmoi context prompts, 0600 memory-contexts.json, global git ignore, and Git includeIf routing
+- [ ] 16-02-PLAN.md — Fail-closed wiki-ctx router CLI, unit/edge test suite, and .chezmoiignore exclusions
+- [ ] 16-03-PLAN.md — Anti-leak pre-commit guards, sandbox git tests, physical project consolidation, and chezmoi apply
+
 ---
 
 ### Phase 17: Local Wiki Hydration, OpenCode V2 & Context Wiring
