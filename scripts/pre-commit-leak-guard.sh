@@ -49,8 +49,8 @@ GENERIC_TOKENS = {
     "", "~", ".", "..", "users", "home", "projects", "work", "personal", "wiki",
     "github.com", "bitbucket.org", "gitlab.com", "example.com", "example.org",
     "tmp", "var", "opt", "etc", "usr", "bin", "local", "share", "config",
-    "opencode", "dotfiles", "software", "tasks", "academy", "docs", "src",
-    "git", "ssh", "https", "http", "org", "team",
+    "opencode", "dotfiles", "software", "tasks", "academy", "docs", "documentation",
+    "devops", "src", "git", "ssh", "https", "http", "org", "team",
 }
 user = os.environ.get("USER", "").strip().lower()
 if user:
