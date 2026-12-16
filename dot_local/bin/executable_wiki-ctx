@@ -1,0 +1,307 @@
+#!/usr/bin/env python3
+"""Fail-closed context router CLI for work/personal isolation."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+import urllib.parse
+from pathlib import Path
+from typing import Any
+
+DEFAULT_CONFIG_PATH = "~/.config/opencode/memory-contexts.json"
+CONTEXT_NAMES = ("work", "personal")
+SOURCE_PRIORITY = {
+    "wiki_dir": 3,
+    "project_dir": 2,
+    "symlink_project_dir": 1,
+}
+
+
+class ContextError(Exception):
+    """Error raised when context resolution fails closed."""
+
+    def __init__(self, message: str, exit_code: int = 1) -> None:
+        super().__init__(message)
+        self.exit_code = exit_code
+
+
+def load_config() -> dict[str, Any]:
+    """Load and validate memory-contexts.json from WIKI_CTX_CONFIG or default path."""
+    raw_path = os.environ.get("WIKI_CTX_CONFIG") or DEFAULT_CONFIG_PATH
+    config_path = Path(os.path.expanduser(raw_path))
+    try:
+        raw_text = config_path.read_text(encoding="utf-8")
+    except OSError as exc:
+        raise ContextError(f"cannot read config '{config_path}': {exc}", exit_code=2) from exc
+
+    try:
+        data = json.loads(raw_text)
+    except json.JSONDecodeError as exc:
+        raise ContextError(f"invalid JSON in '{config_path}': {exc}", exit_code=2) from exc
+
+    if not isinstance(data, dict) or not isinstance(data.get("contexts"), dict):
+        raise ContextError(f"missing 'contexts' object in '{config_path}'", exit_code=2)
+
+    return data
+
+
+def _collect_symlinks(
+    directory: Path, depth: int, max_depth: int, roots: list[tuple[Path, str]]
+) -> None:
+    """Scan up to max_depth for symlinked directories without following into them."""
+    try:
+        with os.scandir(directory) as entries:
+            for entry in entries:
+                if entry.is_symlink():
+                    try:
+                        if entry.is_dir(follow_symlinks=True):
+                            roots.append((Path(os.path.realpath(entry.path)), "symlink_project_dir"))
+                    except OSError:
+                        continue
+                elif depth < max_depth and entry.is_dir(follow_symlinks=False):
+                    _collect_symlinks(Path(entry.path), depth + 1, max_depth, roots)
+    except OSError:
+        return
+
+
+def build_roots(contexts: dict[str, Any]) -> dict[str, list[tuple[Path, str]]]:
+    """Build canonical root path entries per enabled context."""
+    indexed: dict[str, list[tuple[Path, str]]] = {}
+    for ctx_name in CONTEXT_NAMES:
+        ctx_cfg = contexts.get(ctx_name)
+        if not isinstance(ctx_cfg, dict) or not ctx_cfg.get("enabled", True):
+            indexed[ctx_name] = []
+            continue
+
+        roots: list[tuple[Path, str]] = []
+        wiki_dir = str(ctx_cfg.get("wiki_dir") or "").strip()
+        if wiki_dir:
+            roots.append((Path(os.path.realpath(os.path.expanduser(wiki_dir))), "wiki_dir"))
+
+        for raw_dir in ctx_cfg.get("project_dirs") or []:
+            dir_str = str(raw_dir).strip()
+            if not dir_str:
+                continue
+            resolved_dir = Path(os.path.realpath(os.path.expanduser(dir_str)))
+            roots.append((resolved_dir, "project_dir"))
+            if resolved_dir.is_dir():
+                _collect_symlinks(resolved_dir, 1, 2, roots)
+
+        indexed[ctx_name] = roots
+    return indexed
+
+
+def _best_context_match(
+    resolved_target: Path, roots: list[tuple[Path, str]]
+) -> tuple[int, int, str] | None:
+    """Return highest-specificity (parts_count, source_priority, match_source) or None."""
+    matches = [
+        (len(root.parts), SOURCE_PRIORITY[source], source)
+        for root, source in roots
+        if resolved_target.is_relative_to(root)
+    ]
+    return max(matches) if matches else None
+
+
+def resolve_path_context(
+    target: str | None, indexed_roots: dict[str, list[tuple[Path, str]]]
+) -> tuple[str, Path, str]:
+    """Resolve target path to a unique context or fail closed."""
+    raw_target = os.path.expanduser(target) if target else os.getcwd()
+    resolved_target = Path(os.path.realpath(raw_target))
+
+    matched: dict[str, str] = {}
+    for ctx_name in CONTEXT_NAMES:
+        best = _best_context_match(resolved_target, indexed_roots.get(ctx_name, []))
+        if best is not None:
+            matched[ctx_name] = best[2]
+
+    if len(matched) > 1:
+        raise ContextError(
+            f"ambiguous path '{resolved_target}' matches both work and personal contexts"
+        )
+    if not matched:
+        raise ContextError(f"unmapped path '{resolved_target}' does not belong to any context")
+
+    ctx_name, match_source = next(iter(matched.items()))
+    return ctx_name, resolved_target, match_source
+
+
+def parse_git_remote(raw_url: str) -> tuple[str, str] | None:
+    """Parse ssh://, https://, http://, git://, or SCP remote URL into (host, repo_path)."""
+    url = raw_url.strip()
+    if not url:
+        return None
+
+    if "://" in url:
+        parsed = urllib.parse.urlsplit(url)
+        host = (parsed.hostname or "").lower()
+        if not host:
+            return None
+        path = parsed.path.lstrip("/")
+    elif ":" in url and not url.startswith("/") and (
+        "/" not in url or url.index(":") < url.index("/")
+    ):
+        host_part, path = url.split(":", 1)
+        if "@" in host_part:
+            host_part = host_part.rsplit("@", 1)[1]
+        host = host_part.strip("[]").lower()
+        if not host:
+            return None
+        path = path.lstrip("/")
+    else:
+        return None
+
+    normalized_path = path.rstrip("/").lower()
+    if normalized_path.endswith(".git"):
+        normalized_path = normalized_path[:-4]
+    return host, normalized_path
+
+
+def match_domain_rule(host: str, repo_path: str, rule: str) -> tuple[bool, bool]:
+    """Check whether (host, repo_path) matches rule; returns (matched, is_explicit_org)."""
+    normalized = rule.strip().replace(":", "/").rstrip("/").lower()
+    if not normalized:
+        return False, False
+
+    if "/" in normalized:
+        rule_host, rule_org = normalized.split("/", 1)
+        matched = host == rule_host and (
+            repo_path == rule_org or repo_path.startswith(f"{rule_org}/")
+        )
+        return matched, True
+
+    return host == normalized, False
+
+
+def _read_git_remotes(git_dir: Path) -> list[str]:
+    """Return remote URLs configured for git_dir, or an empty list if not a repo."""
+    while not git_dir.is_dir() and git_dir != git_dir.parent:
+        git_dir = git_dir.parent
+    if not git_dir.is_dir():
+        return []
+    proc = subprocess.run(
+        ["git", "-C", str(git_dir), "config", "--local", "--get-regexp", r"^remote\..*\.url$"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if proc.returncode != 0 or not proc.stdout.strip():
+        return []
+
+    urls: list[str] = []
+    for line in proc.stdout.splitlines():
+        parts = line.strip().split(None, 1)
+        if len(parts) == 2:
+            urls.append(parts[1])
+    return urls
+
+
+def _enabled_domains(contexts: dict[str, Any], ctx_name: str) -> list[str]:
+    """Return git_domains list for an enabled context."""
+    ctx_cfg = contexts.get(ctx_name)
+    if not isinstance(ctx_cfg, dict) or not ctx_cfg.get("enabled", True):
+        return []
+    return [str(domain) for domain in (ctx_cfg.get("git_domains") or []) if str(domain).strip()]
+
+
+def verify_git_remotes(
+    path_ctx: str, resolved_target: Path, contexts: dict[str, Any]
+) -> None:
+    """Fail closed if repo remotes conflict with the resolved directory context."""
+    git_dir = resolved_target if resolved_target.is_dir() else resolved_target.parent
+    remote_urls = _read_git_remotes(git_dir)
+    if not remote_urls:
+        return
+
+    work_domains = _enabled_domains(contexts, "work")
+    personal_domains = _enabled_domains(contexts, "personal")
+
+    for remote_url in remote_urls:
+        parsed = parse_git_remote(remote_url)
+        if parsed is None:
+            continue
+        host, repo_path = parsed
+
+        if path_ctx == "personal":
+            if any(match_domain_rule(host, repo_path, rule)[0] for rule in work_domains):
+                raise ContextError(
+                    f"conflict: work remote '{remote_url}' inside personal path '{resolved_target}'"
+                )
+        elif path_ctx == "work":
+            for rule in personal_domains:
+                matched, is_explicit_org = match_domain_rule(host, repo_path, rule)
+                if matched and (is_explicit_org or host != "github.com"):
+                    raise ContextError(
+                        f"conflict: personal remote '{remote_url}' inside work path '{resolved_target}'"
+                    )
+
+
+def build_parser() -> argparse.ArgumentParser:
+    """Construct CLI argument parser."""
+    parser = argparse.ArgumentParser(
+        prog="wiki-ctx",
+        description="Resolve work/personal context fail-closed from path and git remotes.",
+    )
+    parser.add_argument("path", nargs="?", default=None, help="Target path (defaults to $PWD)")
+    output_group = parser.add_mutually_exclusive_group()
+    output_group.add_argument("--json", action="store_true", help="Output structured JSON metadata")
+    output_group.add_argument("--wiki-dir", action="store_true", help="Output resolved wiki_dir")
+    return parser
+
+
+def format_output(
+    args: argparse.Namespace,
+    ctx_name: str,
+    resolved_target: Path,
+    match_source: str,
+    ctx_cfg: dict[str, Any],
+) -> str:
+    """Format CLI stdout output for default, --json, or --wiki-dir modes."""
+    raw_wiki_dir = str(ctx_cfg.get("wiki_dir") or "").strip()
+    wiki_dir = os.path.expanduser(raw_wiki_dir) if raw_wiki_dir else ""
+    wiki_url = str(ctx_cfg.get("wiki_url") or "").strip()
+
+    if args.wiki_dir:
+        if not wiki_dir:
+            raise ContextError(f"no wiki_dir configured for '{ctx_name}' context")
+        return wiki_dir
+
+    if args.json:
+        payload = {
+            "context": ctx_name,
+            "wiki_dir": wiki_dir,
+            "wiki_url": wiki_url,
+            "resolved_path": str(resolved_target),
+            "match_source": match_source,
+        }
+        return json.dumps(payload)
+
+    return ctx_name
+
+
+def main(argv: list[str] | None = None) -> int:
+    """CLI entrypoint."""
+    args = build_parser().parse_args(argv)
+    try:
+        config = load_config()
+        contexts = config["contexts"]
+        indexed_roots = build_roots(contexts)
+        ctx_name, resolved_target, match_source = resolve_path_context(args.path, indexed_roots)
+        verify_git_remotes(ctx_name, resolved_target, contexts)
+        ctx_cfg = contexts.get(ctx_name) or {}
+        output = format_output(args, ctx_name, resolved_target, match_source, ctx_cfg)
+    except ContextError as exc:
+        print(f"wiki-ctx: {exc}", file=sys.stderr)
+        return exc.exit_code
+
+    print(output)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

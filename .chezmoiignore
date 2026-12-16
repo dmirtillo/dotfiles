@@ -10,6 +10,8 @@ Brewfile
 Pacfile
 Winfile
 docs/
+scripts/
+tests/
 .termux
 run_once_*
 run_onchange_*
