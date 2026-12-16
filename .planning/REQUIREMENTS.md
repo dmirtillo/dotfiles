@@ -32,10 +32,10 @@ These requirements are already satisfied and verified in archived Phases 1–13:
 - [x] **ISO-04**: Harden `.gitignore` and repo pre-commit / safety guards so cloned wikis, Tantivy/SQLite indexes, `.mempalace*`, and memory scratch files cannot enter `dotfiles` or project repositories (without blocking tracked wiki metadata inside dedicated wiki repos).
 
 ### Local Wiki Hydration, OpenCode V2 & Context Wiring (Phase 17)
-- [ ] **LOCAL-01**: Provision a chezmoi-managed local hydration and sync script (`~/.local/bin/wiki-sync`) that syncs/verifies physically separate local `work` and `personal` wiki repos (supporting remote-backed `work` clones via safe `git pull --rebase` + offline fallback, as well as local-only `personal` repos without a remote yet).
+- [x] **LOCAL-01**: Provision a chezmoi-managed local hydration and sync script (`~/.local/bin/wiki-sync`) that syncs/verifies physically separate local `work` and `personal` wiki repos (supporting remote-backed `work` clones via safe `git pull --rebase` + offline fallback, as well as local-only `personal` repos without a remote yet).
 - [ ] **LOCAL-02**: *(Deferred open point pending work wiki ADR)* Wire the local `personal` wiki Zensical + selected `llm-wiki` runtime (`zensical` + `rumdl` already provisioned unpinned via `Brewfile`/`Pacfile`).
-- [ ] **OCMEM-01**: Migrate `run_onchange_setup-opencode.sh.tmpl` from legacy flat `mcp.<name>` (`delete config.mcp.servers;`) to **OpenCode V2 `mcp.servers.<name>`**, keeping existing Craft/OfficeCLI/GSD/Coolify servers intact and scoping work-only cloud MCPs (`gcp-cost`, `aws-pricing`) cleanly. *(Prerequisite for Milestone v4.0 `365-bridge`.)*
-- [ ] **OCMEM-02**: Generate context-isolated `.opencode/opencode.jsonc` files (`pool: false`) at mapped `work` and `personal` root directories (outside project git repos) pointing strictly to that context's local wiki, keeping global wiki MCP disabled in `~/.config/opencode/opencode.json` and Zsh startup `<120ms`.
+- [x] **OCMEM-01**: Migrate `run_onchange_setup-opencode.sh.tmpl` from legacy flat `mcp.<name>` (`delete config.mcp.servers;`) to **OpenCode V2 `mcp.servers.<name>`**, keeping existing Craft/OfficeCLI/GSD/Coolify servers intact and scoping work-only cloud MCPs (`gcp-cost`, `aws-pricing`) cleanly. *(Prerequisite for Milestone v4.0 `365-bridge`.)*
+- [x] **OCMEM-02**: Generate context-isolated `.opencode/opencode.jsonc` files (`pool: false`) at mapped `work` and `personal` root directories (outside project git repos) pointing strictly to that context's local wiki, keeping global wiki MCP disabled in `~/.config/opencode/opencode.json` and Zsh startup `<120ms`.
 
 ### Local Verification, Negative Leak Audit & Dotfiles Docs (Phase 18)
 - [ ] **VER-01**: Pass automated negative leak tests confirming zero `work` canary visibility from `personal` (including OpenCode V2 MCP & context-root `.opencode/opencode.jsonc` isolation), zero `personal` canary visibility from `work`, and fail-closed rejection on unmapped paths.
@@ -76,9 +76,9 @@ These requirements are already satisfied and verified in archived Phases 1–13:
 | ISO-02 | Phase 16 | Complete |
 | ISO-03 | Phase 16 | Complete |
 | ISO-04 | Phase 16 | Complete |
-| LOCAL-01 | Phase 17 | Pending |
-| LOCAL-02 | Phase 17 (Deferred/Open) | Pending |
-| OCMEM-01 | Phase 17 | Pending |
-| OCMEM-02 | Phase 17 | Pending |
+| LOCAL-01 | Phase 17 | Complete |
+| LOCAL-02 | Phase 17 (Deferred/Open) | Deferred (MEM-FUT-01) |
+| OCMEM-01 | Phase 17 | Complete |
+| OCMEM-02 | Phase 17 | Complete |
 | VER-01 | Phase 18 | Pending |
 | VER-02 | Phase 18 | Pending |

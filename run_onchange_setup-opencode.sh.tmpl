@@ -5,11 +5,11 @@ set -euo pipefail
 # Set up OpenCode + ECC configuration
 # Creates symlinks from the ECC clone into ~/.config/opencode/
 # Also installs plugin SDK dependencies and registers with GSD
-# chezmoi:template:hash {{ include "private_dot_config/private_opencode/AGENTS.md" | sha256sum }} {{ include "run_onchange_setup-opencode.sh.tmpl" | sha256sum }}
+# chezmoi:template:hash {{ include "private_dot_config/private_opencode/AGENTS.md" | sha256sum }} {{ include "private_dot_config/private_opencode/private_memory-contexts.json.tmpl" | sha256sum }} {{ include "run_onchange_setup-opencode.sh.tmpl" | sha256sum }}
 # =============================================================================
 
-OC_CONFIG="$HOME/.config/opencode"
-ECC_DIR="$HOME/.local/share/ecc"
+OC_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/opencode"
+ECC_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/ecc"
 
 echo "[opencode] Setting up OpenCode + ECC..."
 
@@ -105,7 +105,10 @@ node << 'NODE_EOF'
 const fs = require('fs');
 const path = require('path');
 
-const configPath = path.join(process.env.HOME, '.config', 'opencode', 'opencode.json');
+const ocConfigDir = process.env.XDG_CONFIG_HOME
+  ? path.join(process.env.XDG_CONFIG_HOME, 'opencode')
+  : path.join(process.env.HOME, '.config', 'opencode');
+const configPath = path.join(ocConfigDir, 'opencode.json');
 let config = {};
 
 if (fs.existsSync(configPath)) {
@@ -115,6 +118,10 @@ if (fs.existsSync(configPath)) {
   } catch (e) {
     config = {};
   }
+}
+
+if (config.agent === null) {
+  delete config.agent;
 }
 
 // Clean up legacy V1 plugin field and register Ponytail V2 plugin unpinned (@latest)
@@ -257,8 +264,44 @@ config.permission.external_directory = Object.assign({}, config.permission.exter
   "~/.config/opencode/gsd-core/*": "allow"
 });
 
-config.mcp = config.mcp || {};
-delete config.mcp.servers;
+const prevMcp = (config.mcp && typeof config.mcp === 'object') ? config.mcp : {};
+const prevServers = (prevMcp.servers && typeof prevMcp.servers === 'object' && prevMcp.servers !== null)
+  ? { ...prevMcp.servers }
+  : {};
+const managedServerNames = new Set([
+  "officecli", "gridcraft", "pdfcraft", "wordcraft", "deckcraft",
+  "photocraft", "vectorcraft", "markitdown", "gsd",
+  "gcp-cost", "aws-pricing", "coolify"
+]);
+
+// Migrate any unmanaged legacy flat mcp.<name> entries into mcp.servers.<name>.
+for (const [k, v] of Object.entries(prevMcp)) {
+  if (k === 'servers' || k === 'timeout') continue;
+  if (!managedServerNames.has(k) && !prevServers[k] && v && typeof v === 'object') {
+    prevServers[k] = { ...v };
+  }
+}
+
+for (const [k, v] of Object.entries(prevServers)) {
+  if (!v || typeof v !== 'object') {
+    delete prevServers[k];
+    continue;
+  }
+  if ('enabled' in v) {
+    if (v.enabled === false && !('disabled' in v)) v.disabled = true;
+    delete v.enabled;
+  }
+  if (/wiki/i.test(k)) {
+    v.disabled = true;
+  }
+}
+
+config.mcp = {
+  ...(prevMcp.timeout && typeof prevMcp.timeout === 'object' ? { timeout: prevMcp.timeout } : {}),
+  servers: prevServers
+};
+const servers = config.mcp.servers;
+
 // OfficeCLI + Craft app suite MCP servers.
 // Resolve each binary across Homebrew (/opt/homebrew/bin, /usr/local/bin), Arch (/usr/bin),
 // and ~/.local/bin. Only register the server if the binary is actually installed.
@@ -297,12 +340,12 @@ for (const [name, bin] of [
 ]) {
   const resolved = resolveBin(bin, name);
   if (resolved) {
-    config.mcp[name] = {
+    servers[name] = {
       type: "local",
       command: [resolved, "mcp", ...(serversWithRoots.has(name) ? rootArgs : [])]
     };
   } else {
-    delete config.mcp[name];
+    delete servers[name];
   }
 }
 
@@ -310,42 +353,48 @@ for (const [name, bin] of [
 const markitdownMcpBin = resolveBin("markitdown-mcp");
 const uvxBin = resolveBin("uvx");
 if (markitdownMcpBin) {
-  config.mcp["markitdown"] = {
+  servers["markitdown"] = {
     type: "local",
     command: [markitdownMcpBin]
   };
 } else if (uvxBin) {
-  config.mcp["markitdown"] = {
+  servers["markitdown"] = {
     type: "local",
     command: [uvxBin, "--python", "3.14", "markitdown-mcp"]
   };
 } else {
-  delete config.mcp["markitdown"];
+  delete servers["markitdown"];
 }
-config.mcp["gsd"] = {
+
+servers["gsd"] = {
   type: "local",
   command: [
     "{{ .chezmoi.homeDir }}/.local/share/mise/shims/gsd-mcp-server",
     "--no-prompts"
-  ],
-  enabled: true
+  ]
 };
+
+const workContextServers = {};
+const personalContextServers = {};
+
 const gcpCostBin = resolveBin("gcp-cost-mcp-server", "gcp-cost");
 if (gcpCostBin) {
-  config.mcp["gcp-cost"] = {
+  const gcpCostCfg = {
     type: "local",
     command: [gcpCostBin],
     environment: {
       GOOGLE_CLOUD_PROJECT: "{{ get . "gcloud_project" }}"
     }
   };
+  servers["gcp-cost"] = { ...gcpCostCfg, disabled: true, pool: false };
+  workContextServers["gcp-cost"] = { ...gcpCostCfg, disabled: false, pool: false };
 } else {
-  delete config.mcp["gcp-cost"];
+  delete servers["gcp-cost"];
 }
 
 {{ if get . "aws_profile" }}
 const awsPricingBin = resolveBin("awslabs.aws-pricing-mcp-server");
-config.mcp["aws-pricing"] = {
+const awsPricingCfg = {
   type: "local",
   command: [
     "/usr/bin/env",
@@ -362,13 +411,15 @@ config.mcp["aws-pricing"] = {
     AWS_SHARED_CREDENTIALS_FILE: "{{ .chezmoi.homeDir }}/.aws/credentials"
   }
 };
+servers["aws-pricing"] = { ...awsPricingCfg, disabled: true, pool: false };
+workContextServers["aws-pricing"] = { ...awsPricingCfg, disabled: false, pool: false };
 {{ else }}
-delete config.mcp["aws-pricing"];
+delete servers["aws-pricing"];
 {{ end }}
 
 {{ if get . "coolify_url" }}
 const coolifyUrl = "{{ get . "coolify_url" }}".replace(/\/+$/, "");
-config.mcp["coolify"] = {
+const coolifyCfg = {
   type: "remote",
   url: `${coolifyUrl}/mcp`,
   oauth: false,
@@ -376,18 +427,98 @@ config.mcp["coolify"] = {
     Authorization: "Bearer {env:COOLIFY_MCP_TOKEN}"
   }
 };
+servers["coolify"] = { ...coolifyCfg, disabled: true, pool: false };
+personalContextServers["coolify"] = { ...coolifyCfg, disabled: false, pool: false };
 {{ else }}
-delete config.mcp["coolify"];
+delete servers["coolify"];
 {{ end }}
 
 fs.mkdirSync(path.dirname(configPath), { recursive: true });
-fs.writeFileSync(configPath, JSON.stringify(config, null, 2) + '\n');
+fs.writeFileSync(configPath, JSON.stringify(config, null, 2) + '\n', { mode: 0o600 });
+fs.chmodSync(configPath, 0o600);
+
+// Deploy context-isolated .opencode/opencode.jsonc at mapped local context roots (OCMEM-02).
+function expandHome(raw) {
+  if (raw === '~') return homeDir;
+  if (raw.startsWith('~/')) return path.join(homeDir, raw.slice(2));
+  return raw;
+}
+
+function resolveDeepestReal(target) {
+  let cur = path.resolve(target);
+  const tail = [];
+  while (!fs.existsSync(cur)) {
+    const parent = path.dirname(cur);
+    if (parent === cur) break;
+    tail.unshift(path.basename(cur));
+    cur = parent;
+  }
+  try {
+    return path.join(fs.realpathSync(cur), ...tail);
+  } catch (e) {
+    return path.resolve(target);
+  }
+}
+
+function isCloudStorageOrGitRepo(dirPath) {
+  const candidates = [path.resolve(dirPath), resolveDeepestReal(dirPath)];
+  for (const p of candidates) {
+    const parts = p.split(path.sep);
+    if (parts.some((seg) => seg === 'CloudStorage' || /^OneDrive/i.test(seg))) {
+      return 'cloud-storage path';
+    }
+  }
+  if (fs.existsSync(path.join(dirPath, '.git'))) {
+    return 'git repository';
+  }
+  return null;
+}
+
+const memoryContextsPath = process.env.WIKI_CTX_CONFIG || path.join(ocConfigDir, 'memory-contexts.json');
+if (fs.existsSync(memoryContextsPath)) {
+  try {
+    const ctxData = JSON.parse(fs.readFileSync(memoryContextsPath, 'utf8'));
+    const contexts = (ctxData && ctxData.contexts) || {};
+    for (const [ctxName, ctxServers] of [['work', workContextServers], ['personal', personalContextServers]]) {
+      const ctxCfg = contexts[ctxName];
+      if (!ctxCfg || ctxCfg.enabled === false) continue;
+      const wikiDir = String(ctxCfg.wiki_dir || '').trim();
+      const projectDirs = Array.isArray(ctxCfg.project_dirs) ? ctxCfg.project_dirs : [];
+      for (const rawDir of projectDirs) {
+        const trimmed = String(rawDir || '').trim();
+        if (!trimmed) continue;
+        const rootDir = expandHome(trimmed);
+        const unsafeReason = isCloudStorageOrGitRepo(rootDir);
+        if (unsafeReason) {
+          console.error(`  WARNING: Skipping .opencode/opencode.jsonc at '${rootDir}' (${unsafeReason})`);
+          continue;
+        }
+        const ocRootDir = path.join(rootDir, '.opencode');
+        fs.mkdirSync(ocRootDir, { recursive: true, mode: 0o700 });
+        const contextJsoncPath = path.join(ocRootDir, 'opencode.jsonc');
+        const jsoncBody = [
+          '{',
+          '  "$schema": "https://opencode.ai/config.json",',
+          `  // Context-isolated OpenCode V2 overrides for '${ctxName}' (pool: false; wiki_dir: ${wikiDir || 'unconfigured (LOCAL-02 deferred)'}).`,
+          `  "mcp": ${JSON.stringify({ servers: ctxServers }, null, 2).replace(/\n/g, '\n  ')}`,
+          '}',
+          ''
+        ].join('\n');
+        fs.writeFileSync(contextJsoncPath, jsoncBody, { mode: 0o600 });
+        fs.chmodSync(contextJsoncPath, 0o600);
+      }
+    }
+  } catch (e) {
+    console.error(`  WARNING: Failed to generate context .opencode/opencode.jsonc: ${e.message}`);
+  }
+}
 NODE_EOF
 
+OC_CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/opencode"
 if command -v opencode &>/dev/null; then
-  rm -rf "$HOME/.cache/opencode/packages/@dietrichgebert"
+  rm -rf "$OC_CACHE/packages/@dietrichgebert"
   if ! command opencode plugin check &>/dev/null; then
-    rm -rf "$HOME/.cache/opencode/npm/@dietrichgebert"
+    rm -rf "$OC_CACHE/npm/@dietrichgebert"
     command opencode plugin remove @dietrichgebert/ponytail@latest &>/dev/null || true
     command opencode plugin add @dietrichgebert/ponytail@latest 2>&1 | sed 's/^/  /' || true
   else

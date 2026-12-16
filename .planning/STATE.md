@@ -1,20 +1,20 @@
 ---
 gsd_state_version: "1.0"
 milestone: v3.0
-current_phase: 17
-current_phase_name: Local Wiki Hydration, OpenCode V2 & Context Wiring
+current_phase: 18
+current_phase_name: Local Verification, Negative Leak Audit & Dotfiles Docs
 status: planning
-stopped_at: Phase 16 complete, ready to plan Phase 17
-last_updated: "2026-12-16T12:36:49.849Z"
+stopped_at: Phase 17 complete, ready to plan Phase 18
+last_updated: "2026-12-16T15:55:52.938Z"
 last_activity: 2026-12-16
-last_activity_desc: Phase 16 complete, transitioned to Phase 17
-state_head: 048b7782f7d0dea390657014f84740379cc0a65c
+last_activity_desc: Phase 17 complete, transitioned to Phase 18
+state_head: d17135f19df6817cf202017d26914a57f0caf177
 progress:
   total_phases: 4
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 1
   completed_plans: 1
-  percent: 50
+  percent: 75
 milestone_name: Cross-Project Shared Memory (Work / Personal)
 ---
 
@@ -22,10 +22,10 @@ milestone_name: Cross-Project Shared Memory (Work / Personal)
 
 ## Current Position
 
-Phase: 17 — Local Wiki Hydration, OpenCode V2 & Context Wiring
+Phase: 18 — Local Verification, Negative Leak Audit & Dotfiles Docs
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-16 — Phase 16 complete, transitioned to Phase 17
+Last activity: 2026-12-16 — Phase 17 complete, transitioned to Phase 18
 
 ### Quick Tasks Completed
 
@@ -71,7 +71,7 @@ Last activity: 2026-12-14 - Completed quick task 261214-kiri: install and config
 ## Session
 
 **Last session:** 2026-12-16T11:09:23.815Z
-**Stopped at:** Phase 16 complete, ready to plan Phase 17
+**Stopped at:** Phase 17 complete, ready to plan Phase 18
 **Resume file:** .planning/ROADMAP.md
 
 ### Next Session

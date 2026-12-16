@@ -1,0 +1,226 @@
+#!/usr/bin/env python3
+"""On-demand local wiki hydration and sync CLI for work/personal contexts."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+DEFAULT_CONFIG_PATH = "~/.config/opencode/memory-contexts.json"
+CONTEXT_NAMES = ("work", "personal")
+
+
+class SyncError(Exception):
+    """Error raised when local wiki sync encounters an unrecoverable local issue."""
+
+    def __init__(self, message: str, exit_code: int = 1) -> None:
+        super().__init__(message)
+        self.exit_code = exit_code
+
+
+def load_config() -> dict[str, Any]:
+    """Load and validate memory-contexts.json from WIKI_CTX_CONFIG or default path."""
+    raw_path = os.environ.get("WIKI_CTX_CONFIG") or DEFAULT_CONFIG_PATH
+    config_path = Path(os.path.expanduser(raw_path))
+    try:
+        raw_text = config_path.read_text(encoding="utf-8")
+    except OSError as exc:
+        raise SyncError(f"cannot read config '{config_path}': {exc}", exit_code=2) from exc
+
+    try:
+        data = json.loads(raw_text)
+    except json.JSONDecodeError as exc:
+        raise SyncError(f"invalid JSON in '{config_path}': {exc}", exit_code=2) from exc
+
+    if not isinstance(data, dict) or not isinstance(data.get("contexts"), dict):
+        raise SyncError(f"missing 'contexts' object in '{config_path}'", exit_code=2)
+
+    return data
+
+
+def _run_git(args: list[str], cwd: Path | None = None) -> subprocess.CompletedProcess[str]:
+    env = dict(os.environ)
+    env["GIT_TERMINAL_PROMPT"] = "0"
+    return subprocess.run(
+        ["git", *args],
+        cwd=str(cwd) if cwd else None,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
+def _has_rebase_state(wiki_path: Path) -> bool:
+    git_dir = wiki_path / ".git"
+    return (git_dir / "rebase-merge").exists() or (git_dir / "rebase-apply").exists()
+
+
+def _sync_remote_wiki(ctx_name: str, wiki_path: Path, wiki_url: str, autostash: bool) -> None:
+    if not (wiki_path / ".git").exists():
+        if wiki_path.exists() and any(wiki_path.iterdir()):
+            raise SyncError(
+                f"{ctx_name}: '{wiki_path}' exists and is not empty without a .git directory"
+            )
+        wiki_path.parent.mkdir(parents=True, exist_ok=True)
+        clone_proc = _run_git(["clone", "--", wiki_url, str(wiki_path)])
+        if clone_proc.returncode != 0:
+            detail = (clone_proc.stderr or clone_proc.stdout).strip()
+            print(
+                f"wiki-sync: warning: failed to clone '{ctx_name}' from '{wiki_url}' ({detail}); continuing offline",
+                file=sys.stderr,
+            )
+            return
+        print(f"wiki-sync: cloned '{ctx_name}' into '{wiki_path}'")
+        return
+
+    status_proc = _run_git(["-C", str(wiki_path), "status", "--porcelain"])
+    if status_proc.returncode != 0:
+        detail = (status_proc.stderr or status_proc.stdout).strip()
+        raise SyncError(f"{ctx_name}: git status failed in '{wiki_path}': {detail}")
+
+    dirty = bool(status_proc.stdout.strip())
+    if dirty and not autostash:
+        print(
+            f"wiki-sync: warning: '{ctx_name}' ({wiki_path}) has local uncommitted changes; skipping pull (pass --autostash to rebase)",
+            file=sys.stderr,
+        )
+        return
+
+    pull_args = ["-C", str(wiki_path), "pull", "--rebase"]
+    if dirty and autostash:
+        pull_args.append("--autostash")
+
+    pull_proc = _run_git(pull_args)
+    if pull_proc.returncode != 0:
+        detail = (pull_proc.stderr or pull_proc.stdout).strip()
+        if _has_rebase_state(wiki_path):
+            raise SyncError(
+                f"{ctx_name}: rebase conflict in '{wiki_path}': {detail}"
+            )
+        print(
+            f"wiki-sync: warning: remote pull skipped for '{ctx_name}' ({detail}); keeping local wiki",
+            file=sys.stderr,
+        )
+        return
+
+    print(f"wiki-sync: synced '{ctx_name}' at '{wiki_path}'")
+
+
+def _verify_local_wiki(ctx_name: str, wiki_path: Path) -> None:
+    if not wiki_path.is_dir():
+        raise SyncError(f"{ctx_name}: local wiki directory does not exist: '{wiki_path}'")
+    if not os.access(wiki_path, os.R_OK | os.X_OK):
+        raise SyncError(f"{ctx_name}: local wiki directory is not readable: '{wiki_path}'")
+    try:
+        next(wiki_path.iterdir(), None)
+    except OSError as exc:
+        raise SyncError(f"{ctx_name}: cannot list '{wiki_path}': {exc}") from exc
+    print(f"wiki-sync: verified local-only '{ctx_name}' at '{wiki_path}'")
+
+
+def _check_zensical(ctx_name: str, wiki_path: Path) -> None:
+    zensical_cfg = wiki_path / "zensical.toml"
+    if not zensical_cfg.is_file():
+        return
+    zensical_bin = shutil.which("zensical")
+    if not zensical_bin:
+        print(
+            f"wiki-sync: warning: 'zensical' not found; skipping --check for '{ctx_name}'",
+            file=sys.stderr,
+        )
+        return
+    proc = subprocess.run(
+        [zensical_bin, "build", "--strict", "-f", str(zensical_cfg)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if proc.returncode != 0:
+        detail = (proc.stderr or proc.stdout).strip()
+        raise SyncError(f"{ctx_name}: zensical strict build failed: {detail}")
+    print(f"wiki-sync: zensical check passed for '{ctx_name}'")
+
+
+def sync_context(
+    ctx_name: str, ctx_cfg: Any, explicit: bool, autostash: bool, check: bool
+) -> None:
+    if not isinstance(ctx_cfg, dict) or not ctx_cfg.get("enabled", True):
+        if explicit:
+            raise SyncError(f"context '{ctx_name}' is not enabled")
+        print(f"wiki-sync: skipping disabled context '{ctx_name}'")
+        return
+
+    raw_wiki_dir = str(ctx_cfg.get("wiki_dir") or "").strip()
+    if not raw_wiki_dir:
+        if explicit:
+            raise SyncError(f"context '{ctx_name}' has no wiki_dir configured")
+        print(f"wiki-sync: skipping '{ctx_name}' (wiki_dir not configured)")
+        return
+
+    wiki_path = Path(os.path.expanduser(raw_wiki_dir))
+    wiki_url = str(ctx_cfg.get("wiki_url") or "").strip()
+
+    if wiki_url:
+        _sync_remote_wiki(ctx_name, wiki_path, wiki_url, autostash)
+    else:
+        _verify_local_wiki(ctx_name, wiki_path)
+
+    if check and wiki_path.is_dir():
+        _check_zensical(ctx_name, wiki_path)
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="wiki-sync",
+        description="On-demand local wiki hydration and sync for work/personal contexts.",
+    )
+    parser.add_argument(
+        "target",
+        nargs="?",
+        default="all",
+        choices=(*CONTEXT_NAMES, "all"),
+        help="Context to sync (work, personal, or all; default: all)",
+    )
+    parser.add_argument(
+        "--autostash",
+        action="store_true",
+        help="Allow git pull --rebase --autostash when a remote-backed wiki has local edits",
+    )
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="Run 'zensical build --strict' if zensical.toml is present",
+    )
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    try:
+        config = load_config()
+        contexts = config["contexts"]
+        targets = CONTEXT_NAMES if args.target == "all" else (args.target,)
+        explicit = args.target != "all"
+        for ctx_name in targets:
+            sync_context(
+                ctx_name,
+                contexts.get(ctx_name),
+                explicit=explicit,
+                autostash=args.autostash,
+                check=args.check,
+            )
+    except SyncError as exc:
+        print(f"wiki-sync: {exc}", file=sys.stderr)
+        return exc.exit_code
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

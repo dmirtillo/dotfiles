@@ -96,7 +96,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 14. v2.0 Hygiene & Requirements Reconciliation | 1/1 | Complete | 2026-12-14 |
 | 16. Chezmoi Contexts, Physical Isolation & Router | 3/3 | Complete | 2026-12-16 |
-| 17. Local Wiki Hydration, OpenCode V2 & Context Wiring | 0/0 | Next | — |
+| 17. Local Wiki Hydration, OpenCode V2 & Context Wiring | 2/2 | Complete - Next | 2026-12-16 |
 | 18. Local Verification, Negative Leak Audit & Dotfiles Docs | 0/0 | Not started | — |
 
 ---

@@ -745,9 +745,54 @@ export OFFICECLI_SKIP_UPDATE=1
 # are read by `get-secret` into the environment of one process only.
 # Store one with:  get-secret --set gemini-api-key  (see docs/TROUBLESHOOTING.md)
 opencode() {
-  local key coolify_token
+  local key coolify_token target="" ctx_json ctx_config arg skip_ctx=0 has_server_flag=0
+  local -a standalone_flag
   key="$(get-secret gemini-api-key)" || return 1
   coolify_token="$(get-secret coolify-mcp-token 2>/dev/null || true)"
+  for arg in "$@"; do
+    case "$arg" in
+      --standalone|--server|--server=*) has_server_flag=1 ;;
+    esac
+  done
+  case "${1:-}" in
+    service|upgrade|update|uninstall|auth|completions|serve|acp|machine|pair|reload|models|stats|plugin)
+      skip_ctx=1 ;;
+  esac
+  if [[ "$skip_ctx" -eq 0 && -z "${OPENCODE_CONFIG:-}" ]] && command -v wiki-ctx >/dev/null 2>&1; then
+    for arg in "$@"; do
+      case "$arg" in
+        -*) continue ;;
+        *)
+          if [[ -e "$arg" ]]; then
+            target="$arg"
+            break
+          fi
+          ;;
+      esac
+    done
+    [[ -z "$target" ]] && target="$PWD"
+    ctx_json="$(wiki-ctx --json "$target" 2>/dev/null || true)"
+    if [[ "$ctx_json" == *'"match_source": "symlink_project_dir"'* ]]; then
+      ctx_config="$(python3 -c '
+import json, os, sys
+cfg_path = os.path.expanduser(os.environ.get("WIKI_CTX_CONFIG") or "~/.config/opencode/memory-contexts.json")
+ctx = json.loads(sys.argv[1])["context"]
+logical = os.path.abspath(os.path.expanduser(sys.argv[2]))
+data = json.load(open(cfg_path, encoding="utf-8"))
+dirs = [os.path.expanduser(d) for d in (data.get("contexts", {}).get(ctx, {}).get("project_dirs") or [])]
+best = next((d for d in dirs if (logical == d or logical.startswith(d + os.sep)) and os.path.isfile(os.path.join(d, ".opencode", "opencode.jsonc"))), None)
+if not best:
+    best = next((d for d in dirs if os.path.isfile(os.path.join(d, ".opencode", "opencode.jsonc"))), None)
+if best:
+    print(os.path.join(best, ".opencode", "opencode.jsonc"))
+' "$ctx_json" "$target" 2>/dev/null || true)"
+      if [[ -n "$ctx_config" ]]; then
+        [[ "$has_server_flag" -eq 0 ]] && standalone_flag=(--standalone)
+        GEMINI_API_KEY="$key" COOLIFY_MCP_TOKEN="$coolify_token" OPENCODE_CONFIG="$ctx_config" command opencode "${standalone_flag[@]}" "$@"
+        return $?
+      fi
+    fi
+  fi
   GEMINI_API_KEY="$key" COOLIFY_MCP_TOKEN="$coolify_token" command opencode "$@"
 }
 
