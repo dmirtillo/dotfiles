@@ -8,7 +8,7 @@
 Agents processing text changes from MarkItDown outputs should feed those directly into global `officecli` text replacements. The officecli Resident Mode safely queues operations *if* they are submitted sequentially.
 
 ## What to Avoid
-- Executing `officecli add` or `set` in parallel bash background jobs (`&`) against the same document. 
+- Executing `officecli add` or `set` in parallel bash background jobs (`&`) against the same document.
 - Attempting to build AST parsers to reverse-map `<!-- Slide number: X -->` back to OpenXML elements.
 
 ## Constraints

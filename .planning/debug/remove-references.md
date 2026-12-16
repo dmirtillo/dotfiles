@@ -15,8 +15,8 @@ updated: 2026-05-14T00:00:00.000Z
 # Current Focus
 hypothesis: "Hardcoded references to specific AWS profiles exist in the codebase, especially within MCP server configurations, and need to be replaced with local or template-based configurations using chezmoi."
 next_action: "none"
-tdd_checkpoint: 
-reasoning_checkpoint: 
+tdd_checkpoint:
+reasoning_checkpoint:
 
 # Evidence
 - timestamp: 2026-05-14T14:39:27.771Z

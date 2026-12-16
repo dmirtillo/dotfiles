@@ -30,7 +30,7 @@ function Invoke-CachedEval {
     }
 
     $cacheFile = Join-Path $cacheDir "$Name.ps1"
-    
+
     $bin = Get-Command $Name -ErrorAction SilentlyContinue
 
     if ($bin) {
@@ -124,7 +124,7 @@ function gbd { git branch -d @args }
 function gbD { git branch -D @args }
 function gba { git branch -a @args }
 function gwip { git add -A; git commit -m "WIP" }
-function gunwip { 
+function gunwip {
     $lastLog = git log -n 1
     if ($lastLog -match "WIP") {
         git reset HEAD~1

@@ -28,7 +28,7 @@ This tests the fully integrated `officecli` skill file (developed in spikes 029/
 4. It calls `markitdown` again and prints the successfully modified text (`Edited Document Text from Agent`).
 
 ## Investigation Trail
-The mock script `test_agent.sh` perfectly replicated the agent instruction loop dictated by the `officecli` hybrid SKILL.md. Because `officecli` removed its native read commands, the agent is forced to use `markitdown`. Calling `officecli close` successfully flushes the Resident Mode cache so the subsequent `markitdown` read captures the exact state of the newly updated XML. 
+The mock script `test_agent.sh` perfectly replicated the agent instruction loop dictated by the `officecli` hybrid SKILL.md. Because `officecli` removed its native read commands, the agent is forced to use `markitdown`. Calling `officecli close` successfully flushes the Resident Mode cache so the subsequent `markitdown` read captures the exact state of the newly updated XML.
 
 ## Results
 ✓ VALIDATED.

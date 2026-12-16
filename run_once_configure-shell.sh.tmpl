@@ -31,7 +31,7 @@ CURRENT_SHELL=$(dscl . -read /Users/"$USER" UserShell | awk '{print $2}')
 
 if [ "$CURRENT_SHELL" != "$TARGET_SHELL" ]; then
     echo "Current shell is $CURRENT_SHELL. Changing to $TARGET_SHELL..."
-    
+
     # Ensure shell is in /etc/shells
     if ! grep -q "$TARGET_SHELL" /etc/shells; then
         echo "Adding $TARGET_SHELL to /etc/shells (sudo required)..."

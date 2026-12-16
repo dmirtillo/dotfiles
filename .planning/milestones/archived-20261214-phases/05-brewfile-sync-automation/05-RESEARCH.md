@@ -14,8 +14,8 @@
 
 ## Summary
 
-This phase requires automating the synchronization of locally installed Homebrew packages back into the tracked `Brewfile`. 
-Because the existing `Brewfile` contains detailed comments, categorization (`# --- System ---`), and custom commands (like `uv`), we cannot simply overwrite it with `brew bundle dump`. 
+This phase requires automating the synchronization of locally installed Homebrew packages back into the tracked `Brewfile`.
+Because the existing `Brewfile` contains detailed comments, categorization (`# --- System ---`), and custom commands (like `uv`), we cannot simply overwrite it with `brew bundle dump`.
 
 Instead, we must semantically diff the current system packages against the tracked `Brewfile`. We extract identities (`type:name`) from both sources, and append any untracked identities to the bottom of the `Brewfile` under a `# NEWLY INSTALLED (UNCATEGORIZED)` header.
 

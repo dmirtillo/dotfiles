@@ -17,7 +17,7 @@ try:
     # Converting a dummy image
     with open("test.jpg", "wb") as f:
         f.write(b"fake image data")
-        
+
     result = md.convert("test.jpg")
     print(result.text_content)
 except Exception as e:

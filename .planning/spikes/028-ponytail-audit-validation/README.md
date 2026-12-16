@@ -31,7 +31,7 @@ A ranked list of findings using ponytail syntax (`<tag> <what to cut>. <replacem
 
 **✓ VALIDATED**
 
-The audit successfully found hidden bloat and over-engineering that previous manual cleanups missed. 
+The audit successfully found hidden bloat and over-engineering that previous manual cleanups missed.
 
 Findings:
 - `native` `tfswitch` auto-load chpwd hook. `mise` manages terraform versions natively. `dot_zshrc.tmpl`.

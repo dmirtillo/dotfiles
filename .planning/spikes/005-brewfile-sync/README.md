@@ -29,10 +29,10 @@ A diff showing the changes made to a dummy Brewfile.
 - Examining the diff to see how it handles comments and missing packages.
 
 ## Results
-VALIDATED. Running `brew bundle dump --file=Brewfile --force` works and generates a complete Brewfile. 
+VALIDATED. Running `brew bundle dump --file=Brewfile --force` works and generates a complete Brewfile.
 
 However, as expected, it **destroys all comments and custom grouping** that were in the original Brewfile. It outputs everything in alphabetical order grouped purely by type (tap, brew, cask, vscode, uv, npm).
 
-While this accurately syncs the Brewfile with the local state, it ruins the readability and organization of the existing file. 
+While this accurately syncs the Brewfile with the local state, it ruins the readability and organization of the existing file.
 
 If the goal is to *update* the Brewfile based on local state while preserving structure, a custom script would be needed to parse the dump and merge it, or we just accept that the Brewfile should be an auto-generated artifact going forward without manual comments.

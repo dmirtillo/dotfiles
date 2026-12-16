@@ -25,11 +25,11 @@ fi
 while read -r line; do
   # Skip empty lines
   [ -z "$line" ] && continue
-  
+
   # Check if this exact line (or at least the core command, e.g., 'brew "jq"') exists in the original
   # Escaping quotes for grep
   escaped_line=$(echo "$line" | sed 's/"/\\"/g' | sed 's/\./\\./g')
-  
+
   if ! grep -q "^$escaped_line" "$TARGET_BREWFILE"; then
     echo "Found new dependency: $line"
     echo "$line" >> "$MERGED_FILE"

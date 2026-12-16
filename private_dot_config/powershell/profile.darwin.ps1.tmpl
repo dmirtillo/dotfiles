@@ -53,12 +53,12 @@ Set-Alias -Name killport -Value kport -Option AllScope
 # macOS System Utilities
 function showfiles { defaults write com.apple.finder AppleShowAllFiles YES; killall Finder }
 function hidefiles { defaults write com.apple.finder AppleShowAllFiles NO; killall Finder }
-function cleanup { 
+function cleanup {
     Remove-Item -Recurse -Force "$HOME/.Trash/*" -ErrorAction SilentlyContinue
     Write-Host "Trash cleaned."
 }
 function emptytrash { cleanup }
-function flushdns { 
+function flushdns {
     sudo dscacheutil -flushcache
     sudo killall -HUP mDNSResponder
     Write-Host "DNS cache flushed."

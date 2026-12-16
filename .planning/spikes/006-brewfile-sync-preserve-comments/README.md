@@ -33,6 +33,6 @@ A new `MergedBrewfile` that retains the original structure, comments, and inline
 - Setting up a bash script to parse and merge the two files.
 
 ## Results
-VALIDATED. A simple bash script can effectively compare the output of `brew bundle dump` with the existing `Brewfile` and append any new, locally-installed dependencies to a specific section (e.g., `# NEWLY INSTALLED (UNCATEGORIZED)`). 
+VALIDATED. A simple bash script can effectively compare the output of `brew bundle dump` with the existing `Brewfile` and append any new, locally-installed dependencies to a specific section (e.g., `# NEWLY INSTALLED (UNCATEGORIZED)`).
 
 This approach completely preserves the existing formatting, headers, and inline comments (like `# tracks v1.15.11`), while still capturing new additions automatically. The only manual work required is periodically moving items from the "Uncategorized" section into their proper headers.

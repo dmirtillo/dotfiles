@@ -11,7 +11,7 @@ If you want an MCP server connected through LiteLLM to be used by an agent, the 
 
 ## What to Avoid
 
-- Do not assume that configuring an MCP server in the `litellm_proxy` config automatically injects those tools into standard client sessions. 
+- Do not assume that configuring an MCP server in the `litellm_proxy` config automatically injects those tools into standard client sessions.
 - Do not attempt to use OpenCode natively with LiteLLM for MCP tools without first patching their SDKs to send the required MCP type payloads.
 
 ## Constraints

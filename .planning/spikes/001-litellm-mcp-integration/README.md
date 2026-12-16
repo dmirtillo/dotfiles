@@ -21,7 +21,7 @@ The proxy exposes an endpoint (`/v1/responses` or `/v1/chat/completions`) that c
 ## How to Run
 ```bash
 # 1. Start LiteLLM proxy with the test config
-export LITELLM_MCP_STDIO_EXTRA_COMMANDS="/opt/homebrew/bin/gcp-cost-mcp-server" 
+export LITELLM_MCP_STDIO_EXTRA_COMMANDS="/opt/homebrew/bin/gcp-cost-mcp-server"
 export GEMINI_API_KEY="REDACTED"
 uvx -p 3.11 --with 'litellm[proxy]' litellm --config .planning/spikes/001-litellm-mcp-integration/litellm_config.yaml --port 4001 &
 
@@ -43,5 +43,5 @@ The test script should be able to list the tools or ask a question that triggers
 7. **Surprise 5:** We needed `allow_all_keys: true` in the `mcp_servers` configuration so requests using a generic `Bearer sk-1234` could access the tools.
 
 ## Results
-**VALIDATED ✓** 
+**VALIDATED ✓**
 LiteLLM can expose MCP tools properly, provided the correct headers/configuration. A FastMCP client can query `http://localhost:4001/mcp/gcp_cost` directly to list tools. OpenAI SDK/REST clients can invoke those tools via `/v1/chat/completions` using `{server_alias}-{tool_name}` structure and providing `litellm_proxy` as the `server_url`.

@@ -11,7 +11,7 @@ class DummyHandler(BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header('Content-type', 'application/json')
         self.end_headers()
-        
+
         # Verify the payload contains the image base64
         data = json.loads(post_data)
         has_image = False
@@ -20,7 +20,7 @@ class DummyHandler(BaseHTTPRequestHandler):
                 for part in msg['content']:
                     if part.get('type') == 'image_url':
                         has_image = True
-        
+
         response = {
             "id": "chatcmpl-123",
             "object": "chat.completion",

@@ -36,7 +36,7 @@ Check the availability of `claude-opus-4.8` on Vertex AI, and substitute the exi
   <files>private_dot_config/private_litellm/config.yaml.tmpl, private_dot_config/private_opencode/opencode.json.tmpl</files>
   <action>
     First, verify if `claude-opus-4-8` (or the equivalent version name) is available in Vertex AI / Google Cloud. You can write a small script using litellm or make an API request to Vertex to test `vertex_ai/claude-opus-4-8`.
-    
+
     If it is available and working:
     1. Update `private_dot_config/private_litellm/config.yaml.tmpl`:
        - Find the `claude-opus-4-7` block and change it to `claude-opus-4-8`.
@@ -44,7 +44,7 @@ Check the availability of `claude-opus-4.8` on Vertex AI, and substitute the exi
     2. Update `private_dot_config/private_opencode/opencode.json.tmpl`:
        - Find `"claude-opus-4-7"` and rename the key to `"claude-opus-4-8"`.
        - Update the `"name"` property to `"Claude Opus 4.8 (Vertex)"`.
-       
+
     If it is NOT available, do not modify the files, and document the findings in your execution summary.
   </action>
   <verify>

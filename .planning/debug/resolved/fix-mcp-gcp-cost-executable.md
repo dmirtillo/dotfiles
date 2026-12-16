@@ -2,7 +2,7 @@
 status: resolved
 trigger: |
   DATA_START
-  can you fix the mcp gcp-cost which says Executable not found in           + Thought: Addressing the Issue · 3.3s                                                                                                   $PATH: "gcp-cost-mcp-server 
+  can you fix the mcp gcp-cost which says Executable not found in           + Thought: Addressing the Issue · 3.3s                                                                                                   $PATH: "gcp-cost-mcp-server
   DATA_END
 ---
 

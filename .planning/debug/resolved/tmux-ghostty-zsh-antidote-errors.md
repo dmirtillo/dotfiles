@@ -14,7 +14,7 @@ next_action: Request human verification.
 ## Symptoms
 expected: Terminal should open cleanly without errors.
 actual: Errors in `.zsh_plugins.zsh` and `.zshrc` indicating missing antidote cache files and missing commands.
-errors: 
+errors:
 /Users/dmirtillo/.zsh_plugins.zsh:source:2: no such file or directory: /Users/dmirtillo/Library/Caches/antidote/https-COLON--SLASH--SLASH-github.com-SLASH-getantidote-SLASH-use-omz/antidote-use-omz.plugin.zsh
 /Users/dmirtillo/.zsh_plugins.zsh:15: command not found: zsh-defer
 /Users/dmirtillo/.zshrc:103: command not found: add-zsh-hook
@@ -43,5 +43,5 @@ started: Just started happening.
 root_cause: macOS periodically purges `~/Library/Caches`, which wipes out the downloaded antidote plugins. Since `~/.zshrc` only checked if `.zsh_plugins.zsh` was older than `.zsh_plugins.txt` (which wasn't true), it blindly sourced a static file pointing to missing directories, causing undefined command errors like `compdef` and `zsh-defer`.
 fix: Modified `dot_zshrc.tmpl` to also verify the existence of the `_antidote_home` cache directory (`~/Library/Caches/antidote` on macOS, `~/.cache/antidote` on Linux). If it is missing, `antidote bundle` is forcefully triggered to redownload the plugins and rebuild the static file.
 verification: Deleted `~/Library/Caches/antidote` and started a new `zsh` process. Verified that `antidote` automatically recovered by re-cloning the missing plugins instead of throwing errors.
-files_changed: 
+files_changed:
   - dot_zshrc.tmpl

@@ -6,7 +6,7 @@
 ## Architecture
 
 ```
-[chezmoi repo] 
+[chezmoi repo]
       |
       +-- [templates (.tmpl)] -> [~/.config/...]
       |

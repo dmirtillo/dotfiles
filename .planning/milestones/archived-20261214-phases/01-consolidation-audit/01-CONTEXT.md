@@ -18,7 +18,7 @@ This phase cleans up documentation and ensures macOS/Linux tool parity. It estab
 - **D-02:** GUI applications will be considered and aligned on a case-by-case basis where cross-platform needs exist.
 
 ### Brewfile Structure
-- **D-03:** Keep the Brewfile flat so it remains compatible with `brew bundle dump`, but group/order it by category with comments to mirror the readability of the `Pacfile`. 
+- **D-03:** Keep the Brewfile flat so it remains compatible with `brew bundle dump`, but group/order it by category with comments to mirror the readability of the `Pacfile`.
 
 ### Documentation Strategy
 - **D-04:** Break out the monolithic README into a structured `/docs` directory.

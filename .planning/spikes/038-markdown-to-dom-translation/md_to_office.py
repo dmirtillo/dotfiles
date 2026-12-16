@@ -45,4 +45,3 @@ This is some text.
 batch = parse_md(md)
 with open("batch.json", "w") as f:
     json.dump(batch, f)
-

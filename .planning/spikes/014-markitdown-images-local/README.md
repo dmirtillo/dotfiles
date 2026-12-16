@@ -14,7 +14,7 @@ tags: [markitdown, ocr, local-llm, hybrid]
 Given an embedded image, when parsed by `markitdown` using a custom/local LLM client (instead of OpenAI), it correctly routes the image payload and incorporates the response. This ensures we don't have a hard dependency on a paid OpenAI key just to extract text from images.
 
 ## Research
-`markitdown`'s API allows passing an `llm_client` (expected to be an `openai.OpenAI` instance) and an `llm_model` string. By initializing the OpenAI client with a custom `base_url`, we can point it to LiteLLM, Ollama, or the Gemini OpenAI-compatibility endpoint. 
+`markitdown`'s API allows passing an `llm_client` (expected to be an `openai.OpenAI` instance) and an `llm_model` string. By initializing the OpenAI client with a custom `base_url`, we can point it to LiteLLM, Ollama, or the Gemini OpenAI-compatibility endpoint.
 
 ## How to Run
 ```bash

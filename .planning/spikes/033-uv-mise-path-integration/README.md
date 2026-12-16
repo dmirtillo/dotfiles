@@ -14,7 +14,7 @@ tags: [mise, uv, path]
 Given `mise` and `uv tool`, when a script runs, `markitdown` is correctly found in PATH without conflicts, and it retains the `[all]` extras required to parse Office documents.
 
 ## Research
-`mise`'s shims (`~/.local/share/mise/shims`) are prepended to the PATH before `~/.local/bin` (where `uv tool install` places binaries). If `mise` manages `pipx:markitdown`, it intercepts the `markitdown` command. 
+`mise`'s shims (`~/.local/share/mise/shims`) are prepended to the PATH before `~/.local/bin` (where `uv tool install` places binaries). If `mise` manages `pipx:markitdown`, it intercepts the `markitdown` command.
 
 ## How to Run
 ```bash

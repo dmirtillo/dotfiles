@@ -38,7 +38,7 @@ awk '
        match(line, /("|\047)([^"\047]+)("|\047)/)
        name = substr(line, RSTART+1, RLENGTH-2)
        tracked[type ":" name] = 1
-       
+
        if (!(type ":" name in sys)) {
           print $0 > "'"$ORPHAN_FILE"'"
        }

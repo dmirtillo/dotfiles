@@ -17,7 +17,7 @@ Given a 50+ slide deck with images, when parsed by markitdown OCR, then what is 
 N/A
 
 ## Investigation Trail
-We previously validated performance limits and OCR behavior in Spikes 013 and 014, and synthesized them into the `performance-audit.md` finding: "Do not use `markitdown` multimodal OCR by default on large presentations. Image extraction operates **sequentially**, introducing a blocking 3–5 second latency per image. A large deck will quickly trigger the 120s execution timeout for the agent environment." This was already explicitly documented in `CONVENTIONS.md`. 
+We previously validated performance limits and OCR behavior in Spikes 013 and 014, and synthesized them into the `performance-audit.md` finding: "Do not use `markitdown` multimodal OCR by default on large presentations. Image extraction operates **sequentially**, introducing a blocking 3–5 second latency per image. A large deck will quickly trigger the 120s execution timeout for the agent environment." This was already explicitly documented in `CONVENTIONS.md`.
 
 Because this is a known limit with a standing architectural directive (disable multimodal OCR on large files to prevent 120s agent timeouts), executing a live profile of a 50+ slide deck here is redundant and would purposely trigger an agent timeout.
 

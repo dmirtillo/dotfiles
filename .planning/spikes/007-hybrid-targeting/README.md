@@ -48,6 +48,6 @@ Markitdown should output the Markdown with the text replaced and bolded:
 6. Final verification showed `markitdown` correctly outputting `**Profit jumped** by 25% year-over-year.`.
 
 ## Results
-✓ VALIDATED. 
+✓ VALIDATED.
 Text-based targeting with `officecli` works perfectly for bridging the gap between `markitdown`'s plain-text output and `officecli`'s DOM manipulation.
 **Critical constraint discovered:** We must explicitly call `officecli close <file>` to flush edits to disk before passing the file to `markitdown` for reading, due to `officecli`'s resident mode.

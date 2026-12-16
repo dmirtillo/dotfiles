@@ -17,4 +17,4 @@ Given a clean OpenCode config, when running npx @opengsd/gsd-core@latest, then t
 The migration to `@opengsd/gsd-core` was tested natively across environments. Executing `npx @opengsd/gsd-core@latest install` sets up the new `.config/opencode/gsd-core/` directory and correctly registers the MCP and skills inside `opencode.json`.
 
 ## Results
-✓ VALIDATED. 
+✓ VALIDATED.

@@ -17,4 +17,4 @@ Given the newly installed gsd-core, when executing standard workflows, then it f
 We've been actively using `gsd-core` for spikes 036 through 042. All `gsd-tools` query commits, `gsd-spike`, and `gsd-spike --wrap-up` scripts are executing flawlessly under the new core installation.
 
 ## Results
-✓ VALIDATED. 
+✓ VALIDATED.

@@ -8,7 +8,7 @@
 
 1. **Unified Configuration Drift Prevention:**
    Combine opencode skill updates, Homebrew syncing, and global JS/Python dependencies under `run_onchange_*.sh.tmpl` scripts in the `chezmoi` structure.
-   
+
 2. **Template Hydration for Binary Files:**
    Chezmoi cannot natively template `.docx` or `.pptx` files. To bypass this, store a generic `base.docx` in the repo with text placeholders like `{{ NAME }}`. Hydrate this template during deployment via a `run_onchange_` script:
    ```bash

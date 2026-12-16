@@ -14,8 +14,8 @@ tags: [gemini-cli, litellm, mcp]
 Given Gemini CLI, when pointed to the LiteLLM proxy, then it can use the MCP tools.
 
 ## Research
-Since Spike 002 was invalidated for OpenCode because it uses the Vercel AI SDK which requires the client to inject the tools array, we expect Gemini CLI to fail for the same reason if it operates similarly. However, the Gemini CLI has native OpenAI compatibility support, so maybe there's a workaround or it behaves differently. 
-Wait, Gemini CLI probably uses the Google Gen AI SDK, not the OpenAI format. If it uses the Gemini API, LiteLLM proxy handles translation, but again, the *client* has to define the tools. 
+Since Spike 002 was invalidated for OpenCode because it uses the Vercel AI SDK which requires the client to inject the tools array, we expect Gemini CLI to fail for the same reason if it operates similarly. However, the Gemini CLI has native OpenAI compatibility support, so maybe there's a workaround or it behaves differently.
+Wait, Gemini CLI probably uses the Google Gen AI SDK, not the OpenAI format. If it uses the Gemini API, LiteLLM proxy handles translation, but again, the *client* has to define the tools.
 Since LiteLLM *requires* the client to send the `{"type": "mcp", "server_url": "litellm_proxy"}` tool definition in the payload, no standard CLI tool (like OpenCode or Gemini CLI) that doesn't explicitly know about this LiteLLM-specific syntax will be able to trigger it automatically.
 
 Therefore, without modifying the client source code to inject the `litellm_proxy` tool definition, no standard client can use LiteLLM's MCP gateway implicitly.

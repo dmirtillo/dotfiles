@@ -27,7 +27,7 @@
 **Arch Linux Partial Upgrades:**
 - Symptoms: Potential system breakage from installing software against an upgraded sync database while local system packages remain outdated.
 - Files: `run_onchange_install-packages.sh.tmpl`
-- Trigger: The script runs `sudo pacman -Sy` followed by `yay -S --needed`. 
+- Trigger: The script runs `sudo pacman -Sy` followed by `yay -S --needed`.
 - Workaround: Change `sudo pacman -Sy` to `sudo pacman -Syu` to ensure full system upgrade before package installations, preventing partial upgrade scenarios.
 
 ## Security Considerations

@@ -13,7 +13,7 @@ The update flow should be wrapped in a single, coherent bash script that execute
 1. **Pre-Sync Brewfile**: Run `sync-brewfile`. This guarantees that any local `brew install` commands run manually since the last sync are safely captured into the tracked `Brewfile`.
 2. **System Update**: Run `brew update && brew upgrade`.
 3. **Chezmoi Source Update**: Run `chezmoi update` to fetch latest dotfiles templates.
-4. **Component Bumps**: Update the `@opencode-ai/plugin` SDK inside the chezmoi source directory (this modifies `package.json`). 
+4. **Component Bumps**: Update the `@opencode-ai/plugin` SDK inside the chezmoi source directory (this modifies `package.json`).
    ```bash
    (cd $(chezmoi source-path)/private_dot_config/private_opencode && npm install @opencode-ai/plugin@latest --save-exact)
    ```

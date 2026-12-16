@@ -6,8 +6,8 @@
 
 ### Phase 1: Consolidation & Audit
 
-**Goal:** Clean up the "messy" areas by documenting the current state and ensuring exact parity between macOS and Linux toolchains.  
-**Requirements:** DOCS-01, TOOL-01  
+**Goal:** Clean up the "messy" areas by documenting the current state and ensuring exact parity between macOS and Linux toolchains.
+**Requirements:** DOCS-01, TOOL-01
 **Success criteria:**
 
 1. `Brewfile` and `Pacfile` provide the exact same CLI experience (missing packages added to their respective lists).
@@ -20,8 +20,8 @@
 
 ### Phase 2: Windows Toolchain
 
-**Goal:** Set up the native Windows package management execution flow via `chezmoi`.  
-**Requirements:** WIN-02  
+**Goal:** Set up the native Windows package management execution flow via `chezmoi`.
+**Requirements:** WIN-02
 **Success criteria:**
 
 1. `run_onchange_install-packages.ps1.tmpl` correctly parses and installs required OSS tools seamlessly using Chocolatey and Winget.
@@ -32,8 +32,8 @@
 
 ### Phase 3: PowerShell Parity
 
-**Goal:** Port Zsh aliases, functions, and cross-platform OSS configurations to Windows.  
-**Requirements:** WIN-01  
+**Goal:** Port Zsh aliases, functions, and cross-platform OSS configurations to Windows.
+**Requirements:** WIN-01
 **Success criteria:**
 
 1. A managed `Microsoft.PowerShell_profile.ps1` is deployed by chezmoi.

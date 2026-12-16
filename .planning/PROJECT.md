@@ -69,7 +69,7 @@ Open item: Phase 2 (Windows toolchain) remains `human_needed` — verify on a Wi
 ## Planned Milestones
 
 ### v4.0 — M365 Copilot Proxy Integration (`365-bridge`)
-**Source blueprint:** `../365-bridge/DOTFILES-INTEGRATION.md` (local MVP sibling repo `365-bridge/m365-copilot-proxy`)  
+**Source blueprint:** `../365-bridge/DOTFILES-INTEGRATION.md` (local MVP sibling repo `365-bridge/m365-copilot-proxy`)
 **Goal:** Integrate `cramt/m365-copilot-proxy` into the `chezmoi` stack (`LaunchAgent` / `systemd` user service on `127.0.0.1:4141`, LiteLLM `:4000` routing, OpenCode `m365-*` models, and anti-`Disengaged` tool-budget/profile isolation) after `v3.0` completes OpenCode V2 migration.
 
 ---

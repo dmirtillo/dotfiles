@@ -2,7 +2,7 @@
 
 **Gathered:** 2026-07-06
 **Status:** Ready for planning
-**Source:** Spike Synthesis Express Path 
+**Source:** Spike Synthesis Express Path
 
 <domain>
 ## Phase Boundary

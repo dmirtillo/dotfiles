@@ -12,8 +12,8 @@ async function main() {
     const { text, toolCalls } = await generateText({
       model: openai('gemini-3.1-flash-lite-preview'),
       prompt: 'What is the cost of Cloud Run in us-central1? Please use the `get_estimation_guide` tool.',
-      // Let's pass the tools in standard format and see what happens, 
-      // but LiteLLM expects the specific mcp type in the tools array. 
+      // Let's pass the tools in standard format and see what happens,
+      // but LiteLLM expects the specific mcp type in the tools array.
       // This is the crux of the issue: AI SDK does not know about MCP tools on the proxy.
     });
     console.log(text);

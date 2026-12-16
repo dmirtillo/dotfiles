@@ -2,8 +2,8 @@
 
 Cross-platform development environment configuration managed by [chezmoi](https://www.chezmoi.io/).
 
-**Platforms:** macOS (Apple Silicon/Intel) | Arch Linux | CachyOS | Windows  
-**Shell:** zsh + antidote + Powerlevel10k  
+**Platforms:** macOS (Apple Silicon/Intel) | Arch Linux | CachyOS | Windows
+**Shell:** zsh + antidote + Powerlevel10k
 **AI:** OpenCode + Get Shit Done (GSD)
 
 ---

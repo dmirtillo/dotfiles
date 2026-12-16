@@ -31,7 +31,7 @@ Both lines should be appended and flushed cleanly to disk without any corruption
 ## Investigation Trail
 1. Discovered that `officecli` is a compiled Swift binary (`/Users/dmirtillo/.local/bin/officecli`), so we cannot literally strip the code for `get` and `view` without recompiling.
 2. The alternative "cleanup" is to strictly forbid those commands in the LLM skill instructions and verify the backend engine holds up.
-3. Executed multiple sequential writes (`officecli add`) against a single file. 
+3. Executed multiple sequential writes (`officecli add`) against a single file.
 4. The Resident Mode spawned cleanly on the first write.
 5. The second write successfully hooked into the existing Resident Mode.
 6. The `close` command successfully serialized the cumulative DOM changes back to the ZIP payload on disk.

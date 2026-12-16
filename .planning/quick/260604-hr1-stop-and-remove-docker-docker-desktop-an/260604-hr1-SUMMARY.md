@@ -18,7 +18,7 @@ Docker Desktop has been successfully uninstalled, and the lightweight Colima alt
    - Verified functionality with `colima status` and `docker ps`, confirming that the `docker` CLI communicates properly with the Colima VM.
 
 ## Deviations from Plan
-- **[Rule 3 - Blocker] Homebrew linking error for Docker:** 
+- **[Rule 3 - Blocker] Homebrew linking error for Docker:**
   - **Issue:** During `brew bundle install`, Homebrew failed to link Docker due to a conflict with `docker-completion` symlinks.
   - **Fix:** Ran `brew unlink docker-completion && brew link --overwrite docker`.
 

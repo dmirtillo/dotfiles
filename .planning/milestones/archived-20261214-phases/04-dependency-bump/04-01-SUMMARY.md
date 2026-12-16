@@ -16,7 +16,7 @@ tech-stack:
 
 key-files:
   created: []
-  modified: 
+  modified:
     - run_onchange_install-packages.sh.tmpl
     - Brewfile
 

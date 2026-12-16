@@ -46,14 +46,14 @@ awk '
 
 if [ -s "$MISSING_FILE" ]; then
     echo "Found missing packages. Appending to Brewfile..."
-    
+
     if ! grep -q "# NEWLY INSTALLED (UNCATEGORIZED)" "$BREWFILE"; then
         echo "" >> "$BREWFILE"
         echo "# =============================================================================" >> "$BREWFILE"
         echo "# NEWLY INSTALLED (UNCATEGORIZED)" >> "$BREWFILE"
         echo "# =============================================================================" >> "$BREWFILE"
     fi
-    
+
     cat "$MISSING_FILE" >> "$BREWFILE"
     echo "Missing packages appended successfully:"
     cat "$MISSING_FILE"

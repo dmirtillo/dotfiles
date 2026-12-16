@@ -33,7 +33,7 @@ A drafted `run_onchange_install-officecli-markitdown.sh` script and a drafted `S
 3. Identified the critical need to document the `officecli close <file>` step in the SKILL.md, as discovered in Spike 007.
 
 ## Results
-✓ VALIDATED. 
+✓ VALIDATED.
 Translating this into chezmoi is straightforward. We deploy a templated script to handle the dual installation (`officecli` binary + `markitdown` python package via `uv`), and update the agent skill definition to firmly guide the LLM toward using the hybrid read/write pattern.
 
 ## Artifacts Created

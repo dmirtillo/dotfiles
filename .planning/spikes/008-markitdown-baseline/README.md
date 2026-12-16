@@ -36,7 +36,7 @@ uv run test3.py > markitdown_xlsx.md
 5. **DOCX Results**:
    ```markdown
    # Financial Summary
-   
+
    |  |  |
    | --- | --- |
    | Quarter | Revenue |
@@ -51,5 +51,5 @@ uv run test3.py > markitdown_xlsx.md
    ```
 
 ## Results
-✓ VALIDATED. 
+✓ VALIDATED.
 The Markdown fidelity is incredibly high. Tables are properly formatted into GFM (GitHub Flavored Markdown) tables, making it extremely easy for an LLM to parse rows, columns, and headers. The output is arguably much better for an LLM context window than `officecli view ... html` because it strips away all presentation layer bloat (CSS, fonts, layout math) and distills the file down to pure semantic content.

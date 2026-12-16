@@ -18,9 +18,9 @@ tech-stack:
   patterns: [aggressive tool caching, lazy evaluation]
 
 key-files:
-  created: 
+  created:
     - Documents/PowerShell/Microsoft.PowerShell_profile.ps1.tmpl
-  modified: 
+  modified:
     - .chezmoiignore
 
 key-decisions:

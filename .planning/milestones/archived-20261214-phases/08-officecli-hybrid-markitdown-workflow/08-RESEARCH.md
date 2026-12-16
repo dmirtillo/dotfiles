@@ -109,7 +109,7 @@ local i=1
 while [[ $i -le $# ]]; do
   local arg="${@[$i]}"
   local key=""
-  
+
   if [[ "$arg" == "--prop" ]]; then
     local next_arg="${@[$i+1]}"
     key="${next_arg%%=*}"
@@ -122,7 +122,7 @@ while [[ $i -le $# ]]; do
     i=$((i+1))
     continue
   fi
-  
+
   local is_valid=0
   for valid_prop in "${valid_props[@]}"; do
     if [[ "$key" == "$valid_prop" || "$key" == font.* || "$key" == underline.* || "$key" == anchor.* ]]; then
@@ -130,7 +130,7 @@ while [[ $i -le $# ]]; do
       break
     fi
   done
-  
+
   if [[ $is_valid -eq 0 ]]; then
     echo "Error: Invalid formatting property '$key'"
     return 1
