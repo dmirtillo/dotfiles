@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 440" width="1060" height="440" role="img" aria-label="Zsh Startup and Lazy-Loading Pipeline">
+  <defs>
+    <style>
+      .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 2; }
+      .title { font: 700 20px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #0f172a; }
+      .subtitle { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #475569; }
+      .h2 { font: 700 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #0f172a; }
+      .txt { font: 400 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #334155; }
+      .mono { font: 600 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #1e293b; }
+      .ms { font: 700 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #047857; }
+      .step { fill: #ffffff; stroke: #3b82f6; stroke-width: 1.6; }
+      .step-bg { fill: #f0fdfa; stroke: #14b8a6; stroke-width: 1.6; }
+      .step-lazy { fill: #fffbeb; stroke: #f59e0b; stroke-width: 1.6; }
+      .arrow { stroke: #475569; stroke-width: 1.8; fill: none; marker-end: url(#a1); }
+    </style>
+    <marker id="a1" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="8" y="8" width="1044" height="424" rx="16"/>
+  <text class="title" x="34" y="42">Zsh Startup &amp; Performance Architecture (&lt;120ms Budget)</text>
+  <text class="subtitle" x="34" y="64">Measured with `hyperfine -N --warmup 3 "zsh -i -c exit"` (~77–96ms). Zero network calls or wiki sync at shell start.</text>
+
+  <!-- Step 1 -->
+  <rect class="step" x="34" y="96" width="180" height="136" rx="10"/>
+  <text class="h2" x="48" y="120">1. Instant Prompt</text>
+  <text class="ms" x="48" y="138">~1ms (perceived 0ms)</text>
+  <text class="txt" x="48" y="160">Powerlevel10k renders</text>
+  <text class="txt" x="48" y="176">the prompt before</text>
+  <text class="txt" x="48" y="192">plugins finish loading.</text>
+  <text class="mono" x="48" y="216">p10k-instant-prompt</text>
+
+  <!-- Step 2 -->
+  <rect class="step" x="238" y="96" width="185" height="136" rx="10"/>
+  <text class="h2" x="252" y="120">2. Cached Shellenv</text>
+  <text class="ms" x="252" y="138">~1ms (saves ~80ms)</text>
+  <text class="txt" x="252" y="160">Loads cached PATH &amp;</text>
+  <text class="txt" x="252" y="176">brew env without forking</text>
+  <text class="txt" x="252" y="192">`brew shellenv` per tab.</text>
+  <text class="mono" x="252" y="216">~/.cache/brew-shellenv</text>
+
+  <!-- Step 3 -->
+  <rect class="step" x="447" y="96" width="185" height="136" rx="10"/>
+  <text class="h2" x="461" y="120">3. Antidote Static</text>
+  <text class="ms" x="461" y="138">~12ms + compdef ~17ms</text>
+  <text class="txt" x="461" y="160">Sources pre-compiled</text>
+  <text class="txt" x="461" y="176">bundle (`use-omz` defers</text>
+  <text class="txt" x="461" y="192">single `compinit` call).</text>
+  <text class="mono" x="461" y="216">~/.zsh_plugins.zsh</text>
+
+  <!-- Step 4 -->
+  <rect class="step" x="656" y="96" width="185" height="136" rx="10"/>
+  <text class="h2" x="670" y="120">4. `_cache_eval` x4</text>
+  <text class="ms" x="670" y="138">~3ms (saves ~200ms)</text>
+  <text class="txt" x="670" y="160">Reads cached init code:</text>
+  <text class="txt" x="670" y="176">• `fzf --zsh`</text>
+  <text class="txt" x="670" y="192">• `zoxide`, `direnv`, `thefuck`</text>
+  <text class="mono" x="670" y="216">~/.cache/*-init.zsh</text>
+
+  <!-- Step 5 -->
+  <rect class="step" x="865" y="96" width="161" height="136" rx="10"/>
+  <text class="h2" x="879" y="120">5. `mise --shims`</text>
+  <text class="ms" x="879" y="138">&lt;1ms (saves ~14ms)</text>
+  <text class="txt" x="879" y="160">Prepends shim PATH</text>
+  <text class="txt" x="879" y="176">instead of running</text>
+  <text class="txt" x="879" y="192">synchronous hook.</text>
+  <text class="mono" x="879" y="216">~/.local/share/mise</text>
+
+  <!-- Arrows top -->
+  <path class="arrow" d="M 214 164 L 234 164"/>
+  <path class="arrow" d="M 423 164 L 443 164"/>
+  <path class="arrow" d="M 632 164 L 652 164"/>
+  <path class="arrow" d="M 841 164 L 861 164"/>
+
+  <!-- Bottom Row: Deferred / Background / Wrapper -->
+  <rect class="step-lazy" x="34" y="274" width="316" height="130" rx="10"/>
+  <text class="h2" x="50" y="300">Lazy Loaded on First Command</text>
+  <text class="ms" x="50" y="320">0ms at startup (saves ~400ms)</text>
+  <text class="txt" x="50" y="344">• `NVM_LAZY_LOAD=true` loads Node/NVM only when</text>
+  <text class="txt" x="58" y="362">`nvm`, `node`, `npm`, or `npx` is invoked.</text>
+  <text class="txt" x="50" y="384">• `wiki-sync` is strictly manual (never on shell start).</text>
+
+  <rect class="step-bg" x="374" y="274" width="316" height="130" rx="10"/>
+  <text class="h2" x="390" y="300">Backgrounded (`&amp;!`) Tasks</text>
+  <text class="ms" x="390" y="320">Non-blocking (saves ~11ms+)</text>
+  <text class="txt" x="390" y="344">• `load_default_ssh_keys &amp;!` loads `~/.ssh/keys/*`</text>
+  <text class="txt" x="398" y="362">into `ssh-agent` in a detached subshell.</text>
+  <text class="txt" x="390" y="384">• macOS Keychain / Linux `ssh-add` stays async.</text>
+
+  <rect class="step" x="714" y="274" width="312" height="130" rx="10"/>
+  <text class="h2" x="730" y="300">`opencode()` Shell Wrapper</text>
+  <text class="ms" x="730" y="320">Active only on `opencode` call</text>
+  <text class="txt" x="730" y="344">1. Runs `wiki-ctx --json` for current `$PWD`.</text>
+  <text class="txt" x="730" y="362">2. If `source == symlink_project_dir` (CloudStorage):</text>
+  <text class="txt" x="738" y="380">injects `OPENCODE_CONFIG=.../opencode.jsonc --standalone`.</text>
+
+  <path class="arrow" d="M 540 232 L 540 270"/>
+  <path class="arrow" d="M 945 232 L 870 270"/>
+  <path class="arrow" d="M 124 232 L 190 270"/>
+</svg>

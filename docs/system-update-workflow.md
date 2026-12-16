@@ -1,40 +1,37 @@
 # Coherent System Update Workflow
 
-This document defines the unified, coherent workflow for updating all components of the system, including local packages (Homebrew), configuration templates (Chezmoi), and external plugins (OpenCode / GSD).
+This document defines the unified workflow for updating system packages, `chezmoi` templates, AI runtimes (`OpenCode V2`, `GSD`, `LiteLLM`), and verifying local isolation.
 
-## The Orchestrated Sequence
+![Toolchain Parity and Coherent System Update Workflow](diagrams/toolchain-update-flow.svg)
 
-The update flow is designed to be run as a single script that guarantees no local state is lost and all components align.
+## The Orchestrated `update` Function
 
-1. **Pre-Sync Brewfile**
+Running `update` in Zsh (defined in `dot_zshrc.tmpl`) executes the platform-appropriate maintenance sequence cleanly:
+
+1. **Pre-Sync `Brewfile` (macOS)**
    - **Command:** `sync-brewfile`
-   - **Why:** Captures any local `brew install` commands run manually since the last sync. Ensures the tracked `Brewfile` represents the true system state *before* updates begin.
+   - **Why:** Captures any manual `brew install` additions into the tracked `Brewfile` before upgrading.
 
-2. **System Packages Update**
-   - **Command:** `brew update && brew upgrade`
-   - **Why:** Updates all Homebrew packages, including the core `opencode` CLI (which is tapped via Homebrew).
+2. **OS Package Upgrades**
+   - **macOS:** `brew update && brew upgrade` (upgrades Homebrew formulae, casks, `opencode`, `zensical`, `rumdl`, `officecli`, etc.).
+   - **Arch Linux / CachyOS:** `yay -Syu` / `pacman -Syu`.
 
-3. **Chezmoi Source Update**
-   - **Command:** `chezmoi update`
-   - **Why:** Pulls the latest dotfile templates from the upstream git repository.
+3. **Chezmoi Pull & Apply**
+   - **Command:** `chezmoi update && chezmoi apply`
+   - **Why:** Pulls upstream dotfile changes, re-renders templates, and fires any `run_onchange_*` script whose tracked hash changed (e.g., `Brewfile`/`Pacfile`, `dot_zsh_plugins.txt`, or `run_onchange_setup-opencode.sh.tmpl` regenerating OpenCode V2 `mcp.servers` and context `.opencode/opencode.jsonc`).
 
-4. **Component Version Bumps (OpenCode SDK)**
-   - **Command:** `(cd $(chezmoi source-path)/private_dot_config/private_opencode && npm install @opencode-ai/plugin@latest --save-exact)`
-   - **Why:** Updates the `package.json` tracked inside the Chezmoi source repository.
+4. **Plugin, Toolchain & Proxy Updates**
+   - **Zsh Plugins:** `antidote update`
+   - **Language Runtimes & GSD:** `mise upgrade` (updates `node`, `python`, `go`, `terraform`, and `@opengsd/gsd-core`).
+   - **LiteLLM & Python CLIs:** Upgrades `pipx`/`uv` tools (`litellm`, `markitdown-mcp`, `aws-pricing`), applies `litellm-patch`, and restarts the local proxy (`launchctl kickstart` on macOS or `systemctl --user restart litellm` on Linux).
 
-5. **Chezmoi Apply (The Trigger)**
-   - **Command:** `chezmoi apply`
-   - **Why:** This is the magic step. Because the `package.json` (from Step 4) changed, its SHA hash changes. The `run_onchange_setup-opencode.sh.tmpl` script detects this hash change and automatically triggers:
-     - `npm install` (to install the new SDK)
-     - `npx @opengsd/gsd-core@latest --opencode --global` (to fetch and install the latest GSD logic)
-
-6. **Post-Sync Brewfile**
-   - **Command:** `sync-brewfile`
-   - **Why:** Final sweep to ensure any new dependencies added during the upgrade phase are securely tracked in the `Brewfile`.
+5. **Post-Sync & Verification**
+   - **macOS:** `sync-brewfile` captures any newly added dependencies.
+   - **Isolation & Startup Gate:** Run `bash tests/verify-isolation.sh` to verify 4-profile portability, zero cross-context canary leaks, and `<120ms` Zsh startup.
 
 ## Managing `sync-brewfile` Drift
 
-The `sync-brewfile` script has been designed to:
-- **Append missing packages:** Found on the system but not in `Brewfile`.
-- **Identify orphaned packages:** Found in `Brewfile` but uninstalled from the system (these should be manually pruned or commented out to prevent re-installation).
-- **Preserve structure:** The script appends *without* destroying existing comments or formatting.
+`sync-brewfile` (`dot_local/bin/executable_sync-brewfile`) is designed to:
+- **Append missing packages** installed on the system but absent from `Brewfile`.
+- **Identify orphaned packages** present in `Brewfile` but uninstalled locally.
+- **Preserve structure** without overwriting existing comments or section formatting.

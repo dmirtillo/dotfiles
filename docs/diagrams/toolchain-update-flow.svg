@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 520" width="1080" height="520" role="img" aria-label="Cross-Platform Toolchain Parity and Update Orchestration">
+  <defs>
+    <style>
+      .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 2; }
+      .title { font: 700 20px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #0f172a; }
+      .subtitle { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #475569; }
+      .h2 { font: 700 13.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #0f172a; }
+      .txt { font: 400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #334155; }
+      .mono { font: 600 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #1e293b; }
+      .c-teal { fill: #f0fdfa; stroke: #14b8a6; stroke-width: 1.6; }
+      .c-blue { fill: #eff6ff; stroke: #3b82f6; stroke-width: 1.6; }
+      .c-slate { fill: #ffffff; stroke: #64748b; stroke-width: 1.5; }
+      .c-amber { fill: #fffbeb; stroke: #f59e0b; stroke-width: 1.6; }
+      .arrow { stroke: #475569; stroke-width: 1.8; fill: none; marker-end: url(#a4); }
+    </style>
+    <marker id="a4" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="8" y="8" width="1064" height="504" rx="16"/>
+  <text class="title" x="34" y="42">Toolchain Parity &amp; Coherent System Update Workflow</text>
+  <text class="subtitle" x="34" y="64">Unpinned ("always latest") package parity across macOS, Arch/CachyOS, and Windows, orchestrated by `update`</text>
+
+  <!-- Left Panel: Cross-OS Parity -->
+  <rect class="c-teal" x="34" y="92" width="484" height="396" rx="12"/>
+  <text class="h2" x="52" y="120">Cross-OS Package &amp; Tool Parity</text>
+
+  <rect class="c-slate" x="52" y="136" width="448" height="74" rx="8"/>
+  <text class="mono" x="66" y="158">Brewfile (macOS)</text>
+  <text class="txt" x="66" y="178">Homebrew formulae + casks + VS Code extensions</text>
+  <text class="txt" x="66" y="196">Includes `opencode`, `zensical`, `rumdl`, `officecli`, Craft CLIs</text>
+
+  <rect class="c-slate" x="52" y="222" width="448" height="74" rx="8"/>
+  <text class="mono" x="66" y="244">Pacfile (Arch Linux / CachyOS)</text>
+  <text class="txt" x="66" y="264">`pacman` / `yay` with `# @gui` tag filtering for headless hosts</text>
+  <text class="txt" x="66" y="282">Parity: `opencode`, `zensical`, `rumdl`, `litellm`, CLI suite</text>
+
+  <rect class="c-slate" x="52" y="308" width="448" height="66" rx="8"/>
+  <text class="mono" x="66" y="330">Winfile + PowerShell (Windows)</text>
+  <text class="txt" x="66" y="350">Core CLI (`eza`, `bat`, `fzf`, `zoxide`, `mise`, `fd`, `ripgrep`)</text>
+
+  <rect class="c-slate" x="52" y="386" width="448" height="84" rx="8"/>
+  <text class="mono" x="66" y="408">Language &amp; Custom CLIs (`mise`, `uv`/`pipx`, `~/.local/bin`)</text>
+  <text class="txt" x="66" y="428">• `mise`: `node` (lts), `python`, `go`, `terraform`, `@opengsd/gsd-core`</text>
+  <text class="txt" x="66" y="446">• `pipx`/`uv`: `litellm`, `markitdown-mcp` (py3.14), `aws-pricing`</text>
+  <text class="txt" x="66" y="464">• Binaries: `wiki-ctx`, `wiki-sync`, `switch-models`, `get-secret`</text>
+
+  <!-- Right Panel: Update Orchestration -->
+  <rect class="c-blue" x="556" y="92" width="490" height="396" rx="12"/>
+  <text class="h2" x="574" y="120">`update()` Orchestrated Sequence (Zsh Function)</text>
+
+  <rect class="c-slate" x="574" y="138" width="454" height="52" rx="8"/>
+  <text class="mono" x="588" y="160">1. sync-brewfile (macOS)</text>
+  <text class="txt" x="588" y="178">Appends newly installed packages to `Brewfile`; flags orphans.</text>
+
+  <rect class="c-slate" x="574" y="202" width="454" height="52" rx="8"/>
+  <text class="mono" x="588" y="224">2. OS Package Upgrade</text>
+  <text class="txt" x="588" y="242">`brew update &amp;&amp; brew upgrade` (macOS) | `yay -Syu` (Arch)</text>
+
+  <rect class="c-slate" x="574" y="266" width="454" height="58" rx="8"/>
+  <text class="mono" x="588" y="288">3. chezmoi update &amp;&amp; chezmoi apply</text>
+  <text class="txt" x="588" y="306">Pulls dotfiles, re-renders templates, runs hash-changed `run_onchange_`</text>
+
+  <rect class="c-slate" x="574" y="336" width="454" height="66" rx="8"/>
+  <text class="mono" x="588" y="358">4. Toolchains, LiteLLM Patch &amp; Service Restart</text>
+  <text class="txt" x="588" y="376">• `antidote update` + `mise upgrade` + `pipx upgrade-all`</text>
+  <text class="txt" x="588" y="394">• `litellm-patch` -&gt; `launchctl kickstart` / `systemctl --user restart`</text>
+
+  <rect class="c-amber" x="574" y="414" width="454" height="56" rx="8"/>
+  <text class="mono" x="588" y="436">5. Verification Gate (`tests/verify-isolation.sh`)</text>
+  <text class="txt" x="588" y="454">Confirms 4-profile idempotency, zero canary leaks, &lt;120ms Zsh startup.</text>
+
+  <path class="arrow" d="M 518 290 L 552 290"/>
+</svg>

@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 540" width="1060" height="540" role="img" aria-label="Chezmoi Template and Lifecycle Pipeline">
+  <defs>
+    <style>
+      .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 2; }
+      .title { font: 700 20px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #0f172a; }
+      .subtitle { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #475569; }
+      .h2 { font: 700 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #0f172a; }
+      .txt { font: 400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #334155; }
+      .mono { font: 600 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #1e293b; }
+      .card { fill: #ffffff; stroke: #94a3b8; stroke-width: 1.5; }
+      .card-blue { fill: #eff6ff; stroke: #3b82f6; stroke-width: 1.6; }
+      .card-amber { fill: #fffbeb; stroke: #f59e0b; stroke-width: 1.6; }
+      .card-teal { fill: #f0fdfa; stroke: #14b8a6; stroke-width: 1.6; }
+      .arrow { stroke: #475569; stroke-width: 1.8; fill: none; marker-end: url(#arr); }
+    </style>
+    <marker id="arr" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="8" y="8" width="1044" height="524" rx="16"/>
+  <text class="title" x="34" y="42">Chezmoi Provisioning &amp; Template Pipeline</text>
+  <text class="subtitle" x="34" y="64">How `chezmoi init` &amp; `chezmoi apply` turn cross-platform templates and hash-triggered scripts into $HOME configs</text>
+
+  <!-- Column 1: Inputs -->
+  <rect class="card-blue" x="34" y="92" width="270" height="186" rx="10"/>
+  <text class="h2" x="50" y="118">1. Interactive Data &amp; Secrets</text>
+  <text class="mono" x="50" y="144">.chezmoi.toml.tmpl</text>
+  <text class="txt" x="50" y="162">• promptStringOnce (git, work_email,</text>
+  <text class="txt" x="58" y="178">wikis, project_dirs, git_domains)</text>
+  <text class="txt" x="50" y="198">• Writes ~/.config/chezmoi/chezmoi.toml</text>
+  <text class="mono" x="50" y="226">get-secret (native store)</text>
+  <text class="txt" x="50" y="244">1. $SECRET_FILE_DIR (0600 file)</text>
+  <text class="txt" x="50" y="260">2. Keychain (macOS) / SecretService / pass</text>
+
+  <rect class="card" x="34" y="302" width="270" height="196" rx="10"/>
+  <text class="h2" x="50" y="328">2. Source Naming Rules</text>
+  <text class="mono" x="50" y="354">dot_*</text>
+  <text class="txt" x="145" y="354">-&gt; ~/.*</text>
+  <text class="mono" x="50" y="378">private_*</text>
+  <text class="txt" x="145" y="378">-&gt; chmod 0700 / 0600</text>
+  <text class="mono" x="50" y="402">executable_*</text>
+  <text class="txt" x="145" y="402">-&gt; chmod +x</text>
+  <text class="mono" x="50" y="426">*.tmpl</text>
+  <text class="txt" x="145" y="426">-&gt; Go text/template</text>
+  <text class="mono" x="50" y="450">.chezmoiignore</text>
+  <text class="txt" x="145" y="450">-&gt; skips docs/, tests/, OS mismatches</text>
+  <text class="mono" x="50" y="474">.chezmoiremove</text>
+  <text class="txt" x="145" y="474">-&gt; prunes legacy files</text>
+
+  <!-- Column 2: Engine -->
+  <rect class="card-amber" x="366" y="156" width="290" height="270" rx="10"/>
+  <text class="h2" x="384" y="184">3. `chezmoi apply` Engine</text>
+  <text class="txt" x="384" y="208">Evaluates `.chezmoi.os` (`darwin`,</text>
+  <text class="txt" x="384" y="224">`linux`, `windows`) &amp; `.chezmoi.arch`</text>
+  <text class="txt" x="384" y="250" font-weight="600">Hash-Triggered `run_onchange_` Scripts:</text>
+  <text class="mono" x="384" y="274">install-packages.sh.tmpl</text>
+  <text class="txt" x="384" y="290">  sha256(Brewfile | Pacfile)</text>
+  <text class="mono" x="384" y="314">antidote-bundle.sh.tmpl</text>
+  <text class="txt" x="384" y="330">  sha256(dot_zsh_plugins.txt)</text>
+  <text class="mono" x="384" y="354">setup-opencode.sh.tmpl</text>
+  <text class="txt" x="384" y="370">  sha256(AGENTS.md + memory-ctx + self)</text>
+  <text class="mono" x="384" y="394">after_trust-mise / hydrate_office</text>
+  <text class="txt" x="384" y="410">  mise trust + OfficeCLI template fill</text>
+
+  <!-- Column 3: Outputs -->
+  <rect class="card-teal" x="720" y="92" width="306" height="406" rx="10"/>
+  <text class="h2" x="738" y="118">4. Deployed `$HOME` Targets</text>
+  <text class="mono" x="738" y="148">~/.zshrc, ~/.zprofile, ~/.p10k.zsh</text>
+  <text class="txt" x="738" y="166">Zsh shell, cached evals, functions</text>
+  <text class="mono" x="738" y="194">~/.gitconfig + ~/.gitconfig-work</text>
+  <text class="txt" x="738" y="212">includeIf routing + ~/.config/git/ignore</text>
+  <text class="mono" x="738" y="240">~/.config/opencode/ (0700/0600)</text>
+  <text class="txt" x="738" y="258">opencode.json, memory-contexts.json, ECC links</text>
+  <text class="mono" x="738" y="286">~/projects/{work,personal}/.opencode/</text>
+  <text class="txt" x="738" y="304">opencode.jsonc (0600, CloudStorage-safe)</text>
+  <text class="mono" x="738" y="332">~/.config/litellm/ + LaunchAgent/systemd</text>
+  <text class="txt" x="738" y="350">127.0.0.1:4000 Vertex AI proxy config</text>
+  <text class="mono" x="738" y="378">~/.config/ghostty/ + ~/.config/tmuxai/</text>
+  <text class="txt" x="738" y="396">Terminal -&gt; tmux main + AI pane assistant</text>
+  <text class="mono" x="738" y="424">~/.local/bin/* (+x)</text>
+  <text class="txt" x="738" y="442">wiki-ctx, wiki-sync, switch-models,</text>
+  <text class="txt" x="738" y="458">get-secret, git-memory-guard, litellm-patch,</text>
+  <text class="txt" x="738" y="474">sync-brewfile</text>
+
+  <!-- Arrows -->
+  <path class="arrow" d="M 304 190 L 362 230"/>
+  <path class="arrow" d="M 304 398 L 362 330"/>
+  <path class="arrow" d="M 656 290 L 716 290"/>
+</svg>

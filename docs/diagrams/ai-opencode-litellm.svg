@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 580" width="1080" height="580" role="img" aria-label="AI Stack: Ghostty, Tmux, TmuxAI, OpenCode V2, LiteLLM and MCP Servers">
+  <defs>
+    <style>
+      .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 2; }
+      .title { font: 700 20px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #0f172a; }
+      .subtitle { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #475569; }
+      .h2 { font: 700 13.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #0f172a; }
+      .txt { font: 400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #334155; }
+      .mono { font: 600 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #1e293b; }
+      .c-slate { fill: #ffffff; stroke: #64748b; stroke-width: 1.5; }
+      .c-indigo { fill: #eef2ff; stroke: #6366f1; stroke-width: 1.6; }
+      .c-blue { fill: #eff6ff; stroke: #3b82f6; stroke-width: 1.6; }
+      .c-teal { fill: #f0fdfa; stroke: #14b8a6; stroke-width: 1.6; }
+      .c-amber { fill: #fffbeb; stroke: #f59e0b; stroke-width: 1.6; }
+      .c-green { fill: #f0fdf4; stroke: #22c55e; stroke-width: 1.6; }
+      .arrow { stroke: #475569; stroke-width: 1.8; fill: none; marker-end: url(#a2); }
+    </style>
+    <marker id="a2" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="8" y="8" width="1064" height="564" rx="16"/>
+  <text class="title" x="34" y="42">AI Architecture: Terminal, OpenCode V2, LiteLLM Proxy &amp; MCP Servers</text>
+  <text class="subtitle" x="34" y="64">End-to-end flow from Ghostty/tmux panes through OpenCode V2, local LiteLLM (127.0.0.1:4000), Vertex AI, and scoped MCPs</text>
+
+  <!-- Row 1: Terminal -> Tmux -> Clients -->
+  <rect class="c-slate" x="34" y="90" width="210" height="168" rx="10"/>
+  <text class="h2" x="50" y="116">Terminal &amp; Multiplexer</text>
+  <text class="mono" x="50" y="142">Ghostty</text>
+  <text class="txt" x="50" y="160">Auto-launches `tmux`</text>
+  <text class="txt" x="50" y="176">(`new-session -A -s main`)</text>
+  <text class="mono" x="50" y="204">tmux (main)</text>
+  <text class="txt" x="50" y="222">Splits/tabs expose live</text>
+  <text class="txt" x="50" y="238">pane state to TmuxAI.</text>
+
+  <rect class="c-indigo" x="284" y="90" width="220" height="76" rx="10"/>
+  <text class="h2" x="300" y="114">TmuxAI (`observe` mode)</text>
+  <text class="txt" x="300" y="134">Watches Exec Pane output</text>
+  <text class="mono" x="300" y="152">~/.config/tmuxai/config.yaml</text>
+
+  <rect class="c-indigo" x="284" y="182" width="220" height="114" rx="10"/>
+  <text class="h2" x="300" y="206">OpenCode V2 Runtime</text>
+  <text class="txt" x="300" y="226">• Global: `opencode.json` (0600)</text>
+  <text class="txt" x="300" y="244">• Plugin: `@dietrichgebert/ponytail`</text>
+  <text class="txt" x="300" y="262">• Workflows: GSD + ECC symlinks</text>
+  <text class="mono" x="300" y="282">switch-models [gemini|anthropic|xai]</text>
+
+  <!-- Row 1 Right: Model Routing -->
+  <rect class="c-blue" x="554" y="90" width="236" height="206" rx="10"/>
+  <text class="h2" x="570" y="116">LiteLLM Local Proxy</text>
+  <text class="mono" x="570" y="138">http://127.0.0.1:4000/v1</text>
+  <text class="txt" x="570" y="160">• DB-free (no PostgreSQL)</text>
+  <text class="txt" x="570" y="178">• Bound strictly to localhost</text>
+  <text class="txt" x="570" y="196">• Service: LaunchAgent / systemd</text>
+  <text class="txt" x="570" y="214">• Patched via `litellm-patch`</text>
+  <text class="txt" x="570" y="232">• Logs: `~/.local/share/litellm/`</text>
+  <text class="mono" x="570" y="256">Default: litellm/gemini-4-hydrogen</text>
+  <text class="txt" x="570" y="276">Auth: `gcloud` ADC (no API key)</text>
+
+  <rect class="c-teal" x="832" y="90" width="214" height="114" rx="10"/>
+  <text class="h2" x="848" y="116">Vertex AI &amp; MaaS</text>
+  <text class="txt" x="848" y="138">• Claude 5.5 (Haiku/Sonnet/Opus)</text>
+  <text class="txt" x="848" y="156">• Gemini 4 (Hydrogen/Neon/Carbon)</text>
+  <text class="txt" x="848" y="174">• xAI Grok 4.7</text>
+  <text class="txt" x="848" y="192">• DeepSeek 4.1 Flash</text>
+
+  <rect class="c-slate" x="832" y="218" width="214" height="78" rx="10"/>
+  <text class="h2" x="848" y="242">Google AI Studio (Direct)</text>
+  <text class="txt" x="848" y="262">Gemini 3.8 / 4 models via</text>
+  <text class="mono" x="848" y="280">GEMINI_API_KEY (get-secret)</text>
+
+  <!-- Row 2: MCP Servers Split -->
+  <text class="h2" x="34" y="334">OpenCode V2 `mcp.servers.&lt;name&gt;` Scoping</text>
+
+  <rect class="c-slate" x="34" y="348" width="328" height="202" rx="10"/>
+  <text class="h2" x="50" y="374">Global MCPs (Active Everywhere)</text>
+  <text class="txt" x="50" y="396">Configured in `~/.config/opencode/opencode.json`:</text>
+  <text class="mono" x="50" y="420">• gsd</text>
+  <text class="txt" x="128" y="420">gsd-mcp-server (`--no-prompts`)</text>
+  <text class="mono" x="50" y="440">• officecli</text>
+  <text class="txt" x="128" y="440">native binary (skips npm .js)</text>
+  <text class="mono" x="50" y="460">• craft suite</text>
+  <text class="txt" x="128" y="460">grid/pdf/word/deck/photo/vector</text>
+  <text class="mono" x="50" y="480">• markitdown</text>
+  <text class="txt" x="128" y="480">Python 3.14 `markitdown-mcp`</text>
+  <text class="mono" x="50" y="508">• *wiki*</text>
+  <text class="txt" x="128" y="508">forced `disabled: true` globally</text>
+  <text class="txt" x="50" y="532" font-weight="600">Permissions: `mcp_* = ask` by default</text>
+
+  <rect class="c-amber" x="382" y="348" width="328" height="202" rx="10"/>
+  <text class="h2" x="398" y="374">`work` Context MCPs (`pool: false`)</text>
+  <text class="txt" x="398" y="396">Disabled globally; enabled only in</text>
+  <text class="mono" x="398" y="414">~/projects/work/.opencode/opencode.jsonc</text>
+  <text class="mono" x="398" y="444">• gcp-cost</text>
+  <text class="txt" x="488" y="444">GCP SKU pricing (`GOOGLE_CLOUD_PROJECT`)</text>
+  <text class="mono" x="398" y="468">• aws-pricing</text>
+  <text class="txt" x="488" y="468">AWS Pricing API (`aws_profile`)</text>
+  <text class="txt" x="398" y="502">Never active inside `personal` roots or</text>
+  <text class="txt" x="398" y="520">unmapped directories (`pool: false` prevents</text>
+  <text class="txt" x="398" y="536">cross-context server reuse).</text>
+
+  <rect class="c-green" x="730" y="348" width="316" height="202" rx="10"/>
+  <text class="h2" x="746" y="374">`personal` Context MCPs (`pool: false`)</text>
+  <text class="txt" x="746" y="396">Disabled globally; enabled only in</text>
+  <text class="mono" x="746" y="414">~/projects/personal/.opencode/opencode.jsonc</text>
+  <text class="mono" x="746" y="444">• coolify</text>
+  <text class="txt" x="822" y="444">Remote MCP (`${coolify_url}/mcp`)</text>
+  <text class="txt" x="822" y="462">Bearer `{env:COOLIFY_MCP_TOKEN}`</text>
+  <text class="txt" x="746" y="502">Never active inside `work` roots or</text>
+  <text class="txt" x="746" y="520">unmapped directories; `LOCAL-02` wiki</text>
+  <text class="txt" x="746" y="536">runtime wiring remains cleanly deferred.</text>
+
+  <!-- Arrows -->
+  <path class="arrow" d="M 244 130 L 280 130"/>
+  <path class="arrow" d="M 244 218 L 280 218"/>
+  <path class="arrow" d="M 504 128 L 550 148"/>
+  <path class="arrow" d="M 504 220 L 550 200"/>
+  <path class="arrow" d="M 790 154 L 828 144"/>
+  <path class="arrow" d="M 504 260 L 828 260"/>
+  <path class="arrow" d="M 350 296 L 200 344"/>
+  <path class="arrow" d="M 394 296 L 546 344"/>
+  <path class="arrow" d="M 440 296 L 880 344"/>
+</svg>

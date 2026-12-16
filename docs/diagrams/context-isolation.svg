@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 560" width="1080" height="560" role="img" aria-label="Work and Personal Context Isolation Architecture">
+  <defs>
+    <style>
+      .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 2; }
+      .title { font: 700 20px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #0f172a; }
+      .subtitle { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #475569; }
+      .h2 { font: 700 13.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #0f172a; }
+      .txt { font: 400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #334155; }
+      .mono { font: 600 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #1e293b; }
+      .c-work { fill: #fffbeb; stroke: #f59e0b; stroke-width: 1.6; }
+      .c-pers { fill: #f0fdf4; stroke: #22c55e; stroke-width: 1.6; }
+      .c-fail { fill: #fff1f2; stroke: #e11d48; stroke-width: 1.6; }
+      .c-blue { fill: #eff6ff; stroke: #3b82f6; stroke-width: 1.6; }
+      .c-slate { fill: #ffffff; stroke: #64748b; stroke-width: 1.5; }
+      .arrow { stroke: #475569; stroke-width: 1.8; fill: none; marker-end: url(#a3); }
+    </style>
+    <marker id="a3" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="8" y="8" width="1064" height="544" rx="16"/>
+  <text class="title" x="34" y="42">Work / Personal Context Isolation, Wiki Sync &amp; Git Routing</text>
+  <text class="subtitle" x="34" y="64">Fail-closed separation across filesystem paths, CloudStorage symlinks, OpenCode V2 MCPs, Git identities, and pre-commit guards</text>
+
+  <!-- Left: Physical Directories -->
+  <rect class="c-work" x="34" y="92" width="310" height="154" rx="10"/>
+  <text class="h2" x="50" y="118">Work Root (`~/projects/work/`)</text>
+  <text class="txt" x="50" y="140">• `.opencode/opencode.jsonc` (0600, `pool:false`)</text>
+  <text class="txt" x="50" y="158">• Work repos + allowed `github.com` OSS forks</text>
+  <text class="txt" x="50" y="176">• Symlinked `CloudStorage` folders (e.g. `tasks`):</text>
+  <text class="txt" x="58" y="194">never hold `.opencode/` inside cloud sync!</text>
+  <text class="mono" x="50" y="218">opencode() -&gt; OPENCODE_CONFIG=... --standalone</text>
+
+  <rect class="c-pers" x="34" y="264" width="310" height="132" rx="10"/>
+  <text class="h2" x="50" y="290">Personal Root (`~/projects/personal/`)</text>
+  <text class="txt" x="50" y="312">• `.opencode/opencode.jsonc` (0600, `pool:false`)</text>
+  <text class="txt" x="50" y="330">• `dotfiles`, personal apps, local-only wiki</text>
+  <text class="txt" x="50" y="348">• Enables `coolify` MCP; blocks `work` remotes</text>
+  <text class="mono" x="50" y="374">git user.email = .git_email (fallback)</text>
+
+  <rect class="c-fail" x="34" y="414" width="310" height="114" rx="10"/>
+  <text class="h2" x="50" y="440">Unmapped / Conflicting Paths</text>
+  <text class="txt" x="50" y="462">• `/tmp`, `~/Downloads`, or cross-context remote</text>
+  <text class="txt" x="50" y="480">  (e.g. personal remote under `work` root)</text>
+  <text class="mono" x="50" y="504">wiki-ctx exits non-zero (FAIL-CLOSED)</text>
+
+  <!-- Center: Router & Sync -->
+  <rect class="c-blue" x="394" y="92" width="300" height="232" rx="10"/>
+  <text class="h2" x="410" y="118">`wiki-ctx` Context Router</text>
+  <text class="txt" x="410" y="140">Reads `~/.config/opencode/memory-contexts.json`</text>
+  <text class="txt" x="410" y="158">(mode `0600`, or `$WIKI_CTX_CONFIG`)</text>
+  <text class="txt" x="410" y="182" font-weight="600">Resolution Precedence:</text>
+  <text class="txt" x="410" y="202">1. `wiki_dir` canonical `realpath`</text>
+  <text class="txt" x="410" y="220">2. `project_dirs` canonical `realpath`</text>
+  <text class="txt" x="410" y="238">3. `symlink_project_dir` (logical match)</text>
+  <text class="txt" x="410" y="258">4. Git `origin` remote (incl. `ssh://...:port`</text>
+  <text class="txt" x="422" y="274">&amp; `host/org` rules) conflict check</text>
+  <text class="mono" x="410" y="302">Outputs: context | --json | --wiki-dir</text>
+
+  <rect class="c-slate" x="394" y="344" width="300" height="184" rx="10"/>
+  <text class="h2" x="410" y="370">`wiki-sync` On-Demand Hydrator</text>
+  <text class="txt" x="410" y="392">Runs only when invoked (`work|personal|all`):</text>
+  <text class="txt" x="410" y="414">• Remote configured: `git clone` or</text>
+  <text class="txt" x="420" y="432">`git pull --rebase` (with `--autostash`)</text>
+  <text class="txt" x="410" y="452">• Offline / dirty tree: warns cleanly, exit 0</text>
+  <text class="txt" x="410" y="472">• No URL: validates local-only wiki dir</text>
+  <text class="mono" x="410" y="500">`--check` -&gt; runs `zensical build --strict`</text>
+
+  <!-- Right: Git Identity & Anti-Leak Guards -->
+  <rect class="c-slate" x="744" y="92" width="302" height="226" rx="10"/>
+  <text class="h2" x="760" y="118">Git Identity &amp; Ignore Routing</text>
+  <text class="mono" x="760" y="142">~/.gitconfig (dot_gitconfig.tmpl)</text>
+  <text class="txt" x="760" y="164">1. Default: `git_name` + `git_email`</text>
+  <text class="txt" x="760" y="182">2. `includeIf gitdir:&lt;work_dirs&gt;/`</text>
+  <text class="txt" x="760" y="200">3. `includeIf hasconfig:remote.*.url:`</text>
+  <text class="txt" x="772" y="218">(incl. custom-port `ssh://` patterns)</text>
+  <text class="txt" x="772" y="236">-&gt; loads `~/.gitconfig-work` (`work_email`)</text>
+  <text class="txt" x="760" y="256">4. Last include: unmanaged `~/.gitconfig-local`</text>
+  <text class="txt" x="760" y="276">5. Global ignore (`~/.config/git/ignore`):</text>
+  <text class="mono" x="772" y="294">blocks .mempalace/, *.sqlite, scratch</text>
+
+  <rect class="c-fail" x="744" y="344" width="302" height="184" rx="10"/>
+  <text class="h2" x="760" y="370">Anti-Leak Guards</text>
+  <text class="mono" x="760" y="396">scripts/pre-commit-leak-guard.sh</text>
+  <text class="txt" x="760" y="416">• Scans staged files against private tokens</text>
+  <text class="txt" x="768" y="434">from local `chezmoi.toml` (`$CHEZMOI_TOML_PATH`)</text>
+  <text class="txt" x="760" y="454">• Blocks `.wiki/`, `.mempalace/`, `tantivy`</text>
+  <text class="mono" x="760" y="482">git-memory-guard --install</text>
+  <text class="txt" x="760" y="502">• Opt-in pre-commit hook for any repo</text>
+
+  <!-- Arrows -->
+  <path class="arrow" d="M 344 168 L 390 190"/>
+  <path class="arrow" d="M 344 328 L 390 250"/>
+  <path class="arrow" d="M 344 468 L 390 290"/>
+  <path class="arrow" d="M 694 205 L 740 205"/>
+  <path class="arrow" d="M 694 436 L 740 436"/>
+</svg>

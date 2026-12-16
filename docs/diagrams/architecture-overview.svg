@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 620" width="1080" height="620" role="img" aria-label="Dotfiles Overall System Architecture">
+  <defs>
+    <style>
+      .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 2; }
+      .title { font: 700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #0f172a; }
+      .subtitle { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #475569; }
+      .h2 { font: 700 14px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #0f172a; }
+      .txt { font: 400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #334155; }
+      .mono { font: 600 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #1e293b; }
+      .badge { font: 700 10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #ffffff; }
+      .box-blue { fill: #eff6ff; stroke: #3b82f6; stroke-width: 1.6; }
+      .box-indigo { fill: #eef2ff; stroke: #6366f1; stroke-width: 1.6; }
+      .box-teal { fill: #f0fdfa; stroke: #14b8a6; stroke-width: 1.6; }
+      .box-amber { fill: #fffbeb; stroke: #f59e0b; stroke-width: 1.6; }
+      .box-rose { fill: #fff1f2; stroke: #f43f5e; stroke-width: 1.6; }
+      .box-slate { fill: #ffffff; stroke: #94a3b8; stroke-width: 1.5; }
+      .arrow { stroke: #475569; stroke-width: 1.8; fill: none; marker-end: url(#arrowhead); }
+    </style>
+    <marker id="arrowhead" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="8" y="8" width="1064" height="604" rx="16"/>
+  <text class="title" x="36" y="44">Dotfiles System Architecture</text>
+  <text class="subtitle" x="36" y="66">Cross-platform chezmoi provisioning, &lt;120ms Zsh runtime, AI stack (OpenCode V2 + LiteLLM), and work/personal isolation</text>
+
+  <!-- Layer 1: Source & Config -->
+  <rect class="box-blue" x="36" y="92" width="300" height="196" rx="12"/>
+  <rect fill="#2563eb" x="50" y="106" width="118" height="20" rx="6"/>
+  <text class="badge" x="109" y="120" text-anchor="middle">1. CHEZMOI SOURCE</text>
+  <text class="h2" x="50" y="148">Templates, Secrets &amp; Hooks</text>
+  <text class="mono" x="50" y="172">.chezmoi.toml.tmpl</text>
+  <text class="txt" x="195" y="172">interactive init prompts</text>
+  <text class="mono" x="50" y="194">dot_*.tmpl / private_*</text>
+  <text class="txt" x="205" y="194">OS-conditional configs</text>
+  <text class="mono" x="50" y="216">run_onchange_*.tmpl</text>
+  <text class="txt" x="198" y="216">hash-triggered setup</text>
+  <text class="mono" x="50" y="238">.chezmoiignore</text>
+  <text class="txt" x="165" y="238">macOS / Linux / Win filter</text>
+  <text class="mono" x="50" y="260">get-secret</text>
+  <text class="txt" x="135" y="260">Keychain / SecretService / pass</text>
+
+  <!-- Layer 2: OS Package Managers & Runtimes -->
+  <rect class="box-teal" x="390" y="92" width="300" height="196" rx="12"/>
+  <rect fill="#0d9488" x="404" y="106" width="138" height="20" rx="6"/>
+  <text class="badge" x="473" y="120" text-anchor="middle">2. PACKAGES &amp; RUNTIMES</text>
+  <text class="h2" x="404" y="148">Cross-OS Parity (Unpinned)</text>
+  <text class="mono" x="404" y="172">Brewfile (macOS)</text>
+  <text class="txt" x="530" y="172">brew + casks + zensical/rumdl</text>
+  <text class="mono" x="404" y="194">Pacfile (Arch)</text>
+  <text class="txt" x="530" y="194">pacman / yay + @gui filter</text>
+  <text class="mono" x="404" y="216">Winfile (Windows)</text>
+  <text class="txt" x="530" y="216">PowerShell + core CLI tools</text>
+  <text class="mono" x="404" y="238">mise</text>
+  <text class="txt" x="455" y="238">node (lts), python, go, tf, gsd-core</text>
+  <text class="mono" x="404" y="260">uv / pipx</text>
+  <text class="txt" x="480" y="260">litellm, markitdown, aws-pricing</text>
+
+  <!-- Layer 3: Verification & Hygiene -->
+  <rect class="box-rose" x="744" y="92" width="300" height="196" rx="12"/>
+  <rect fill="#e11d48" x="758" y="106" width="152" height="20" rx="6"/>
+  <text class="badge" x="834" y="120" text-anchor="middle">3. VERIFICATION &amp; HYGIENE</text>
+  <text class="h2" x="758" y="148">Continuous Guardrails</text>
+  <text class="mono" x="758" y="172">tests/verify-isolation.sh</text>
+  <text class="txt" x="758" y="190">• 4-profile colleague simulation + idempotency</text>
+  <text class="txt" x="758" y="208">• WORK / PERSONAL canary negative leak audit</text>
+  <text class="txt" x="758" y="226">• hyperfine Zsh &lt;120ms &amp; Brew/Pac parity</text>
+  <text class="mono" x="758" y="250">pre-commit + git-memory-guard</text>
+  <text class="txt" x="758" y="268">• blocks private tokens &amp; .mempalace/.wiki state</text>
+
+  <!-- Arrows top row -->
+  <path class="arrow" d="M 336 190 L 386 190"/>
+  <path class="arrow" d="M 690 190 L 740 190"/>
+
+  <!-- Bottom Row: Deployed Runtime Layers -->
+  <!-- Box A: Terminal & Shell -->
+  <rect class="box-slate" x="36" y="338" width="316" height="244" rx="12"/>
+  <rect fill="#334155" x="50" y="352" width="145" height="20" rx="6"/>
+  <text class="badge" x="122" y="366" text-anchor="middle">SHELL &amp; TERMINAL</text>
+  <text class="h2" x="50" y="394">Ghostty + tmux + Zsh (&lt;120ms)</text>
+  <text class="txt" x="50" y="418">• Ghostty auto-attaches tmux session <tspan class="mono">main</tspan></text>
+  <text class="txt" x="50" y="440">• Powerlevel10k instant prompt (~1ms)</text>
+  <text class="txt" x="50" y="462">• Antidote static bundle (<tspan class="mono">~/.zsh_plugins.zsh</tspan>)</text>
+  <text class="txt" x="50" y="484">• <tspan class="mono">_cache_eval</tspan> (brew, fzf, zoxide, direnv)</text>
+  <text class="txt" x="50" y="506">• <tspan class="mono">mise --shims</tspan> + lazy NVM + bg SSH keys</text>
+  <text class="txt" x="50" y="528">• <tspan class="mono">opencode()</tspan> wrapper injects symlink config</text>
+  <text class="txt" x="50" y="556" font-weight="600">Measured startup: ~77–96ms</text>
+
+  <!-- Box B: AI Stack -->
+  <rect class="box-indigo" x="382" y="338" width="316" height="244" rx="12"/>
+  <rect fill="#4f46e5" x="396" y="352" width="150" height="20" rx="6"/>
+  <text class="badge" x="471" y="366" text-anchor="middle">AI &amp; MODEL ROUTING</text>
+  <text class="h2" x="396" y="394">OpenCode V2, GSD, TmuxAI, LiteLLM</text>
+  <text class="txt" x="396" y="418">• <tspan class="mono">opencode.json</tspan> (0600) + Ponytail + GSD</text>
+  <text class="txt" x="396" y="440">• <tspan class="mono">LiteLLM</tspan> (<tspan class="mono">127.0.0.1:4000</tspan>, DB-free) -&gt; Vertex AI</text>
+  <text class="txt" x="396" y="462">• <tspan class="mono">switch-models</tspan>: Gemini / Claude / Grok</text>
+  <text class="txt" x="396" y="484">• Global MCPs: gsd, officecli, Craft, markitdown</text>
+  <text class="txt" x="396" y="506">• Scoped MCPs (<tspan class="mono">pool:false</tspan>): work vs personal</text>
+  <text class="txt" x="396" y="528">• <tspan class="mono">TmuxAI</tspan> reads visible tmux panes</text>
+  <text class="txt" x="396" y="556" font-weight="600">Service: LaunchAgent / systemd user unit</text>
+
+  <!-- Box C: Context Isolation -->
+  <rect class="box-amber" x="728" y="338" width="316" height="244" rx="12"/>
+  <rect fill="#d97706" x="742" y="352" width="164" height="20" rx="6"/>
+  <text class="badge" x="824" y="366" text-anchor="middle">WORK / PERSONAL ISOLATION</text>
+  <text class="h2" x="742" y="394">Fail-Closed Context &amp; Git Routing</text>
+  <text class="txt" x="742" y="418">• <tspan class="mono">~/projects/work/</tspan> vs <tspan class="mono">~/projects/personal/</tspan></text>
+  <text class="txt" x="742" y="440">• <tspan class="mono">memory-contexts.json</tspan> (0600)</text>
+  <text class="txt" x="742" y="462">• <tspan class="mono">wiki-ctx</tspan>: fail-closed realpath + remote match</text>
+  <text class="txt" x="742" y="484">• <tspan class="mono">wiki-sync</tspan>: on-demand clone/pull + zensical</text>
+  <text class="txt" x="742" y="506">• Git <tspan class="mono">includeIf</tspan> -&gt; <tspan class="mono">.gitconfig-work</tspan> + <tspan class="mono">-local</tspan></text>
+  <text class="txt" x="742" y="528">• <tspan class="mono">CloudStorage</tspan> symlinks never get <tspan class="mono">.opencode/</tspan></text>
+  <text class="txt" x="742" y="556" font-weight="600">Zero private names/URLs in git repo</text>
+
+  <!-- Vertical connectors -->
+  <path class="arrow" d="M 186 288 L 186 334"/>
+  <path class="arrow" d="M 540 288 L 540 334"/>
+  <path class="arrow" d="M 886 288 L 886 334"/>
+</svg>

@@ -1,23 +1,22 @@
 # Architecture Codemap
 
-**Last Updated:** 2026-03-31
-**Entry Points:** `chezmoi` (managed by `apply`)
+**Entry Points:** `chezmoi init` / `chezmoi apply`, `dot_zshrc.tmpl`
 
-## Architecture
+![Dotfiles System Architecture](../diagrams/architecture-overview.svg)
 
-```
+## Architecture Flow
+
+```text
 [chezmoi repo]
-      |
-      +-- [templates (.tmpl)] -> [~/.config/...]
-      |
-      +-- [scripts (run_onchange_)] -> [deployment/bootstrap]
-      |
-      +-- [scripts (Brewfile/Wingetfile)] -> [package management]
+  ├── .chezmoi.toml.tmpl + get-secret ──▶ ~/.config/chezmoi/chezmoi.toml
+  ├── dot_*.tmpl / private_dot_*      ──▶ ~/.zshrc, ~/.gitconfig*, ~/.config/*
+  ├── dot_local/bin/executable_*      ──▶ ~/.local/bin/{wiki-ctx,wiki-sync,switch-models,...}
+  └── run_onchange_*.tmpl             ──▶ OS packages (Brewfile/Pacfile), Antidote, OpenCode V2
 ```
 
-## Data Flow
-
-1. User modifies a `.tmpl` file.
-2. User runs `chezmoi apply`.
-3. Chezmoi renders templates and copies to the home directory.
-4. `run_onchange_` scripts execute if their source hash changes.
+## Key Subsystems & Diagrams
+- **Chezmoi Pipeline:** [`docs/diagrams/chezmoi-pipeline.svg`](../diagrams/chezmoi-pipeline.svg)
+- **Zsh `<120ms` Startup:** [`docs/diagrams/zsh-startup.svg`](../diagrams/zsh-startup.svg)
+- **AI Stack (OpenCode V2, LiteLLM, TmuxAI, MCPs):** [`docs/diagrams/ai-opencode-litellm.svg`](../diagrams/ai-opencode-litellm.svg)
+- **Work / Personal Context Isolation:** [`docs/diagrams/context-isolation.svg`](../diagrams/context-isolation.svg)
+- **Toolchain Parity & Updates:** [`docs/diagrams/toolchain-update-flow.svg`](../diagrams/toolchain-update-flow.svg)

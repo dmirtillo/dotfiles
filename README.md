@@ -3,8 +3,10 @@
 Cross-platform development environment configuration managed by [chezmoi](https://www.chezmoi.io/).
 
 **Platforms:** macOS (Apple Silicon/Intel) | Arch Linux | CachyOS | Windows
-**Shell:** zsh + antidote + Powerlevel10k
-**AI:** OpenCode V2 + Get Shit Done (GSD) + isolated `work`/`personal` contexts
+**Shell:** zsh + antidote + Powerlevel10k (`<120ms` startup)
+**AI:** OpenCode V2 + Get Shit Done (GSD) + LiteLLM + isolated `work`/`personal` contexts
+
+![Dotfiles System Architecture](docs/diagrams/architecture-overview.svg)
 
 ---
 
@@ -13,11 +15,12 @@ Cross-platform development environment configuration managed by [chezmoi](https:
 The documentation for this repository is broken out into specific guides:
 
 - [**Installation**](docs/INSTALLATION.md) — Prerequisites, installation steps, configuration prompts, and post-install steps.
-- [**Features & Architecture**](docs/FEATURES.md) — Shell architecture, chezmoi internals, and OpenCode + GSD integration.
-- [**Tools**](docs/TOOLS.md) — High-level overview of installed packages and core CLI tools.
-- [**Daily Workflow / Cheatsheet**](docs/CHEATSHEET.md) — Common commands and typical edit cycles.
-- [**Making Changes**](docs/CONTRIBUTING.md) — Repository structure and how to add new aliases, packages, or plugins.
-- [**Troubleshooting**](docs/TROUBLESHOOTING.md) — Help with common issues, slow startup times, and chezmoi health checks.
+- [**Features & Architecture**](docs/FEATURES.md) — Visual diagrams and internals for Zsh startup, Chezmoi pipeline, OpenCode V2 + LiteLLM, and `work`/`personal` isolation.
+- [**Tools & Packages**](docs/TOOLS.md) — Complete inventory of CLI tools, AI stack, Craft/Office suite, MCP servers, and `~/.local/bin/` utilities.
+- [**System Update Workflow**](docs/system-update-workflow.md) — End-to-end `update()` orchestration and `sync-brewfile` workflow.
+- [**Daily Workflow / Cheatsheet**](docs/CHEATSHEET.md) — Common commands, model switching, `wiki-ctx`/`wiki-sync`, and typical edit cycles.
+- [**Making Changes**](docs/CONTRIBUTING.md) — Repository structure and how to add dotfiles, aliases, packages, or plugins.
+- [**Troubleshooting**](docs/TROUBLESHOOTING.md) — Help with common issues, slow startup times, context isolation, and chezmoi health checks.
 
 ---
 

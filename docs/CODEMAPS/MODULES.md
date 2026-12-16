@@ -1,14 +1,12 @@
 # Modules Codemap
 
-**Last Updated:** 2026-03-31
-
 | Module | Purpose | Location |
-|--------|---------|----------|
-| Bootstrapping | System configuration scripts | `run_onchange_*.sh.tmpl` |
-| Core Configs | Application/User configuration | `private_dot_config/` |
-| Binaries | Custom CLI scripts | `dot_local/bin/` |
-| System | OS-specific agents/settings | `private_Library/`, `dot_termux` |
-
-## Public API/Templates
-
-- All `dot_` and `private_dot_` files act as templates for `~`.
+|---|---|---|
+| Chezmoi Config | Interactive prompt template & platform exclusions | `.chezmoi.toml.tmpl`, `.chezmoiignore`, `.chezmoiremove` |
+| Bootstrapping | Hash-triggered setup scripts | `run_once_*.tmpl`, `run_onchange_*.tmpl` |
+| Shell Runtime | `<120ms` Zsh, Antidote plugins, P10k, Zprofile | `dot_zshrc.tmpl`, `dot_zsh_plugins.txt`, `dot_zprofile.tmpl`, `dot_p10k.zsh` |
+| Core Configs | Git, SSH, Ghostty, Mise, LiteLLM, OpenCode, TmuxAI, PowerShell | `private_dot_config/`, `dot_gitconfig.tmpl`, `private_dot_ssh/` |
+| Local CLIs | Context routing, wiki sync, secrets, model switching, guards | `dot_local/bin/` |
+| Package Parity | OS-native package manifests | `Brewfile`, `Pacfile`, `Winfile` |
+| Verification | `$TMPDIR` isolation, canary audit, colleague simulation, leak guard | `tests/`, `scripts/` |
+| System Services | macOS LaunchAgents & Linux systemd user units | `private_Library/`, `private_dot_config/systemd/` |
