@@ -1,0 +1,120 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Opt-in per-repo pre-commit guard against staging AI memory stores / wiki clones.
+# Never modifies global git core.hooksPath or overwrites third-party hooks unless --force.
+
+MARKER="# git-memory-guard-managed"
+
+usage() {
+  cat >&2 <<'EOF'
+Usage:
+  git-memory-guard --install [--force] [repo_dir]
+  git-memory-guard --check [repo_dir]
+EOF
+  exit 2
+}
+
+check_staged() {
+  local repo_dir="$1"
+  local repo_root
+  repo_root="$(git -C "$repo_dir" rev-parse --show-toplevel)"
+  local blocked=""
+  while IFS= read -r path; do
+    [ -z "$path" ] && continue
+    case "$path" in
+      .wiki/*|*/.wiki/*|.mempalace*|*/.mempalace*|*memory-contexts.json|opencode-memory-scratch*|*/opencode-memory-scratch*|*.tantivy/*|.tantivy/*|*/.tantivy/*|tantivy-index/*|*/tantivy-index/*|*memory*.sqlite*|*memory*.db*)
+        blocked="${blocked}${path}"$'\n'
+        ;;
+    esac
+  done < <(git -C "$repo_root" diff --cached --name-only --diff-filter=ACM)
+
+  if [ -n "$blocked" ]; then
+    printf 'git-memory-guard: blocked memory/wiki artifact(s) staged for commit:\n%s' "$blocked" >&2
+    return 1
+  fi
+}
+
+install_hook() {
+  local force="$1"
+  local repo_dir="$2"
+  local repo_root hooks_dir hook_file
+  repo_root="$(git -C "$repo_dir" rev-parse --show-toplevel)"
+  hooks_dir="$(git -C "$repo_root" rev-parse --git-path hooks)"
+  case "$hooks_dir" in
+    /*) ;;
+    *) hooks_dir="$repo_root/$hooks_dir" ;;
+  esac
+  if [ ! -d "$hooks_dir" ]; then
+    echo "git-memory-guard: hooks directory not found at $hooks_dir" >&2
+    exit 1
+  fi
+  hook_file="$hooks_dir/pre-commit"
+
+  if [ -e "$hook_file" ] && [ "$force" != "true" ]; then
+    if ! grep -qF "$MARKER" "$hook_file" 2>/dev/null; then
+      echo "git-memory-guard: existing unmanaged hook at $hook_file (pass --force to overwrite)" >&2
+      exit 1
+    fi
+  fi
+
+  cat > "$hook_file" <<'EOF'
+#!/usr/bin/env bash
+# git-memory-guard-managed
+set -euo pipefail
+
+blocked=""
+while IFS= read -r path; do
+  [ -z "$path" ] && continue
+  case "$path" in
+    .wiki/*|*/.wiki/*|.mempalace*|*/.mempalace*|*memory-contexts.json|opencode-memory-scratch*|*/opencode-memory-scratch*|*.tantivy/*|.tantivy/*|*/.tantivy/*|tantivy-index/*|*/tantivy-index/*|*memory*.sqlite*|*memory*.db*)
+      blocked="${blocked}${path}"$'\n'
+      ;;
+  esac
+done < <(git diff --cached --name-only --diff-filter=ACM)
+
+if [ -n "$blocked" ]; then
+  printf 'git-memory-guard: blocked memory/wiki artifact(s) staged for commit:\n%s' "$blocked" >&2
+  exit 1
+fi
+EOF
+  chmod 755 "$hook_file"
+  echo "Installed git-memory-guard pre-commit hook at $hook_file"
+}
+
+main() {
+  [ $# -ge 1 ] || usage
+  local mode="" force="false" target="."
+
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --install)
+        mode="install"
+        shift
+        ;;
+      --check)
+        mode="check"
+        shift
+        ;;
+      --force)
+        force="true"
+        shift
+        ;;
+      -h|--help)
+        usage
+        ;;
+      *)
+        target="$1"
+        shift
+        ;;
+    esac
+  done
+
+  case "$mode" in
+    install) install_hook "$force" "$target" ;;
+    check) check_staged "$target" ;;
+    *) usage ;;
+  esac
+}
+
+main "$@"

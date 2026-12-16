@@ -20,7 +20,13 @@ repos:
     hooks:
       - id: chezmoi-template-check
         name: Check chezmoi templates
-        entry: bash -c 'for f in "$@"; do chezmoi execute-template < "$f" >/dev/null || exit 1; done' --
+        entry: bash -c 'for f in "$@"; do if [ "$(basename "$f")" = ".chezmoi.toml.tmpl" ]; then chezmoi execute-template --init --stdinisatty=false < "$f" >/dev/null || exit 1; else chezmoi execute-template < "$f" >/dev/null || exit 1; fi; done' --
         language: system
         files: \.tmpl$
         pass_filenames: true
+      - id: pre-commit-leak-guard
+        name: Pre-commit anti-leak guard
+        entry: bash scripts/pre-commit-leak-guard.sh
+        language: system
+        pass_filenames: false
+        always_run: true

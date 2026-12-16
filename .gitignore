@@ -24,3 +24,20 @@ node_modules/
 
 # Spike sources live once, in .planning/spikes/
 .opencode/skills/*/sources/
+
+# Local AI memory stores & wiki clones (never commit to dotfiles)
+.wiki/
+.wiki/**
+.mempalace
+.mempalace/
+.mempalace*
+memory-contexts.json
+opencode-memory/
+opencode-memory-scratch*
+.tantivy/
+*.tantivy/
+tantivy-index/
+*memory*.sqlite*
+*memory*.db*
+.wiki-cache/
+.llm-wiki-cache/
