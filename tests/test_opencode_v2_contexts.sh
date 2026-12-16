@@ -18,6 +18,8 @@ export MISE_DATA_DIR="$HOME/.local/share/mise"
 
 WORK_ROOT="$SANDBOX/projects/work"
 PERSONAL_ROOT="$SANDBOX/projects/personal"
+WORK_WIKI="$WORK_ROOT/wiki"
+PERSONAL_WIKI="$PERSONAL_ROOT/wiki"
 CLOUD_DIR="$SANDBOX/Library/CloudStorage/OneDrive-Example/projects"
 CLOUD_TASKS="$CLOUD_DIR/tasks"
 GIT_ROOT="$SANDBOX/projects/git-repo-root"
@@ -30,8 +32,12 @@ mkdir -p \
   "$XDG_DATA_HOME/ecc/skills" \
   "$WORK_ROOT/sub" \
   "$PERSONAL_ROOT/sub" \
+  "$WORK_WIKI/.wiki/scripts" \
+  "$PERSONAL_WIKI" \
   "$CLOUD_TASKS" \
   "$GIT_ROOT/.git"
+
+touch "$WORK_WIKI/.wiki/scripts/search.py" "$WORK_WIKI/WIKI.md" "$WORK_WIKI/AGENTS.md"
 
 ln -s "$CLOUD_TASKS" "$WORK_ROOT/tasks"
 
@@ -43,14 +49,14 @@ cat > "$WIKI_CTX_CONFIG" <<EOF
     "work": {
       "enabled": true,
       "project_dirs": ["$WORK_ROOT", "$CLOUD_DIR", "$GIT_ROOT"],
-      "wiki_dir": "",
+      "wiki_dir": "$WORK_WIKI",
       "wiki_url": "",
       "git_domains": []
     },
     "personal": {
       "enabled": true,
       "project_dirs": ["$PERSONAL_ROOT"],
-      "wiki_dir": "",
+      "wiki_dir": "$PERSONAL_WIKI",
       "wiki_url": "",
       "git_domains": []
     }
@@ -93,10 +99,9 @@ chezmoi execute-template --override-data "$OVERRIDE_JSON" < "$SETUP_TMPL" > "$RE
 
 PATH="$STUB_BIN:$PATH" bash "$RENDERED_SETUP" >/dev/null
 
-# 1. Verify global opencode.json V2 structure & MCP scoping
-python3 - "$XDG_CONFIG_HOME/opencode/opencode.json" "$WORK_ROOT/.opencode/opencode.jsonc" "$PERSONAL_ROOT/.opencode/opencode.jsonc" <<'PYEOF'
+# 1. Verify global opencode.json V2 structure & MCP + wiki permission scoping
+python3 - "$XDG_CONFIG_HOME/opencode/opencode.json" "$WORK_ROOT/.opencode/opencode.jsonc" "$PERSONAL_ROOT/.opencode/opencode.jsonc" "$XDG_CONFIG_HOME/opencode/plugins/wiki-context/index.js" "$WORK_WIKI" "$PERSONAL_WIKI" <<'PYEOF'
 import json
-import re
 import stat
 import sys
 from pathlib import Path
@@ -106,12 +111,14 @@ def load_jsonc(path_str: str) -> dict:
     cleaned = "\n".join(line for line in raw.splitlines() if not line.lstrip().startswith("//"))
     return json.loads(cleaned)
 
-global_path, work_path, personal_path = sys.argv[1:4]
-for p in (global_path, work_path, personal_path):
+global_path, work_path, personal_path, plugin_path, work_wiki, personal_wiki = sys.argv[1:7]
+for p in (global_path, work_path, personal_path, plugin_path):
     mode = stat.S_IMODE(Path(p).stat().st_mode)
     assert mode == 0o600, f"expected 0600 for {p}, got {oct(mode)}"
 
 g = load_jsonc(global_path)
+expected_plugin_uri = "file://" + str(Path(plugin_path).parent)
+assert expected_plugin_uri in g.get("plugins", []), f"expected {expected_plugin_uri} in plugins: {g.get('plugins')}"
 assert "agent" not in g, f"expected null agent removed, got {g.get('agent')}"
 mcp = g.get("mcp", {})
 assert set(mcp.keys()) <= {"servers", "timeout"}, f"unexpected legacy keys under mcp: {list(mcp.keys())}"
@@ -134,6 +141,10 @@ for name in ("aws-pricing", "gcp-cost"):
     if name in servers:
         assert w_servers[name]["disabled"] is False, f"{name} must be enabled in work"
         assert w_servers[name]["pool"] is False, f"{name} must have pool=false in work"
+w_perm = w.get("permission", {})
+for action in ("read", "edit", "external_directory"):
+    assert w_perm.get(action, {}).get(f"{work_wiki}/*") == "allow", f"missing {action} allow for work wiki"
+    assert f"{personal_wiki}/*" not in w_perm.get(action, {}), f"personal wiki leaked into work {action}"
 
 p = load_jsonc(personal_path)
 p_servers = p["mcp"]["servers"]
@@ -141,6 +152,10 @@ assert "aws-pricing" not in p_servers and "gcp-cost" not in p_servers, "cloud wo
 assert "coolify" in p_servers, "coolify must be present in personal"
 assert p_servers["coolify"]["disabled"] is False, "coolify must be enabled in personal"
 assert p_servers["coolify"]["pool"] is False, "coolify must have pool=false in personal"
+p_perm = p.get("permission", {})
+for action in ("read", "edit", "external_directory"):
+    assert p_perm.get(action, {}).get(f"{personal_wiki}/*") == "allow", f"missing {action} allow for personal wiki"
+    assert f"{work_wiki}/*" not in p_perm.get(action, {}), f"work wiki leaked into personal {action}"
 PYEOF
 
 # 2. Verify CloudStorage and git repo roots were NOT written to
@@ -205,5 +220,50 @@ opencode debug config
 
 grep -q "OPENCODE_CONFIG=$WORK_ROOT/.opencode/opencode.jsonc" "$CAPTURE_FILE"
 grep -q "ARGS=--standalone debug config" "$CAPTURE_FILE"
+
+# 5. Verify wiki-context V2 plugin injects context-scoped wiki instructions and fails closed outside mapped dirs
+WIKI_CTX_BIN="$WIKI_CTX_BIN" node --input-type=module - "$XDG_CONFIG_HOME/opencode/plugins/wiki-context/index.js" "$WORK_ROOT/sub" "$PERSONAL_ROOT/sub" "$SANDBOX" "$WORK_WIKI" "$PERSONAL_WIKI" <<'JSEOF'
+import assert from 'node:assert/strict';
+import { pathToFileURL } from 'node:url';
+
+const [pluginPath, workDir, personalDir, unmappedDir, workWiki, personalWiki] = process.argv.slice(2);
+const mod = await import(pathToFileURL(pluginPath).href);
+const plugin = mod.default;
+assert.equal(plugin.id, 'wiki-context');
+
+async function runSetup(dir) {
+  const hooks = {};
+  await plugin.setup({
+    location: { directory: dir },
+    session: {
+      hook: async (name, fn) => {
+        hooks[name] = fn;
+      }
+    }
+  });
+  return hooks;
+}
+
+const workHooks = await runSetup(workDir);
+assert.ok(workHooks.context && workHooks.compaction, 'work should register context and compaction hooks');
+const workEvt = { system: [] };
+workHooks.context(workEvt);
+assert.equal(workEvt.system.length, 1);
+assert.match(workEvt.system[0].text, /\[Active Context Wiki\]/);
+assert.ok(workEvt.system[0].text.includes(workWiki));
+assert.ok(workEvt.system[0].text.includes('search.py'));
+assert.ok(!workEvt.system[0].text.includes(personalWiki));
+
+const personalHooks = await runSetup(personalDir);
+assert.ok(personalHooks.context && personalHooks.compaction, 'personal should register context and compaction hooks');
+const personalEvt = { system: [] };
+personalHooks.compaction(personalEvt);
+assert.equal(personalEvt.system.length, 1);
+assert.ok(personalEvt.system[0].text.includes(personalWiki));
+assert.ok(!personalEvt.system[0].text.includes(workWiki));
+
+const unmappedHooks = await runSetup(unmappedDir);
+assert.deepEqual(Object.keys(unmappedHooks), [], 'unmapped directory must fail closed without hooks');
+JSEOF
 
 echo "ALL OPENCODE V2 + CONTEXT TESTS PASSED"

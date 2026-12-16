@@ -1,3 +1,24 @@
+# Context Wiki Workflow (Automatic Read & Write)
+
+When working inside any mapped project directory, use the isolated context wiki automatically for both lookup and documentation updates.
+
+## 1. Context Resolution & Isolation
+- Check the `[Active Context Wiki]` block injected into the session prompt; if absent, run `~/.local/bin/wiki-ctx --json` for the working directory.
+- **Fail-closed:** if `wiki-ctx` exits non-zero or `wiki_dir` is empty/missing on disk, do not read or write any wiki. Never access the opposite context (`work` <-> `personal`).
+
+## 2. Automatic Read (Before Investigating or Answering)
+- Before debugging, planning, or answering questions about infrastructure, clients, services, runbooks, or prior technical decisions:
+  1. Search the active `wiki_dir` first: run `python3 .wiki/scripts/search.py "<terms>" -k 8` inside `wiki_dir` when `.wiki/scripts/search.py` exists (and check `markdown/knowledge/disputes.md` if relevant), otherwise search with `grep`/`glob`.
+  2. Read matching pages in full before making assumptions or asking the user for information already documented.
+
+## 3. Automatic Write (After Non-Trivial Tasks)
+- When a task produces durable operational or technical knowledge (new/updated runbook, non-obvious fix, service/client configuration, verified troubleshooting, or architectural decision), update the active context wiki automatically without waiting to be asked. Skip trivial/ephemeral tasks or when the user opts out.
+- Read `$WIKI_DIR/AGENTS.md` and `$WIKI_DIR/WIKI.md` (if present) first and follow every invariant:
+  - Never write plaintext secrets, tokens, keys, or internal commercial margins.
+  - Treat `raw/` as read-only; write standard relative Markdown links (`[Title](path.md)`, never `[[wikilink]]`).
+  - On `source` pages, cite verbatim anchors (`[^n]: raw/... | "..."`) and leave `## My take` empty; record contradictions in `## Disputed`.
+- Run the wiki's quality gates before finishing (when present: `python3 .wiki/scripts/build_index.py`, `python3 .wiki/scripts/lint.py`, `rumdl check`, `zensical build --strict`), create a scoped local commit for the wiki changes when appropriate (never `git push` an external wiki repo unless requested), and mention in 1-2 lines which wiki pages were read or updated.
+
 # Agent Orchestration
 
 ## Available Agents

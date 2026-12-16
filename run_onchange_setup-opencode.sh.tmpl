@@ -99,6 +99,83 @@ if ! command -v awslabs.aws-pricing-mcp-server &>/dev/null && command -v uv &>/d
 fi
 {{ end }}
 
+# --- Install Context Wiki auto-read/write OpenCode V2 plugin ---
+WIKI_PLUGIN_DIR="$OC_CONFIG/plugins/wiki-context"
+mkdir -p "$WIKI_PLUGIN_DIR"
+chmod 0700 "$WIKI_PLUGIN_DIR"
+cat > "$WIKI_PLUGIN_DIR/index.js" <<'EOF'
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+function resolveContextWiki(directory) {
+  if (!directory) return null;
+  const bin = process.env.WIKI_CTX_BIN || path.join(os.homedir(), '.local', 'bin', 'wiki-ctx');
+  try {
+    const raw = execFileSync(bin, ['--json', directory], {
+      encoding: 'utf8',
+      timeout: 2000,
+      stdio: ['ignore', 'pipe', 'ignore']
+    });
+    const info = JSON.parse(raw);
+    const wikiDir = String(info?.wiki_dir || '').trim();
+    if (!wikiDir || !fs.existsSync(wikiDir)) return null;
+    let realWikiDir = wikiDir;
+    try {
+      realWikiDir = fs.realpathSync(wikiDir);
+    } catch (_err) {}
+    return {
+      context: String(info.context || ''),
+      wikiDir,
+      realWikiDir,
+      wikiUrl: String(info.wiki_url || '').trim(),
+      hasSearch: fs.existsSync(path.join(wikiDir, '.wiki', 'scripts', 'search.py')),
+      hasWikiMd: fs.existsSync(path.join(wikiDir, 'WIKI.md')),
+      hasAgentsMd: fs.existsSync(path.join(wikiDir, 'AGENTS.md'))
+    };
+  } catch (_err) {
+    return null;
+  }
+}
+
+function buildWikiSystemNote(info) {
+  const realNote = info.realWikiDir !== info.wikiDir ? ` (realpath: ${info.realWikiDir})` : '';
+  const searchHint = info.hasSearch
+    ? 'Run `python3 .wiki/scripts/search.py "<terms>" -k 8` inside Wiki Dir before investigating infra, clients, runbooks, or prior decisions.'
+    : 'Search Wiki Dir with grep/glob before investigating infra, clients, runbooks, or prior decisions.';
+  const schemaDocs = [info.hasAgentsMd && 'AGENTS.md', info.hasWikiMd && 'WIKI.md'].filter(Boolean).join(', ');
+  const schemaNote = schemaDocs ? `Follow ${schemaDocs} in Wiki Dir and run its checks` : 'Follow standard Markdown conventions';
+
+  return [
+    '[Active Context Wiki]',
+    `- Context: ${info.context} (isolated; never access the opposite context)`,
+    `- Wiki Dir: ${info.wikiDir}${realNote}`,
+    ...(info.wikiUrl ? [`- Wiki Remote: ${info.wikiUrl}`] : []),
+    `- Auto-Read: ${searchHint}`,
+    `- Auto-Write: After non-trivial fixes, operational discoveries, runbooks, or architecture decisions, update this wiki automatically (${schemaNote}; never write secrets).`
+  ].join('\n');
+}
+
+export default {
+  id: 'wiki-context',
+
+  async setup(ctx) {
+    const directory = ctx?.location?.directory || process.cwd();
+    const info = resolveContextWiki(directory);
+    if (!info) return;
+
+    const note = buildWikiSystemNote(info);
+    const inject = (event) => {
+      event.system.push({ type: 'text', text: note });
+    };
+    await ctx.session.hook('context', inject);
+    await ctx.session.hook('compaction', inject);
+  }
+};
+EOF
+chmod 0600 "$WIKI_PLUGIN_DIR/index.js"
+
 # --- Ensure OpenCode configuration and MCP servers ---
 echo "  Ensuring OpenCode configuration and MCP servers..."
 node << 'NODE_EOF'
@@ -124,12 +201,19 @@ if (config.agent === null) {
   delete config.agent;
 }
 
-// Clean up legacy V1 plugin field and register Ponytail V2 plugin unpinned (@latest)
+// Clean up legacy V1 plugin field and register Ponytail + wiki-context V2 plugins
 delete config.plugin;
+const wikiPluginUri = 'file://' + path.join(ocConfigDir, 'plugins', 'wiki-context');
 const plugins = (Array.isArray(config.plugins) ? config.plugins : [])
-  .filter((p) => (typeof p === 'string' ? p : p?.package) !== '@dietrichgebert/ponytail');
+  .filter((p) => {
+    const id = typeof p === 'string' ? p : p?.package;
+    return id !== '@dietrichgebert/ponytail' && !String(id || '').endsWith('/plugins/wiki-context');
+  });
 const hasPonytail = plugins.some((p) => (typeof p === 'string' ? p : p?.package) === '@dietrichgebert/ponytail@latest');
 if (!hasPonytail) plugins.push('@dietrichgebert/ponytail@latest');
+if (fs.existsSync(path.join(ocConfigDir, 'plugins', 'wiki-context', 'index.js'))) {
+  plugins.push(wikiPluginUri);
+}
 config.plugins = plugins;
 
 config.$schema = "https://opencode.ai/config.json";
@@ -496,11 +580,31 @@ if (fs.existsSync(memoryContextsPath)) {
         const ocRootDir = path.join(rootDir, '.opencode');
         fs.mkdirSync(ocRootDir, { recursive: true, mode: 0o700 });
         const contextJsoncPath = path.join(ocRootDir, 'opencode.jsonc');
+        let wikiPermission = null;
+        if (wikiDir) {
+          const expandedWiki = expandHome(wikiDir);
+          const candidates = [...new Set([expandedWiki, resolveDeepestReal(expandedWiki)])];
+          const allowRules = {};
+          for (const candidate of candidates) {
+            const clean = candidate.replace(/\/+$/, '') || candidate;
+            allowRules[clean] = 'allow';
+            allowRules[`${clean}/*`] = 'allow';
+          }
+          wikiPermission = {
+            read: { ...allowRules },
+            edit: { ...allowRules },
+            external_directory: { ...allowRules }
+          };
+        }
+        const jsoncFields = [
+          `  "mcp": ${JSON.stringify({ servers: ctxServers }, null, 2).replace(/\n/g, '\n  ')}`,
+          ...(wikiPermission ? [`  "permission": ${JSON.stringify(wikiPermission, null, 2).replace(/\n/g, '\n  ')}`] : [])
+        ];
         const jsoncBody = [
           '{',
           '  "$schema": "https://opencode.ai/config.json",',
           `  // Context-isolated OpenCode V2 overrides for '${ctxName}' (pool: false; wiki_dir: ${wikiDir || 'unconfigured (LOCAL-02 deferred)'}).`,
-          `  "mcp": ${JSON.stringify({ servers: ctxServers }, null, 2).replace(/\n/g, '\n  ')}`,
+          jsoncFields.join(',\n'),
           '}',
           ''
         ].join('\n');
