@@ -13,11 +13,16 @@ When working inside any mapped project directory, use the isolated context wiki 
 
 ## 3. Automatic Write (After Non-Trivial Tasks)
 - When a task produces durable operational or technical knowledge (new/updated runbook, non-obvious fix, service/client configuration, verified troubleshooting, or architectural decision), update the active context wiki automatically without waiting to be asked. Skip trivial/ephemeral tasks or when the user opts out.
+- **Dual-write when `.wiki/` + `markdown/knowledge/` exist:** keep both layers in sync so documentation works for humans (Zensical) and agents/MCP (`llm-wiki`):
+  1. **Human-facing docs (`markdown/`):** write or update the operational page under `markdown/customers/<client>/`, `markdown/tools/`, `markdown/ict/`, `markdown/environments/`, or `markdown/reperibilita/`.
+  2. **Agent/MCP layer (`markdown/knowledge/`):**
+     - If the task produces a sanitized source artifact (`context.md`, report, transcript), place it in `raw/<category>/<slug>.md` (only for new sources; never alter existing `raw/` files) and compile `sources/` + `entities/`/`concepts/` (`cite.py`, `mark_compiled.py`, `log.py`).
+     - Otherwise, update or create the relevant `markdown/knowledge/entities/` or `concepts/` page and cross-link it with the human-facing page under `markdown/`.
 - Read `$WIKI_DIR/AGENTS.md` and `$WIKI_DIR/WIKI.md` (if present) first and follow every invariant:
   - Never write plaintext secrets, tokens, keys, or internal commercial margins.
   - Treat `raw/` as read-only; write standard relative Markdown links (`[Title](path.md)`, never `[[wikilink]]`).
   - On `source` pages, cite verbatim anchors (`[^n]: raw/... | "..."`) and leave `## My take` empty; record contradictions in `## Disputed`.
-- Run the wiki's quality gates before finishing (when present: `python3 .wiki/scripts/build_index.py`, `python3 .wiki/scripts/lint.py`, `rumdl check`, `zensical build --strict`), create a scoped local commit for the wiki changes when appropriate (never `git push` an external wiki repo unless requested), and mention in 1-2 lines which wiki pages were read or updated.
+- Run the wiki's quality gates before finishing (when present: `python3 .wiki/scripts/cite.py`, `python3 .wiki/scripts/build_index.py`, `python3 .wiki/scripts/lint.py`, `rumdl check`, `zensical build --strict`), create a scoped local commit for the wiki changes when appropriate (never `git push` an external wiki repo unless requested), and mention in 1-2 lines which wiki pages were read or updated.
 
 # Agent Orchestration
 

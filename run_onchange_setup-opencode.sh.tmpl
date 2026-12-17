@@ -145,6 +145,7 @@ function buildWikiSystemNote(info) {
     ? 'Run `python3 .wiki/scripts/search.py "<terms>" -k 8` inside Wiki Dir before investigating infra, clients, runbooks, or prior decisions.'
     : 'Search Wiki Dir with grep/glob before investigating infra, clients, runbooks, or prior decisions.';
   const schemaDocs = [info.hasAgentsMd && 'AGENTS.md', info.hasWikiMd && 'WIKI.md'].filter(Boolean).join(', ');
+  const dualWrite = info.hasSearch ? '; update both human docs (markdown/) and llm-wiki (markdown/knowledge/)' : '';
   const schemaNote = schemaDocs ? `Follow ${schemaDocs} in Wiki Dir and run its checks` : 'Follow standard Markdown conventions';
 
   return [
@@ -153,7 +154,7 @@ function buildWikiSystemNote(info) {
     `- Wiki Dir: ${info.wikiDir}${realNote}`,
     ...(info.wikiUrl ? [`- Wiki Remote: ${info.wikiUrl}`] : []),
     `- Auto-Read: ${searchHint}`,
-    `- Auto-Write: After non-trivial fixes, operational discoveries, runbooks, or architecture decisions, update this wiki automatically (${schemaNote}; never write secrets).`
+    `- Auto-Write: After non-trivial fixes, operational discoveries, runbooks, or architecture decisions, update this wiki automatically (${schemaNote}${dualWrite}; never write secrets).`
   ].join('\n');
 }
 
