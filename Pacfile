@@ -225,6 +225,7 @@ opencode
 # proxy imports them at startup and exits 1 on the first missing module.
 #
 # From the official `extra` repo (no AUR build, always current):
+libcrypto-awslc  # required by litellm.rust_bridge (_rust.abi3.so)
 python-fastapi
 python-starlette
 uvicorn
