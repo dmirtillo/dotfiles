@@ -50,21 +50,16 @@ fi
 
 if grep -q 'XAI_PREFIX' "$PARTNER_MAIN"; then
   echo "litellm-patch: xAI patch already applied"
-  exit 0
-fi
-
-if ! grep -q 'ZAI_PREFIX = "zai-org/"' "$PARTNER_MAIN"; then
+elif ! grep -q 'ZAI_PREFIX = "zai-org/"' "$PARTNER_MAIN"; then
   echo "litellm-patch: WARNING — anchor 'ZAI_PREFIX' not found in" >&2
   echo "  $PARTNER_MAIN" >&2
   echo "  Upstream changed. The xAI prefix may now be built in (check and" >&2
   echo "  delete this script) or the patch needs updating. Not patching." >&2
-  exit 0
-fi
-
-echo "litellm-patch: applying xAI Grok prefix..."
-env_cmd=(env "LITELLM_PARTNER_MAIN=$PARTNER_MAIN")
-[ -w "$PARTNER_MAIN" ] || env_cmd=(sudo "${env_cmd[@]}")
-"${env_cmd[@]}" "$PYBIN" - <<'PY'
+else
+  echo "litellm-patch: applying xAI Grok prefix..."
+  env_cmd=(env "LITELLM_PARTNER_MAIN=$PARTNER_MAIN")
+  [ -w "$PARTNER_MAIN" ] || env_cmd=(sudo "${env_cmd[@]}")
+  "${env_cmd[@]}" "$PYBIN" - <<'PY'
 import os
 p = os.environ["LITELLM_PARTNER_MAIN"]
 with open(p) as f:
@@ -84,3 +79,30 @@ with open(p, "w") as f:
     f.write(c)
 print("litellm-patch: xAI prefix injected")
 PY
+fi
+
+# 2. Fallback to `object` when optional `a2a-sdk` is not installed (litellm 1.114.0
+#    crashes at import time with `TypeError: NoneType takes no arguments`).
+CARD_RESOLVER="$PY/litellm/a2a_protocol/card_resolver.py"
+if [ -f "$CARD_RESOLVER" ]; then
+  if grep -q '_A2ACardResolver or object' "$CARD_RESOLVER"; then
+    echo "litellm-patch: a2a card_resolver patch already applied"
+  elif grep -q '_SdkCardResolver: Final = _A2ACardResolver$' "$CARD_RESOLVER"; then
+    echo "litellm-patch: applying a2a card_resolver fallback..."
+    env_cmd=(env "LITELLM_CARD_RESOLVER=$CARD_RESOLVER")
+    [ -w "$CARD_RESOLVER" ] || env_cmd=(sudo "${env_cmd[@]}")
+    "${env_cmd[@]}" "$PYBIN" - <<'PY'
+import os
+p = os.environ["LITELLM_CARD_RESOLVER"]
+with open(p) as f:
+    c = f.read()
+c_new = c.replace('_SdkCardResolver: Final = _A2ACardResolver\n',
+                  '_SdkCardResolver: Final = _A2ACardResolver or object\n', 1)
+if c_new == c:
+    raise SystemExit("litellm-patch: card_resolver replacement had no effect")
+with open(p, "w") as f:
+    f.write(c_new)
+print("litellm-patch: a2a card_resolver fallback injected")
+PY
+  fi
+fi
