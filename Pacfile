@@ -259,6 +259,7 @@ hiredis
 python-hiredis
 
 # AUR-only proxy deps (pure Python, build cleanly):
+python-a2a-sdk
 python-expression
 python-inquirerpy
 python-restrictedpython
