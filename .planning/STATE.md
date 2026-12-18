@@ -68,6 +68,10 @@ Last activity: 2026-12-14 - Completed quick task 261214-kiri: install and config
 | 2026-07-01 | fast | Update gsd, opencode, brew, and npm dependencies | ✅ |
 | 2026-07-01 | fast | Move test scripts out of root to .planning/scripts | ✅ |
 
+## Windows setup follow-up (2026-12-18)
+
+Windows worktree: verified nine selected chezmoi targets, GitHub CLI login, PowerShell profile and GSD CLI/MCP state access. The full Unix bootstrap and package manifests were not run. The desktop study is tracked separately in [pending UI work](todos/pending/2026-12-18-unified-desktop.md). Next for that track: compare the two dark layouts in [the study](../docs/desktop/README.md) before changing the shell. No change to the v3.0 milestone or its audit status.
+
 ## Session
 
 **Last session:** 2026-12-16T11:09:23.815Z

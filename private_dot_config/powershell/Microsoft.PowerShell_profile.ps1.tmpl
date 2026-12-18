@@ -105,7 +105,11 @@ if (Get-Command eza -ErrorAction SilentlyContinue) {
 
 # Directory operations
 function md { New-Item -ItemType Directory -Force -Path $args }
+{{ if eq .chezmoi.os "windows" -}}
+function projects { Set-Location (Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'projects') }
+{{ else -}}
 function projects { Set-Location "$HOME/projects" }
+{{ end -}}
 
 # Git Enhancements
 function gst { git status @args }

@@ -37,7 +37,10 @@
 {{- $bitbucketCompanyKey := promptStringOnce . "bitbucket_company_key" "SSH key filename in ~/.ssh/keys/ for Bitbucket company (leave empty to skip)" -}}
 {{- $gcloudProject := promptStringOnce . "gcloud_project" "Google Cloud project (leave empty to skip)" -}}
 {{- $gcloudLocation := promptStringOnce . "gcloud_location" "Google Cloud location (leave empty to skip)" -}}
-{{- $awsProfilesOutput := output "bash" "-c" "cat ~/.aws/config ~/.aws/credentials 2>/dev/null | grep -E '^\\[.*\\]' | tr -d '[]' | sed 's/^profile //' | sort -u | paste -sd ',' - || true" | trim -}}
+{{- $awsProfilesOutput := "" -}}
+{{- if ne .chezmoi.os "windows" -}}
+{{- $awsProfilesOutput = output "bash" "-c" "cat ~/.aws/config ~/.aws/credentials 2>/dev/null | grep -E '^\\[.*\\]' | tr -d '[]' | sed 's/^profile //' | sort -u | paste -sd ',' - || true" | trim -}}
+{{- end -}}
 {{- $promptMsg := printf "AWS Profile name for MCP (available: %s, leave empty to skip)" ($awsProfilesOutput | default "none found") -}}
 {{- $awsProfile := promptStringOnce . "aws_profile" $promptMsg -}}
 {{- $coolifyUrl := promptStringOnce . "coolify_url" "Coolify URL for MCP (e.g. https://cool.example.com, leave empty to skip)" -}}
@@ -50,6 +53,9 @@
 {{- $workGitDomains := promptStringOnce . "work_git_domains" "Work git domains or host/org prefixes (comma-separated, e.g. git.example.com,bitbucket.org/work-org, leave empty to skip)" "" -}}
 {{- $personalGitDomains := promptStringOnce . "personal_git_domains" "Personal git domains or host/org prefixes (comma-separated, e.g. github.com/personal-user, leave empty to skip)" "" -}}
 
+{{ if eq .chezmoi.os "windows" -}}
+sourceDir = {{ .chezmoi.sourceDir | quote }}
+{{ end -}}
 [data]
   git_name = {{ $gitName | quote }}
   git_email = {{ $gitEmail | quote }}
