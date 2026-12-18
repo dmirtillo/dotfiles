@@ -114,9 +114,11 @@ Plans:
 
 ## Planned Milestones
 
+**Execution priority (2026-12-18): Windows v5.0 first, ahead of M365 v4.0.** Keep milestone IDs stable. The v3.0 audit is still pending. Use the Windows baseline for UI v6.0; prototypes are independent.
+
 ### Milestone v4.0 — M365 Copilot Proxy Integration (`365-bridge`)
 
-**Status:** Planned (queued after Milestone v3.0)
+**Status:** Planned, queued behind the Windows priority.
 **Source reference:** `../365-bridge/DOTFILES-INTEGRATION.md` (`cramt/m365-copilot-proxy`)
 **Depends on:** Milestone v3.0 (plus OpenCode V2 `mcp.servers` migration)
 
@@ -128,15 +130,15 @@ Plans:
 
 ### Milestone v5.0 — Windows Native Toolchain
 
-**Status:** Planned. Existing Windows installation is the baseline. No dependency on M365.
+**Status:** Next priority. Existing Windows installation is the baseline. No dependency on M365.
 
 1. **Phase 23 — Clean install (`WIN-03`):** Reproduce the [Phase 2 acceptance test](milestones/archived-20261214-phases/02-windows-toolchain/02-HUMAN-UAT.md) in a disposable Windows VM. Record elevation, fallback and failure handling.
 2. **Phase 24 — PowerShell and runtime parity (`WIN-04`):** Check existing and fresh hosts, PATH changes, mise and tool discovery in new shells.
 3. **Phase 25 — OpenCode and GSD (`WIN-05`):** Automate native Windows setup, check CLI/MCP and inventory optional skills, wiki, LiteLLM and Office integrations.
-   - **Phase 25.1 — Desktop ↔ TUI parity (`WIN-07`):** Prefer Desktop on Windows. Verify CLI discovery, shared service and project resolution, then test session handoff in both directions with GSD. Record per-client differences and dark-mode setup in the runbook.
+   - **Phase 25.1 — Native Desktop/TUI interoperability (`WIN-07`):** Desktop first, TUI optional. Shared project, session and GSD discovery verified on Windows 2.6.3. Use one native service and configuration. Stop at Desktop-only if a workflow requires glue code or duplicate settings.
 4. **Phase 26 — Recovery and release (`WIN-06`):** Exercise repeat application, upgrade and rollback. Publish a Windows runbook and record outstanding manual checks.
 
-**Exit:** Evidence for WIN-03 through WIN-07, including a clean-host run, a Desktop ↔ TUI round trip and preserved local settings.
+**Exit:** Evidence for WIN-03 through WIN-07, including a clean-host run, a documented native client choice and preserved local settings.
 
 ### Milestone v6.0 — Unified Desktop UI
 

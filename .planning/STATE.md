@@ -76,7 +76,7 @@ Windows worktree: full native chezmoi apply and verify passed, second dry run cl
 
 v4.0 stays reserved for M365. Added v5.0 Windows Native Toolchain (23–26) and v6.0 Unified Desktop UI (27–31) to the [roadmap](ROADMAP.md). Neither is active. Next Windows step: clean VM acceptance test; next UI step: compare the two dark prototypes. The v3.0 audit is unchanged.
 
-Windows priority: OpenCode Desktop as preferred client with TUI handoff (Phase 25.1, WIN-07). First verify CLI availability and shared session discovery. Desktop/GSD access alone does not establish parity.
+Windows v5.0 takes priority over M365 v4.0. WIN-07 (2026-12-18): Desktop 2.6.3 ships `opencode-cli.exe` beside the application. With inherited `OPENCODE*` variables removed for the test process, the CLI located the same session, project and directory; the service returned the assigned model and agent, and `mcp list` showed GSD connected. No interactive TUI round trip tested. Keep Desktop primary, bundled TUI optional; avoid wrappers and duplicate configuration.
 
 ## Session
 
@@ -87,5 +87,4 @@ Windows priority: OpenCode Desktop as preferred client with TUI handoff (Phase 2
 ### Next Session
 
 - Phase 2 `human_needed`: verify elevation and Chocolatey → WinGet fallback in a clean Windows VM with a missing tool. The current host exercised the already-installed path only.
-- Phase 18 complete (`VER-01`, `VER-02` verified); Milestone v3.0 complete (`LOCAL-02` deferred to `MEM-FUT-01` pending work wiki ADR). Next: `/gsd-audit-milestone` / `/gsd-complete-milestone` or Milestone v4.0 (`M365 Copilot Proxy Integration`).
-- Planned after v3.0: Milestone v4.0 (`M365 Copilot Proxy Integration`, ref `../365-bridge/DOTFILES-INTEGRATION.md`).
+- Phase 18 complete (`VER-01`, `VER-02` verified); v3.0 audit pending. Next planned milestone: Windows v5.0, starting with Phase 23. Keep M365 v4.0 queued.
