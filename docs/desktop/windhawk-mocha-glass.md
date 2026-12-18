@@ -9,8 +9,8 @@ Tema base: **`DockLike`**, `clickThroughTaskbar: 1`.
 ```yaml
 styleConstants:
   - DockBackground=<WindhawkBlur BlurAmount="18" TintColor="#C7181825"/>
-  - DockTopGap=1
-  - DockBottomGap=3
+  - DockTopGap=3
+  - DockBottomGap=1
 controlStyles:
   - target: Taskbar.TaskbarFrame > Grid#RootGrid > Taskbar.TaskbarBackground > Grid
     styles:
