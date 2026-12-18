@@ -236,6 +236,7 @@ async function runSetup(dir) {
   await plugin.setup({
     location: { directory: dir },
     session: {
+      get: async () => ({ location: { directory: dir } }),
       hook: async (name, fn) => {
         hooks[name] = fn;
       }
@@ -246,8 +247,8 @@ async function runSetup(dir) {
 
 const workHooks = await runSetup(workDir);
 assert.ok(workHooks.context && workHooks.compaction, 'work should register context and compaction hooks');
-const workEvt = { system: [] };
-workHooks.context(workEvt);
+const workEvt = { sessionID: 'work', system: [] };
+await workHooks.context(workEvt);
 assert.equal(workEvt.system.length, 1);
 assert.match(workEvt.system[0].text, /\[Active Context Wiki\]/);
 assert.ok(workEvt.system[0].text.includes(workWiki));
@@ -256,8 +257,8 @@ assert.ok(!workEvt.system[0].text.includes(personalWiki));
 
 const personalHooks = await runSetup(personalDir);
 assert.ok(personalHooks.context && personalHooks.compaction, 'personal should register context and compaction hooks');
-const personalEvt = { system: [] };
-personalHooks.compaction(personalEvt);
+const personalEvt = { sessionID: 'personal', system: [] };
+await personalHooks.compaction(personalEvt);
 assert.equal(personalEvt.system.length, 1);
 assert.ok(personalEvt.system[0].text.includes(personalWiki));
 assert.ok(!personalEvt.system[0].text.includes(workWiki));

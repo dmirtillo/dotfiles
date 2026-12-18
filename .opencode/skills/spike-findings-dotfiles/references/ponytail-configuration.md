@@ -21,11 +21,9 @@ gemini extensions list
 ```
 
 **OpenCode CLI**
-1. In OpenCode v2, plugins use the `{ id, setup(ctx) }` lifecycle. Upstream `@dietrichgebert/ponytail` on npm is currently structured for OpenCode v1 (PR #962 pending).
-2. To provide full Ponytail integration in OpenCode v2 without hardcoding broken v1 plugin entries into `opencode.json`:
-   - `@dietrichgebert/ponytail` is installed in `~/.config/opencode/node_modules/`
-   - An OpenCode v2 plugin bridge is deployed at `~/.config/opencode/plugins/ponytail.ts` (automatically handled by `run_onchange_setup-opencode.sh.tmpl`), registering commands (`/ponytail`), skills, and the system prompt injection hook.
-3. Mode persistence is stored in `~/.config/opencode/.ponytail-active` (e.g. `full`, `lite`, `ultra`, `off`).
+1. Use the upstream V2 server plugin `@dietrichgebert/ponytail@latest`. Do not recreate the retired `ponytail.ts` bridge.
+2. Unix setup registers the package. On Windows run `pwsh -File scripts/opencode/setup-windows.ps1` after installing the prerequisites.
+3. Check `opencode plugin list` and confirm the skills appear in the client.
 
 **Antigravity CLI**
 Handled during setup via:

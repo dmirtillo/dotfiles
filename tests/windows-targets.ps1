@@ -9,7 +9,7 @@ $forbidden = $targets | Where-Object { $_ -match '^(\.ssh|\.local/|\.zsh|\.zprof
 $removals = @(& $Chezmoi --source $root managed --include=remove --refresh-externals=never)
 if ($LASTEXITCODE -or ($removals | Where-Object { $_ -ne '.gemini' })) { throw "Unexpected removal: $removals" }
 if ($forbidden) { throw "Unexpected native Windows targets: $forbidden" }
-foreach ($target in '.gitconfig','.config/opencode/AGENTS.md','.config/powershell/profile.windows.ps1','Documents/PowerShell/Microsoft.PowerShell_profile.ps1','install-packages.ps1') {
+foreach ($target in '.gitconfig','.config/opencode/AGENTS.md','.config/opencode/wiki-ctx.py','.config/opencode/plugins/wiki-context/index.js','.config/powershell/profile.windows.ps1','Documents/PowerShell/Microsoft.PowerShell_profile.ps1','install-packages.ps1') {
     if ($target -notin $targets) { throw "Missing target: $target" }
 }
 'Windows target selection OK'

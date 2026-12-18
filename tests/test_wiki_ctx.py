@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -80,7 +81,7 @@ class WikiCtxTestCase(unittest.TestCase):
         env = os.environ.copy()
         env["WIKI_CTX_CONFIG"] = str(config_path or self.config_path)
         return subprocess.run(
-            [str(WIKI_CTX_BIN), *args],
+            [sys.executable, str(WIKI_CTX_BIN), *args],
             cwd=str(cwd or self.root),
             env=env,
             capture_output=True,
@@ -128,7 +129,12 @@ class WikiCtxTestCase(unittest.TestCase):
     def test_shallow_symlinks_cloudstorage_and_depth_limit(self) -> None:
         # Depth 1 symlink -> CloudStorage target with spaces
         link_d1 = self.work_dir / "tasks"
-        link_d1.symlink_to(self.cloud_storage)
+        try:
+            link_d1.symlink_to(self.cloud_storage, target_is_directory=True)
+        except OSError as exc:
+            if getattr(exc, 'winerror', None) == 1314:
+                self.skipTest('Creating Windows symlinks requires Developer Mode or privileges')
+            raise
         sub_in_cloud = self.cloud_storage / "sprint 1"
         sub_in_cloud.mkdir()
 
@@ -158,6 +164,13 @@ class WikiCtxTestCase(unittest.TestCase):
 
         res_d3 = self.run_cli(str(depth3_target))
         self.assertNotEqual(res_d3.returncode, 0)
+
+    def test_shared_or_nested_wiki_fails_closed(self) -> None:
+        for target in (self.work_wiki, self.work_wiki / 'child', self.work_dir):
+            cfg = self.default_config()
+            cfg['contexts']['personal']['wiki_dir'] = str(target)
+            self.write_config(cfg)
+            self.assertNotEqual(self.run_cli('--json', str(self.personal_dir)).returncode, 0)
 
     def test_direct_wiki_dir_outside_project_dirs(self) -> None:
         res_work = self.run_cli("--json", str(self.work_wiki))

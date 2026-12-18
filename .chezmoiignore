@@ -63,7 +63,10 @@ Documents/PowerShell
 
 # OpenCode config, plugins and skill content managed directly / from source
 .config/opencode/opencode.json
-.config/opencode/plugins/**
+{{ if ne .chezmoi.os "windows" }}
+.config/opencode/plugins
+.config/opencode/wiki-ctx.py
+{{ end }}
 .opencode
 .planning
 

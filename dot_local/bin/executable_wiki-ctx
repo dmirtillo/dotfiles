@@ -92,6 +92,14 @@ def build_roots(contexts: dict[str, Any]) -> dict[str, list[tuple[Path, str]]]:
                 _collect_symlinks(resolved_dir, 1, 2, roots)
 
         indexed[ctx_name] = roots
+
+    # A project can be unambiguous even when its wiki overlaps the other context.
+    for left, left_type in indexed['work']:
+        for right, right_type in indexed['personal']:
+            if 'wiki_dir' in (left_type, right_type) and (
+                left.is_relative_to(right) or right.is_relative_to(left)
+            ):
+                raise ContextError('ambiguous wiki roots across work and personal contexts')
     return indexed
 
 

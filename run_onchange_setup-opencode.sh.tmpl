@@ -104,76 +104,7 @@ WIKI_PLUGIN_DIR="$OC_CONFIG/plugins/wiki-context"
 mkdir -p "$WIKI_PLUGIN_DIR"
 chmod 0700 "$WIKI_PLUGIN_DIR"
 cat > "$WIKI_PLUGIN_DIR/index.js" <<'EOF'
-import { execFileSync } from 'node:child_process';
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
-
-function resolveContextWiki(directory) {
-  if (!directory) return null;
-  const bin = process.env.WIKI_CTX_BIN || path.join(os.homedir(), '.local', 'bin', 'wiki-ctx');
-  try {
-    const raw = execFileSync(bin, ['--json', directory], {
-      encoding: 'utf8',
-      timeout: 2000,
-      stdio: ['ignore', 'pipe', 'ignore']
-    });
-    const info = JSON.parse(raw);
-    const wikiDir = String(info?.wiki_dir || '').trim();
-    if (!wikiDir || !fs.existsSync(wikiDir)) return null;
-    let realWikiDir = wikiDir;
-    try {
-      realWikiDir = fs.realpathSync(wikiDir);
-    } catch (_err) {}
-    return {
-      context: String(info.context || ''),
-      wikiDir,
-      realWikiDir,
-      wikiUrl: String(info.wiki_url || '').trim(),
-      hasSearch: fs.existsSync(path.join(wikiDir, '.wiki', 'scripts', 'search.py')),
-      hasWikiMd: fs.existsSync(path.join(wikiDir, 'WIKI.md')),
-      hasAgentsMd: fs.existsSync(path.join(wikiDir, 'AGENTS.md'))
-    };
-  } catch (_err) {
-    return null;
-  }
-}
-
-function buildWikiSystemNote(info) {
-  const realNote = info.realWikiDir !== info.wikiDir ? ` (realpath: ${info.realWikiDir})` : '';
-  const searchHint = info.hasSearch
-    ? 'Run `python3 .wiki/scripts/search.py "<terms>" -k 8` inside Wiki Dir before investigating infra, clients, runbooks, or prior decisions.'
-    : 'Search Wiki Dir with grep/glob before investigating infra, clients, runbooks, or prior decisions.';
-  const schemaDocs = [info.hasAgentsMd && 'AGENTS.md', info.hasWikiMd && 'WIKI.md'].filter(Boolean).join(', ');
-  const dualWrite = info.hasSearch ? '; update both human docs (markdown/) and llm-wiki (markdown/knowledge/)' : '';
-  const schemaNote = schemaDocs ? `Follow ${schemaDocs} in Wiki Dir and run its checks` : 'Follow standard Markdown conventions';
-
-  return [
-    '[Active Context Wiki]',
-    `- Context: ${info.context} (isolated; never access the opposite context)`,
-    `- Wiki Dir: ${info.wikiDir}${realNote}`,
-    ...(info.wikiUrl ? [`- Wiki Remote: ${info.wikiUrl}`] : []),
-    `- Auto-Read: ${searchHint}`,
-    `- Auto-Write: After non-trivial fixes, operational discoveries, runbooks, or architecture decisions, update this wiki automatically (${schemaNote}${dualWrite}; never write secrets).`
-  ].join('\n');
-}
-
-export default {
-  id: 'wiki-context',
-
-  async setup(ctx) {
-    const directory = ctx?.location?.directory || process.cwd();
-    const info = resolveContextWiki(directory);
-    if (!info) return;
-
-    const note = buildWikiSystemNote(info);
-    const inject = (event) => {
-      event.system.push({ type: 'text', text: note });
-    };
-    await ctx.session.hook('context', inject);
-    await ctx.session.hook('compaction', inject);
-  }
-};
+{{ include "scripts/opencode/wiki-context.mjs" }}
 EOF
 chmod 0600 "$WIKI_PLUGIN_DIR/index.js"
 

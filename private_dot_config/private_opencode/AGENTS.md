@@ -3,7 +3,7 @@
 When working inside any mapped project directory, use the isolated context wiki automatically for both lookup and documentation updates.
 
 ## 1. Context Resolution & Isolation
-- Check the `[Active Context Wiki]` block injected into the session prompt; if absent, run `~/.local/bin/wiki-ctx --json` for the working directory.
+- Check the `[Active Context Wiki]` block injected into the session prompt; if absent, run `~/.local/bin/wiki-ctx --json` on Unix or `python -I "$HOME/.config/opencode/wiki-ctx.py" --json` in Windows PowerShell for the working directory.
 - **Fail-closed:** if `wiki-ctx` exits non-zero or `wiki_dir` is empty/missing on disk, do not read or write any wiki. Never access the opposite context (`work` <-> `personal`).
 
 ## 2. Automatic Read (Before Investigating or Answering)

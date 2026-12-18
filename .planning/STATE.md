@@ -78,6 +78,10 @@ v4.0 stays reserved for M365. Added v5.0 Windows Native Toolchain (23–26) and 
 
 Windows v5.0 takes priority over M365 v4.0. WIN-07 (2026-12-18): Desktop 2.6.3 ships `opencode-cli.exe` beside the application. With inherited `OPENCODE*` variables removed for the test process, the CLI located the same session, project and directory; the service returned the assigned model and agent, and `mcp list` showed GSD connected. No interactive TUI round trip tested. Keep Desktop primary, bundled TUI optional; avoid wrappers and duplicate configuration.
 
+### Phase 25 follow-up — 2026-12-18
+
+Windows: shared wiki-context server plugin and Python router deployed; upstream Ponytail 5.4.0 active, GSD MCP connected. Re-running the [native setup](../scripts/opencode/setup-windows.ps1) preserved the config hash. The current personal mapping has no wiki directory: no wiki content injected. Synthetic routing tests cover both contexts and session moves. Keep Unix symlink fallback and existing context permissions. Next: validate both interactive clients with disposable profiles, Unix setup and optional ECC before extending permissions. Phase 23 clean VM acceptance remains pending.
+
 ## Session
 
 **Last session:** 2026-12-16T11:09:23.815Z
