@@ -139,7 +139,7 @@ Plans:
    - **Phase 25.2 — Shared plugins:** Use a single wiki-context implementation and upstream Ponytail. Keep legacy hooks retired.
    - **Phase 25.3 — Routing:** Deploy wiki-ctx natively on Windows and test unmapped, overlapping and moved sessions.
    - **Phase 25.4 — Shell independence:** Use native discovery for ordinary directories. Keep the Zsh symlink fallback until Unix isolation tests pass without it.
-   - **Phase 25.5 — Integrations:** Check GSD MCP and Ponytail. Inventory optional ECC skills separately from retired hooks.
+   - **Phase 25.5 — Integrations:** Verified Windows discovery of seven pinned ECC skills alongside GSD MCP and Ponytail. Keep legacy hooks and dependent command packs excluded.
    - **Phase 25.6 — Isolation:** Validate Work/Personal permissions and MCP visibility in both clients using disposable profiles before enabling any context-specific integrations.
    - **Phase 25.7 — Acceptance:** Repeat on Windows, macOS and Linux and document client differences.
 4. **Phase 26 — Recovery and release (`WIN-06`):** Exercise repeat application, upgrade and rollback. Publish a Windows runbook and record outstanding manual checks.

@@ -82,6 +82,8 @@ Windows v5.0 takes priority over M365 v4.0. WIN-07 (2026-12-18): Desktop 2.6.3 s
 
 Windows: shared wiki-context server plugin and Python router deployed; upstream Ponytail 5.4.0 active, GSD MCP connected. Re-running the [native setup](../scripts/opencode/setup-windows.ps1) preserved the config hash. The current personal mapping has no wiki directory: no wiki content injected. Synthetic routing tests cover both contexts and session moves. Keep Unix symlink fallback and existing context permissions. Next: validate both interactive clients with disposable profiles, Unix setup and optional ECC before extending permissions. Phase 23 clean VM acceptance remains pending.
 
+Phase 25.5 (2026-12-18): Windows ECC subset deployed from `be819f3a421196149bc92f464e2d2b9d6e47e5ef`. All seven skills visible in Desktop and through the bundled CLI's `/api/skill`. OpenCode config hash unchanged, GSD connected, Ponytail and wiki-context loaded. ECC hooks, command packs and agent dependencies intentionally excluded. Next: Phase 25.6 disposable-profile isolation tests.
+
 ## Session
 
 **Last session:** 2026-12-16T11:09:23.815Z

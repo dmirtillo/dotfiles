@@ -3,8 +3,19 @@ param([string]$Chezmoi = 'chezmoi', [switch]$Installed)
 $ErrorActionPreference = 'Stop'
 if (!$IsWindows) { throw 'Requires Windows PowerShell Core' }
 $root = Split-Path $PSScriptRoot
+$ecc = 'design-system','frontend-design-direction','frontend-a11y','windows-desktop-e2e','e2e-testing','python-patterns','python-testing'
+$files = @($ecc | ForEach-Object { "$_/SKILL.md" }) + 'frontend-design-direction/scripts/check-evidence.js'
+$external = Get-Content (Join-Path $root '.chezmoiexternal.toml') -Raw | & $Chezmoi --source $root execute-template | Out-String
+$entries = [regex]::Matches($external, '"https://raw.githubusercontent.com/affaan-m/everything-claude-code/([a-f0-9]{40})/skills/([^"]+)"')
+if ($LASTEXITCODE -or $entries.Count -ne $files.Count -or $external.Contains('everything-claude-code.git')) { throw 'Unexpected Windows ECC manifest' }
+$sources = $entries | ForEach-Object { $_.Groups[2].Value }
+if (Compare-Object $files $sources -CaseSensitive) { throw 'Unexpected ECC source files' }
+if ($entries | Where-Object { $_.Groups[1].Value -ne $entries[0].Groups[1].Value }) { throw 'Mixed ECC revisions' }
 $targets = @(& $Chezmoi --source $root managed --refresh-externals=never)
 if ($LASTEXITCODE) { throw 'chezmoi managed failed' }
+foreach ($file in $files) {
+    if (".config/opencode/skills/ecc/$file" -cnotin $targets) { throw "Missing ECC target: $file" }
+}
 $forbidden = $targets | Where-Object { $_ -match '^(\.ssh|\.local/|\.zsh|\.zprofile|\.tmux|\.p10k|\.config/(ghostty|tmuxai|litellm)|.*\.sh$|.*profile\.(linux|darwin)\.ps1$)' }
 $removals = @(& $Chezmoi --source $root managed --include=remove --refresh-externals=never)
 if ($LASTEXITCODE -or ($removals | Where-Object { $_ -ne '.gemini' })) { throw "Unexpected removal: $removals" }
@@ -14,6 +25,15 @@ foreach ($target in '.gitconfig','.config/opencode/AGENTS.md','.config/opencode/
 }
 'Windows target selection OK'
 if ($Installed) {
+    foreach ($file in $files) {
+        $item = Get-Item -LiteralPath (Join-Path $HOME ".config/opencode/skills/ecc/$file")
+        for ($dir = $item.Directory; $dir -and $dir.FullName -ne "$HOME\.config\opencode"; $dir = $dir.Parent) {
+            if ($dir.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw "Linked ECC directory: $dir" }
+        }
+        if ($item.LinkType -or !$item.Length) { throw "Invalid ECC file: $file" }
+        if ($item.Name -eq 'SKILL.md' -and !(Select-String -LiteralPath $item.FullName -Pattern '^description: .+')) { throw "Missing description: $file" }
+    }
+    'ECC skills and supporting files OK'
     $names = @{ neovim = 'nvim'; ripgrep = 'rg' }
     foreach ($line in Get-Content (Join-Path $root 'Winfile')) {
         $pkg = ($line -split '#',2)[0].Trim()

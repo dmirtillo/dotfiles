@@ -3,9 +3,24 @@
 # =============================================================================
 
 # Everything Claude Code (ECC) - AI agent configuration
-# Cloned as a full repo under ~/.local/share/ecc/
-# The run_onchange_setup-opencode script creates symlinks from this into ~/.config/opencode/
-{{ if ne .chezmoi.os "windows" }}
+{{ if eq .chezmoi.os "windows" }}
+# Native skill discovery, no junctions or upstream hooks. Review before bumping.
+{{ $revision := "be819f3a421196149bc92f464e2d2b9d6e47e5ef" }}
+{{ range $file := list
+    "design-system/SKILL.md"
+    "frontend-design-direction/SKILL.md"
+    "frontend-design-direction/scripts/check-evidence.js"
+    "frontend-a11y/SKILL.md"
+    "windows-desktop-e2e/SKILL.md"
+    "e2e-testing/SKILL.md"
+    "python-patterns/SKILL.md"
+    "python-testing/SKILL.md" }}
+[".config/opencode/skills/ecc/{{ $file }}"]
+  type = "file"
+  url = "https://raw.githubusercontent.com/affaan-m/everything-claude-code/{{ $revision }}/skills/{{ $file }}"
+{{ end }}
+{{ else }}
+# Unix setup links ECC directories into the OpenCode config.
 [".local/share/ecc"]
   type = "git-repo"
   url = "https://github.com/affaan-m/everything-claude-code.git"
