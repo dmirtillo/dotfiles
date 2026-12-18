@@ -84,7 +84,7 @@ Windows: shared wiki-context server plugin and Python router deployed; upstream 
 
 Phase 25.5 (2026-12-18): ECC main `be819f3a421196149bc92f464e2d2b9d6e47e5ef` replaces the seven-skill subset. Verified 325 skills, 72 agents, 35 commands and standard V2 hooks on Windows. No automatic permission approval. Config hash unchanged, GSD connected, Ponytail and wiki-context loaded. Next: Phase 25.6 disposable-profile isolation tests.
 
-Windows app migration: ten CLI tools plus native OpenSSH Client and Server in `Winfile`; 64 optional Chocolatey packages and five WinGet supplements. This host uses automatic sshd on the existing private firewall profile. Legacy OpenSSH removed. Kiri responds on WSL 2. Tabby connection metadata remains local; actual logins and Vault setup are user actions. Keep Windows onboarding and firewall verification pending for the clean VM. Neither Windows manifest includes CUDA or Ollama.
+Windows app migration: ten CLI tools plus native OpenSSH Client and Server in `Winfile`; 63 optional Chocolatey packages and five WinGet supplements after removing rclone. This host uses automatic sshd on the existing private firewall profile. Legacy OpenSSH removed. Kiri responds on WSL 2. Tabby connection metadata remains local; actual logins and Vault setup are user actions. Keep Windows onboarding and firewall verification pending for the clean VM. Neither Windows manifest includes CUDA or Ollama.
 
 ## Session
 
