@@ -38,11 +38,8 @@ bars:
       left:
       - home
       - active_window
-      center:
-      - clock
+      center: []
       right:
-      - volume
-      - notifications
       - power_menu
 widgets:
   home:
