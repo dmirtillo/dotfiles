@@ -20,5 +20,6 @@ if (!(Invoke-OpenCode mcp list | Select-String '\bgsd\b')) {
     if (!(Test-Path -LiteralPath $server)) { throw 'Install @opengsd/gsd-core first' }
     Invoke-OpenCode mcp add gsd --global '--' node $server --no-prompts
 }
+& "$PSScriptRoot/sync-ecc.ps1"
 Invoke-OpenCode plugin list
 Invoke-OpenCode mcp list

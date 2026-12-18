@@ -82,9 +82,9 @@ Windows v5.0 takes priority over M365 v4.0. WIN-07 (2026-12-18): Desktop 2.6.3 s
 
 Windows: shared wiki-context server plugin and Python router deployed; upstream Ponytail 5.4.0 active, GSD MCP connected. Re-running the [native setup](../scripts/opencode/setup-windows.ps1) preserved the config hash. The current personal mapping has no wiki directory: no wiki content injected. Synthetic routing tests cover both contexts and session moves. Keep Unix symlink fallback and existing context permissions. Next: validate both interactive clients with disposable profiles, Unix setup and optional ECC before extending permissions. Phase 23 clean VM acceptance remains pending.
 
-Phase 25.5 (2026-12-18): Windows ECC subset deployed from `be819f3a421196149bc92f464e2d2b9d6e47e5ef`. All seven skills visible in Desktop and through the bundled CLI's `/api/skill`. OpenCode config hash unchanged, GSD connected, Ponytail and wiki-context loaded. ECC hooks, command packs and agent dependencies intentionally excluded. Next: Phase 25.6 disposable-profile isolation tests.
+Phase 25.5 (2026-12-18): ECC main `be819f3a421196149bc92f464e2d2b9d6e47e5ef` replaces the seven-skill subset. Verified 325 skills, 72 agents, 35 commands and standard V2 hooks on Windows. No automatic permission approval. Config hash unchanged, GSD connected, Ponytail and wiki-context loaded. Next: Phase 25.6 disposable-profile isolation tests.
 
-Windows package triage: `Winfile` retains the ten automatic tools. `Winfile.apps.config` lists 67 optional Chocolatey packages, checked against the installed inventory and a local-source dry run. Public feed preview rate-limited (HTTP 429); verify on a clean VM before marking acceptance complete. Neither Windows manifest includes CUDA or Ollama.
+Windows package triage: ten CLI tools plus native OpenSSH Client and Server in `Winfile`; 66 optional Chocolatey packages. Existing native 9.5p2 binaries verified; sshd remains manual/stopped and legacy Chocolatey copy untouched. Check first installation and firewall behavior in a clean VM. Neither Windows manifest includes CUDA or Ollama.
 
 ## Session
 

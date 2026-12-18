@@ -9,3 +9,7 @@ neovim
 oh-my-posh
 fd
 ripgrep
+
+# Native Windows capabilities; leave server activation to the operator.
+OpenSSH.Client
+OpenSSH.Server

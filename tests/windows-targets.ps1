@@ -4,24 +4,17 @@ $ErrorActionPreference = 'Stop'
 if (!$IsWindows) { throw 'Requires Windows PowerShell Core' }
 $root = Split-Path $PSScriptRoot
 $base = Get-Content (Join-Path $root 'Winfile') | ForEach-Object { ($_ -split '#',2)[0].Trim() } | Where-Object { $_ }
+if ('OpenSSH.Client' -notin $base -or 'OpenSSH.Server' -notin $base) { throw 'Missing Windows OpenSSH capabilities' }
 $manifest = [xml](Get-Content (Join-Path $root 'Winfile.apps.config') -Raw)
 $optional = $manifest.SelectNodes('/packages/package') | ForEach-Object { $_.GetAttribute('id') }
 if (!$optional -or ($optional | Where-Object { $_ -notmatch '^[a-z0-9._-]+$' -or $_ -in $base })) { throw 'Invalid or redundant optional package' }
 if (@($base) + @($optional) | Group-Object | Where-Object { $_.Count -gt 1 -or $_.Name -match '^(cuda|ollama)(\.|$)' }) { throw 'Duplicate or excluded Windows package' }
-$ecc = 'design-system','frontend-design-direction','frontend-a11y','windows-desktop-e2e','e2e-testing','python-patterns','python-testing'
-$files = @($ecc | ForEach-Object { "$_/SKILL.md" }) + 'frontend-design-direction/scripts/check-evidence.js'
 $external = Get-Content (Join-Path $root '.chezmoiexternal.toml') -Raw | & $Chezmoi --source $root execute-template | Out-String
-$entries = [regex]::Matches($external, '"https://raw.githubusercontent.com/affaan-m/everything-claude-code/([a-f0-9]{40})/skills/([^"]+)"')
-if ($LASTEXITCODE -or $entries.Count -ne $files.Count -or $external.Contains('everything-claude-code.git')) { throw 'Unexpected Windows ECC manifest' }
-$sources = $entries | ForEach-Object { $_.Groups[2].Value }
-if (Compare-Object $files $sources -CaseSensitive) { throw 'Unexpected ECC source files' }
-if ($entries | Where-Object { $_.Groups[1].Value -ne $entries[0].Groups[1].Value }) { throw 'Mixed ECC revisions' }
+if ($LASTEXITCODE -or $external.Contains('skills/ecc/')) { throw 'Legacy ECC subset still active' }
 $targets = @(& $Chezmoi --source $root managed --refresh-externals=never)
 if ('Winfile.apps.config' -in $targets) { throw 'Optional Windows apps must not be deployed to home' }
 if ($LASTEXITCODE) { throw 'chezmoi managed failed' }
-foreach ($file in $files) {
-    if (".config/opencode/skills/ecc/$file" -cnotin $targets) { throw "Missing ECC target: $file" }
-}
+if ('.config/opencode/plugins/ecc/index.js' -notin $targets) { throw 'Missing ECC hook entry' }
 $forbidden = $targets | Where-Object { $_ -match '^(\.ssh|\.local/|\.zsh|\.zprofile|\.tmux|\.p10k|\.config/(ghostty|tmuxai|litellm)|.*\.sh$|.*profile\.(linux|darwin)\.ps1$)' }
 $removals = @(& $Chezmoi --source $root managed --include=remove --refresh-externals=never)
 if ($LASTEXITCODE -or ($removals | Where-Object { $_ -ne '.gemini' })) { throw "Unexpected removal: $removals" }
@@ -31,19 +24,29 @@ foreach ($target in '.gitconfig','.config/opencode/AGENTS.md','.config/opencode/
 }
 'Windows target selection OK'
 if ($Installed) {
-    foreach ($file in $files) {
-        $item = Get-Item -LiteralPath (Join-Path $HOME ".config/opencode/skills/ecc/$file")
-        for ($dir = $item.Directory; $dir -and $dir.FullName -ne "$HOME\.config\opencode"; $dir = $dir.Parent) {
-            if ($dir.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw "Linked ECC directory: $dir" }
+    $ecc = "$HOME/.local/share/ecc"
+    if (Test-Path "$ecc/.git") {
+        foreach ($kind in 'skills','agents','commands') {
+            $source = if ($kind -eq 'commands') { "$ecc/.opencode/commands" } else { "$ecc/$kind" }
+            $expected = (Get-ChildItem -LiteralPath $source).Name | Where-Object { $_ -notin 'security-bounty-hunter','osint-investigation','web-perimeter-owasp-2025-audit' }
+            $actual = (Get-ChildItem -LiteralPath "$HOME/.config/opencode/$kind/ecc").Name
+            if (Compare-Object $expected $actual) { throw "ECC $kind drift" }
         }
-        if ($item.LinkType -or !$item.Length) { throw "Invalid ECC file: $file" }
-        if ($item.Name -eq 'SKILL.md' -and !(Select-String -LiteralPath $item.FullName -Pattern '^description: .+')) { throw "Missing description: $file" }
+        $planner = Get-Content "$HOME/.config/opencode/agents/ecc/planner.md" -Raw
+        $rules = (($planner -split '(?m)^permissions: ')[1] -split '\r?\n')[0] | ConvertFrom-Json
+        if ($planner -notmatch 'mode: subagent' -or 'shell' -notin $rules.action -or 'edit' -notin $rules.action -or ($rules | Where-Object effect -ne 'deny')) { throw 'Planner must remain read-only' }
+        'ECC catalog matches upstream'
     }
-    'ECC skills and supporting files OK'
     $names = @{ neovim = 'nvim'; ripgrep = 'rg' }
     foreach ($line in Get-Content (Join-Path $root 'Winfile')) {
         $pkg = ($line -split '#',2)[0].Trim()
         if (!$pkg) { continue }
+        if ($pkg -in 'OpenSSH.Client','OpenSSH.Server') {
+            $exe = if ($pkg -eq 'OpenSSH.Server') { 'sshd' } else { 'ssh' }
+            if (!(Test-Path "$env:SystemRoot/System32/OpenSSH/$exe.exe")) { throw "Missing $pkg" }
+            if ($exe -eq 'sshd') { Get-Service sshd -ErrorAction Stop | Out-Null }
+            continue
+        }
         $name = if ($names.ContainsKey($pkg)) { $names[$pkg] } else { $pkg }
         Get-Command "$name.exe" -CommandType Application -ErrorAction Stop | Out-Null
     }

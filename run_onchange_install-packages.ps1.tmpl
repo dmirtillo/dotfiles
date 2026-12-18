@@ -11,9 +11,18 @@ $ids = @{
     'fd' = 'sharkdp.fd'; 'ripgrep' = 'BurntSushi.ripgrep.MSVC'
 }
 $commands = @{ neovim = 'nvim'; ripgrep = 'rg' }
+$capabilities = @{ 'OpenSSH.Client' = 'ssh'; 'OpenSSH.Server' = 'sshd' }
+function Test-OpenSSHComponent($name) {
+    (Test-Path "$env:SystemRoot\System32\OpenSSH\$($capabilities[$name]).exe") -and
+        ($name -ne 'OpenSSH.Server' -or [bool](Get-Service sshd -ErrorAction SilentlyContinue))
+}
 $packages = @($manifest -split '\r?\n' | ForEach-Object { ($_ -split '#',2)[0].Trim() } | Where-Object { $_ })
 if (!$packages.Count) { throw 'Empty Winfile' }
 $missing = @(foreach ($pkg in $packages) {
+    if ($capabilities.ContainsKey($pkg)) {
+        if (!(Test-OpenSSHComponent $pkg)) { $pkg }
+        continue
+    }
     if (!$ids.ContainsKey($pkg)) { throw "Missing WinGet mapping for $pkg" }
     $exe = if ($commands.ContainsKey($pkg)) { $commands[$pkg] } else { $pkg }
     if (!(Get-Command "$exe.exe" -CommandType Application -ErrorAction SilentlyContinue)) { $pkg }
@@ -27,6 +36,17 @@ if (!$principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
     return
 }
 $failed = @(foreach ($pkg in $missing) {
+    if ($capabilities.ContainsKey($pkg)) {
+        $name = "${pkg}~~~~0.0.1.0"
+        $state = (Get-WindowsCapability -Online -Name $name).State
+        if ($state -eq 'InstallPending') { Write-Warning "$pkg requires a restart"; continue }
+        if ($state -ne 'Installed') {
+            $result = Add-WindowsCapability -Online -Name $name
+            if ($result.RestartNeeded) { Write-Warning "$pkg requires a restart"; continue }
+        }
+        if (!(Test-OpenSSHComponent $pkg)) { $pkg }
+        continue
+    }
     if (Get-Command choco.exe -ErrorAction SilentlyContinue) {
         choco.exe install $pkg -y | Out-Host
         if ($LASTEXITCODE -in 0,1641,3010) { continue }
