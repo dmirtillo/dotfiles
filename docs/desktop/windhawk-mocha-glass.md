@@ -40,3 +40,4 @@ controlStyles:
 - **`Windows 11 Start Menu Styler`** → Tema **`TintedGlass`** (o `WindowGlass`).
 - **`Windows 11 Notification Center Styler`** → Tema **`TintedGlass`**.
 - **`Translucent Windows`** + **`Windows 11 File Explorer Styler`** → Tema **`Translucent Explorer11`** per Esplora File traslucido.
+  - Limitare `Include` di `Translucent Windows` ai soli processi di sistema (`explorer.exe|ApplicationFrameHost.exe|SystemSettings.exe|Taskmgr.exe|control.exe|regedit.exe|mmc.exe`) e `BackgroundEffects.AccentBlurBehind` = `A6181825` per non rendere illeggibili app come Elegoo Slicer, browser o editor.
