@@ -1,49 +1,41 @@
 {{- if eq .chezmoi.os "windows" -}}
-# =============================================================================
-# Install Windows packages (runs when Winfile changes)
-# chezmoi:template:hash {{ include "Winfile" | sha256sum }}
-# =============================================================================
-
-# Request UAC elevation if not running as Administrator
-if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
-    Write-Host "[packages] Requesting elevation to install packages..." -ForegroundColor Cyan
-    Start-Process -Verb RunAs -FilePath powershell.exe -ArgumentList "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "`"$PSCommandPath`""
-    exit
+# Render the manifest into the script so the elevated child uses the same snapshot.
+$ErrorActionPreference = 'Stop'
+$manifest = @'
+{{ include "Winfile" }}
+'@
+$ids = @{
+    'eza' = 'eza-community.eza'; 'bat' = 'sharkdp.bat'; 'fzf' = 'junegunn.fzf'
+    'zoxide' = 'ajeetdsouza.zoxide'; 'mise' = 'jdx.mise'; 'git' = 'Git.Git'
+    'neovim' = 'Neovim.Neovim'; 'oh-my-posh' = 'JanDeDobbeleer.OhMyPosh'
+    'fd' = 'sharkdp.fd'; 'ripgrep' = 'BurntSushi.ripgrep.MSVC'
 }
+$commands = @{ neovim = 'nvim'; ripgrep = 'rg' }
+$packages = @($manifest -split '\r?\n' | ForEach-Object { ($_ -split '#',2)[0].Trim() } | Where-Object { $_ })
+if (!$packages.Count) { throw 'Empty Winfile' }
+$missing = @(foreach ($pkg in $packages) {
+    if (!$ids.ContainsKey($pkg)) { throw "Missing WinGet mapping for $pkg" }
+    $exe = if ($commands.ContainsKey($pkg)) { $commands[$pkg] } else { $pkg }
+    if (!(Get-Command "$exe.exe" -CommandType Application -ErrorAction SilentlyContinue)) { $pkg }
+})
+if (!$missing.Count) { return }
 
-Write-Host "[packages] Installing Windows packages from Winfile..." -ForegroundColor Cyan
-
-$Winfile = Join-Path $env:CHEZMOI_SOURCE_DIR "Winfile"
-
-if (Test-Path $Winfile) {
-    # Read lines, skipping empty ones and comments
-    $packages = Get-Content $Winfile | Where-Object { $_ -match '\S' -and $_ -notmatch '^\s*#' } | ForEach-Object { $_.Trim() }
-
-    foreach ($pkg in $packages) {
-        Write-Host "  Installing $pkg..." -ForegroundColor Cyan
-
-        # Try Chocolatey first
-        $chocoSuccess = $false
-        if (Get-Command choco -ErrorAction SilentlyContinue) {
-            choco install $pkg -y
-            if ($LASTEXITCODE -eq 0) {
-                $chocoSuccess = $true
-            }
-        }
-
-        # Fallback to Winget if choco fails or is missing
-        if (-not $chocoSuccess) {
-            if (Get-Command winget -ErrorAction SilentlyContinue) {
-                Write-Host "  Falling back to winget for $pkg..." -ForegroundColor Yellow
-                winget install --exact $pkg --accept-source-agreements --accept-package-agreements
-            } else {
-                Write-Host "  WARNING: Neither choco nor winget found to install $pkg." -ForegroundColor Red
-            }
-        }
+$principal = [Security.Principal.WindowsPrincipal]::new([Security.Principal.WindowsIdentity]::GetCurrent())
+if (!$principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+    $child = Start-Process -Verb RunAs -FilePath powershell.exe -ArgumentList '-NoProfile','-File',"`"$PSCommandPath`"" -Wait -PassThru
+    if ($child.ExitCode) { throw "Package installation failed ($($child.ExitCode))" }
+    return
+}
+$failed = @(foreach ($pkg in $missing) {
+    if (Get-Command choco.exe -ErrorAction SilentlyContinue) {
+        choco.exe install $pkg -y | Out-Host
+        if ($LASTEXITCODE -in 0,1641,3010) { continue }
     }
-} else {
-    Write-Host "  WARNING: Winfile not found at $Winfile" -ForegroundColor Yellow
-}
-
-Write-Host "  Done." -ForegroundColor Green
-{{- end -}}
+    if (Get-Command winget.exe -ErrorAction SilentlyContinue) {
+        winget.exe install --source winget --id $ids[$pkg] --exact --accept-source-agreements --accept-package-agreements | Out-Host
+        if ($LASTEXITCODE -eq 0) { continue }
+    }
+    $pkg
+})
+if ($failed.Count) { throw "Packages failed: $($failed -join ', ')" }
+{{- end }}

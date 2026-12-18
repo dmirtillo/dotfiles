@@ -1,4 +1,5 @@
 .gemini
+{{ if ne .chezmoi.os "windows" }}
 .local/bin/gcp-cost-mcp-server
 .local/bin/gsd-sdk
 .local/bin/officecli
@@ -6,3 +7,4 @@
 .local/bin/terraform
 .local/bin/tmuxai
 n
+{{ end }}

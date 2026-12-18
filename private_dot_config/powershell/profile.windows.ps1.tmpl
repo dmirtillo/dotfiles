@@ -9,7 +9,10 @@ if ((Get-ExecutionPolicy) -ne 'RemoteSigned' -and (Get-ExecutionPolicy) -ne 'Unr
 
 # Oh-my-posh (Windows prompt theme)
 if (Get-Command oh-my-posh -ErrorAction SilentlyContinue) {
-    Invoke-CachedEval "oh-my-posh" "oh-my-posh init pwsh --config ~/AppData/Local/Programs/oh-my-posh/themes/jandedobbeleer.omp.json"
+    # The MSIX build has no bundled theme directory. Keep the session ID per shell.
+    $themePath = Join-Path $env:LOCALAPPDATA 'Programs/oh-my-posh/themes/jandedobbeleer.omp.json'
+    $poshArgs = if (Test-Path $themePath) { @('--config', $themePath) } else { @() }
+    oh-my-posh init pwsh @poshArgs | Invoke-Expression
 }
 
 # Directory Shortcuts

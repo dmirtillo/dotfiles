@@ -68,7 +68,12 @@ if (Get-Command zoxide -ErrorAction SilentlyContinue) {
 
 # Mise
 if (Get-Command mise -ErrorAction SilentlyContinue) {
+    {{ if eq .chezmoi.os "windows" -}}
+    # Activation embeds PATH. Regenerate it for each Windows shell.
+    mise activate powershell | Out-String | Invoke-Expression
+    {{ else -}}
     Invoke-CachedEval "mise" "mise activate powershell"
+    {{ end -}}
 }
 
 # Prepend mise shims to PATH
@@ -90,7 +95,11 @@ function ~ { Set-Location ~ }
 
 # Enhanced ls commands (eza)
 if (Get-Command eza -ErrorAction SilentlyContinue) {
+    {{ if eq .chezmoi.os "windows" -}}
+    function els { eza --color=auto --icons @args }
+    {{ else -}}
     function ls { eza --color=auto --icons @args }
+    {{ end -}}
     function ll { eza -alF --icons --git @args }
     function la { eza -a --icons @args }
     function l { eza -F --icons @args }
@@ -115,7 +124,11 @@ function projects { Set-Location "$HOME/projects" }
 function gst { git status @args }
 function gco { git checkout @args }
 function gcb { git checkout -b @args }
+{{ if eq .chezmoi.os "windows" -}}
+function gpush { git push @args }
+{{ else -}}
 function gp { git push @args }
+{{ end -}}
 function gpl { git pull @args }
 function gf { git fetch @args }
 function gm { git merge @args }

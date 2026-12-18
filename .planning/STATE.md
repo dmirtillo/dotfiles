@@ -70,7 +70,7 @@ Last activity: 2026-12-14 - Completed quick task 261214-kiri: install and config
 
 ## Windows setup follow-up (2026-12-18)
 
-Windows worktree: verified nine selected chezmoi targets, GitHub CLI login, PowerShell profile and GSD CLI/MCP state access. The full Unix bootstrap and package manifests were not run. The desktop study is tracked separately in [pending UI work](todos/pending/2026-12-18-unified-desktop.md). Next for that track: compare the two dark layouts in [the study](../docs/desktop/README.md) before changing the shell. No change to the v3.0 milestone or its audit status.
+Windows worktree: full native chezmoi apply and verify passed, second dry run clean. All ten Winfile tools resolved in a fresh PowerShell (existing Git, eight WinGet user installs, verified upstream Neovim 0.13.0 ZIP). Go 1.27.5 installed with mise; existing Node, Python, Terraform and GSD left in place. Verified GSD CLI and MCP. Windows excludes Unix hooks, SSH, Zsh and ECC; `.gemini` remains an intentional removal. Run `pwsh -File tests/windows-targets.ps1 -Installed` after PATH refresh. The desktop study remains [pending](todos/pending/2026-12-18-unified-desktop.md), separate from planned v4.0 (`365-bridge`).
 
 ## Session
 
@@ -80,6 +80,6 @@ Windows worktree: verified nine selected chezmoi targets, GitHub CLI login, Powe
 
 ### Next Session
 
-- Phase 2 (Windows toolchain) still `human_needed` — verify on a Windows host.
+- Phase 2 `human_needed`: verify elevation and Chocolatey → WinGet fallback in a clean Windows VM with a missing tool. The current host exercised the already-installed path only.
 - Phase 18 complete (`VER-01`, `VER-02` verified); Milestone v3.0 complete (`LOCAL-02` deferred to `MEM-FUT-01` pending work wiki ADR). Next: `/gsd-audit-milestone` / `/gsd-complete-milestone` or Milestone v4.0 (`M365 Copilot Proxy Integration`).
 - Planned after v3.0: Milestone v4.0 (`M365 Copilot Proxy Integration`, ref `../365-bridge/DOTFILES-INTEGRATION.md`).

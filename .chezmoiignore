@@ -36,6 +36,21 @@ Pacfile
 # Windows-only files
 Winfile
 Documents/PowerShell
+{{ else }}
+# Native Windows: use destination names, including rendered script names.
+.config/ghostty
+.config/litellm
+.config/tmuxai
+.config/powershell/profile.darwin.ps1
+.config/powershell/profile.linux.ps1
+.local
+.ssh
+.p10k.zsh
+.tmux.conf
+.zprofile
+.zsh_plugins.txt
+.zshrc
+*.sh
 {{ end }}
 
 # Ignore node_modules globally so they don't get tracked or synced back
