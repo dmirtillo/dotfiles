@@ -10,6 +10,7 @@ Brewfile
 Pacfile
 Winfile
 Winfile.apps.config
+Winfile.winget.json
 docs/
 scripts/
 tests/
@@ -37,6 +38,7 @@ Pacfile
 # Windows-only files
 Winfile
 Documents/PowerShell
+AppData
 {{ else }}
 # Native Windows: use destination names, including rendered script names.
 .config/ghostty

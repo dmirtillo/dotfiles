@@ -4,7 +4,13 @@
 
 # Everything Claude Code (ECC) - AI agent configuration
 # Windows uses scripts/opencode/sync-ecc.ps1 to build and deploy a matching revision.
-{{ if ne .chezmoi.os "windows" }}
+{{ if eq .chezmoi.os "windows" }}
+["AppData/Local/nvim/pack/themes/start/catppuccin"]
+  type = "git-repo"
+  url = "https://github.com/catppuccin/nvim.git"
+  clone.args = ["--depth", "1"]
+  pull.args = ["--ff-only", "origin", "main"]
+{{ else }}
 # Unix setup links ECC directories into the OpenCode config.
 [".local/share/ecc"]
   type = "git-repo"

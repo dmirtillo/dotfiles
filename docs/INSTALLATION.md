@@ -223,4 +223,8 @@ If you want to automate setup without interactive prompts (e.g., in a script or 
 
 7. **Optional apps** — `Winfile.apps.config` combines the remaining selected Chocolatey apps with the base by keeping them in a separate, opt-in manifest. Review the list, especially shell extensions and developer tools. To install the entire optional set, run `choco install .\Winfile.apps.config` from this checkout in an elevated terminal. Use `choco install <id>` for individual packages. Neither command runs during `chezmoi apply`. This inventory omits driver bundles, runtime dependencies, OS components, duplicate installers, CUDA and Ollama. Chocolatey can still install dependencies required by selected apps. No uninstall is triggered by removing a manifest entry.
 
+8. **WinGet supplement** — `winget import -i .\Winfile.winget.json --ignore-versions --no-upgrade` installs Flameshot, dust, CopyQ, lazygit and Czkawka GUI on demand. Avoid reinstalling apps already managed by a different package manager. The two optional manifests describe a fresh installation. [Kiri](https://github.com/libracoder/kiri/releases) ships a separate Windows MSI and uses WSL 2. Verify with `docker --context kiri version`.
+
+9. **Editors** — install VS Code for `code --wait`. See the [Neovim starter exercise](desktop/neovim-prima-prova.md). The Windows theme comes directly from `catppuccin/nvim` via chezmoi.
+
 ---

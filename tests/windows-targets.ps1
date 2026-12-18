@@ -7,14 +7,21 @@ $base = Get-Content (Join-Path $root 'Winfile') | ForEach-Object { ($_ -split '#
 if ('OpenSSH.Client' -notin $base -or 'OpenSSH.Server' -notin $base) { throw 'Missing Windows OpenSSH capabilities' }
 $manifest = [xml](Get-Content (Join-Path $root 'Winfile.apps.config') -Raw)
 $optional = $manifest.SelectNodes('/packages/package') | ForEach-Object { $_.GetAttribute('id') }
+if ($optional | Where-Object { $_ -in 'openssh','sharex','winrar','dbeaver','putty','windirstat','paint.net' -or $_ -like 'irfanview*' }) { throw 'Retired app in optional manifest' }
+if ('neovim' -notin $base -or 'tabby' -notin $optional) { throw 'Missing editor or SSH client' }
+$winget = (Get-Content (Join-Path $root 'Winfile.winget.json') -Raw | ConvertFrom-Json).Sources.Packages.PackageIdentifier
+if (!$winget -or ($winget | Group-Object | Where-Object Count -gt 1)) { throw 'Invalid optional WinGet list' }
 if (!$optional -or ($optional | Where-Object { $_ -notmatch '^[a-z0-9._-]+$' -or $_ -in $base })) { throw 'Invalid or redundant optional package' }
 if (@($base) + @($optional) | Group-Object | Where-Object { $_.Count -gt 1 -or $_.Name -match '^(cuda|ollama)(\.|$)' }) { throw 'Duplicate or excluded Windows package' }
 $external = Get-Content (Join-Path $root '.chezmoiexternal.toml') -Raw | & $Chezmoi --source $root execute-template | Out-String
 if ($LASTEXITCODE -or $external.Contains('skills/ecc/')) { throw 'Legacy ECC subset still active' }
 $targets = @(& $Chezmoi --source $root managed --refresh-externals=never)
-if ('Winfile.apps.config' -in $targets) { throw 'Optional Windows apps must not be deployed to home' }
+if ('Winfile.apps.config' -in $targets -or 'Winfile.winget.json' -in $targets) { throw 'Optional Windows apps must not be deployed to home' }
 if ($LASTEXITCODE) { throw 'chezmoi managed failed' }
 if ('.config/opencode/plugins/ecc/index.js' -notin $targets) { throw 'Missing ECC hook entry' }
+if ('AppData/Local/nvim/init.lua' -notin $targets -or !$external.Contains('catppuccin/nvim.git')) { throw 'Missing Neovim setup' }
+$gitConfig = Get-Content (Join-Path $root 'dot_gitconfig.tmpl') -Raw | & $Chezmoi --source $root execute-template | Out-String
+if ($LASTEXITCODE -or $gitConfig -notmatch '(?m)^\s*editor = (code --wait|notepad\.exe)\s*$') { throw 'Expected graphical Git editor' }
 $forbidden = $targets | Where-Object { $_ -match '^(\.ssh|\.local/|\.zsh|\.zprofile|\.tmux|\.p10k|\.config/(ghostty|tmuxai|litellm)|.*\.sh$|.*profile\.(linux|darwin)\.ps1$)' }
 $removals = @(& $Chezmoi --source $root managed --include=remove --refresh-externals=never)
 if ($LASTEXITCODE -or ($removals | Where-Object { $_ -ne '.gemini' })) { throw "Unexpected removal: $removals" }

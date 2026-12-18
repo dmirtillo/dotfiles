@@ -134,6 +134,7 @@ Plans:
 
 1. **Phase 23 — Clean install (`WIN-03`):** Reproduce the [Phase 2 acceptance test](milestones/archived-20261214-phases/02-windows-toolchain/02-HUMAN-UAT.md) in a disposable Windows VM. Record elevation, fallback and failure handling.
 2. **Phase 24 — PowerShell and runtime parity (`WIN-04`):** Check existing and fresh hosts, PATH changes, mise and tool discovery in new shells.
+   - **Phase 24.1 — Cross-platform desktop tools:** Reduce overlapping apps, keep personal connection data outside Git, verify native OpenSSH and Kiri, and offer a guided Neovim trial with a graphical Git editor.
 3. **Phase 25 — OpenCode and GSD (`WIN-05`):** Automate native Windows setup, check CLI/MCP and inventory optional skills, wiki, LiteLLM and Office integrations.
    - **Phase 25.1 — Native Desktop/TUI interoperability (`WIN-07`):** Desktop first, TUI optional. Shared project, session and GSD discovery verified on Windows 2.6.3. Use one native service and configuration. Stop at Desktop-only if a workflow requires glue code or duplicate settings.
    - **Phase 25.2 — Shared plugins:** Use a single wiki-context implementation and upstream Ponytail. Keep legacy hooks retired.
