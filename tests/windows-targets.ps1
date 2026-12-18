@@ -3,6 +3,11 @@ param([string]$Chezmoi = 'chezmoi', [switch]$Installed)
 $ErrorActionPreference = 'Stop'
 if (!$IsWindows) { throw 'Requires Windows PowerShell Core' }
 $root = Split-Path $PSScriptRoot
+$base = Get-Content (Join-Path $root 'Winfile') | ForEach-Object { ($_ -split '#',2)[0].Trim() } | Where-Object { $_ }
+$manifest = [xml](Get-Content (Join-Path $root 'Winfile.apps.config') -Raw)
+$optional = $manifest.SelectNodes('/packages/package') | ForEach-Object { $_.GetAttribute('id') }
+if (!$optional -or ($optional | Where-Object { $_ -notmatch '^[a-z0-9._-]+$' -or $_ -in $base })) { throw 'Invalid or redundant optional package' }
+if (@($base) + @($optional) | Group-Object | Where-Object { $_.Count -gt 1 -or $_.Name -match '^(cuda|ollama)(\.|$)' }) { throw 'Duplicate or excluded Windows package' }
 $ecc = 'design-system','frontend-design-direction','frontend-a11y','windows-desktop-e2e','e2e-testing','python-patterns','python-testing'
 $files = @($ecc | ForEach-Object { "$_/SKILL.md" }) + 'frontend-design-direction/scripts/check-evidence.js'
 $external = Get-Content (Join-Path $root '.chezmoiexternal.toml') -Raw | & $Chezmoi --source $root execute-template | Out-String
@@ -12,6 +17,7 @@ $sources = $entries | ForEach-Object { $_.Groups[2].Value }
 if (Compare-Object $files $sources -CaseSensitive) { throw 'Unexpected ECC source files' }
 if ($entries | Where-Object { $_.Groups[1].Value -ne $entries[0].Groups[1].Value }) { throw 'Mixed ECC revisions' }
 $targets = @(& $Chezmoi --source $root managed --refresh-externals=never)
+if ('Winfile.apps.config' -in $targets) { throw 'Optional Windows apps must not be deployed to home' }
 if ($LASTEXITCODE) { throw 'chezmoi managed failed' }
 foreach ($file in $files) {
     if (".config/opencode/skills/ecc/$file" -cnotin $targets) { throw "Missing ECC target: $file" }

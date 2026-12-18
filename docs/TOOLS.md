@@ -51,4 +51,4 @@ This repository installs and configures a consistent, unpinned ("always latest")
   - **`personal` only:** `coolify` (`${coolify_url}/mcp` with `COOLIFY_MCP_TOKEN`).
 - **Media Tools:** `losslesscut-bin` (lossless video editor)
 
-For the exact package list on each platform, see `Brewfile` (macOS), `Pacfile` (Arch Linux), and `Winfile` (Windows).
+For the exact package list see `Brewfile` (macOS), `Pacfile` (Arch Linux), `Winfile` (automatic Windows base) and `Winfile.apps.config` (optional Chocolatey applications).

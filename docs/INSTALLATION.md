@@ -217,6 +217,8 @@ If you want to automate setup without interactive prompts (e.g., in a script or 
 
 ### Windows
 
-5. **Shell config** — zsh/antidote/p10k is for macOS and Linux; Windows uses `Winfile`, PowerShell profiles (`Documents/PowerShell/`), `.gitconfig`, `.vimrc`, and `.ssh/config`.
+5. **Windows base** — `chezmoi apply` deploys the PowerShell profiles, Git, Vim and OpenCode settings. Its package script reads `Winfile` and checks for missing executables before using Chocolatey or WinGet. Native Windows keeps existing SSH and Zsh files untouched. Application preferences are only managed where a corresponding dotfile exists.
+
+6. **Optional apps** — `Winfile.apps.config` combines the remaining selected Chocolatey apps with the base by keeping them in a separate, opt-in manifest. Review the list, especially shell extensions and developer tools. To install the entire optional set, run `choco install .\Winfile.apps.config` from this checkout in an elevated terminal. Use `choco install <id>` for individual packages. Neither command runs during `chezmoi apply`. This inventory omits driver bundles, runtime dependencies, OS components, duplicate installers, CUDA and Ollama. Chocolatey can still install dependencies required by selected apps. No uninstall is triggered by removing a manifest entry.
 
 ---

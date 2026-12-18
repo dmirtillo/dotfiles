@@ -84,6 +84,8 @@ Windows: shared wiki-context server plugin and Python router deployed; upstream 
 
 Phase 25.5 (2026-12-18): Windows ECC subset deployed from `be819f3a421196149bc92f464e2d2b9d6e47e5ef`. All seven skills visible in Desktop and through the bundled CLI's `/api/skill`. OpenCode config hash unchanged, GSD connected, Ponytail and wiki-context loaded. ECC hooks, command packs and agent dependencies intentionally excluded. Next: Phase 25.6 disposable-profile isolation tests.
 
+Windows package triage: `Winfile` retains the ten automatic tools. `Winfile.apps.config` lists 67 optional Chocolatey packages, checked against the installed inventory and a local-source dry run. Public feed preview rate-limited (HTTP 429); verify on a clean VM before marking acceptance complete. Neither Windows manifest includes CUDA or Ollama.
+
 ## Session
 
 **Last session:** 2026-12-16T11:09:23.815Z
