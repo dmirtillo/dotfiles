@@ -73,7 +73,13 @@ Open item: Phase 2 (Windows toolchain) remains `human_needed` — verify on a Wi
 **Goal:** Integrate `cramt/m365-copilot-proxy` into the `chezmoi` stack (`LaunchAgent` / `systemd` user service on `127.0.0.1:4141`, LiteLLM `:4000` routing, OpenCode `m365-*` models, and anti-`Disengaged` tool-budget/profile isolation) after `v3.0` completes OpenCode V2 migration.
 
 ---
-*Last updated: 2026-12-14*
+### v5.0 — Windows Native Toolchain
+**Goal:** Reproduce the verified Windows setup from a clean host, including PowerShell, package installation, OpenCode and GSD. Prefer OpenCode Desktop on Windows and support switching to the TUI without losing project context. Close the outstanding Windows acceptance test with recorded evidence.
+
+### v6.0 — Unified Desktop UI
+**Goal:** Deliver an opt-in, reversible Catppuccin Mocha desktop across Windows, CachyOS KDE Plasma and macOS using maintained projects and native controls. Start with the [desktop study](../docs/desktop/README.md).
+
+*Last updated: 2026-12-18*
 
 ## Evolution
 

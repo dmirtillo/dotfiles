@@ -72,6 +72,12 @@ Last activity: 2026-12-14 - Completed quick task 261214-kiri: install and config
 
 Windows worktree: full native chezmoi apply and verify passed, second dry run clean. All ten Winfile tools resolved in a fresh PowerShell (existing Git, eight WinGet user installs, verified upstream Neovim 0.13.0 ZIP). Go 1.27.5 installed with mise; existing Node, Python, Terraform and GSD left in place. Verified GSD CLI and MCP. Windows excludes Unix hooks, SSH, Zsh and ECC; `.gemini` remains an intentional removal. Run `pwsh -File tests/windows-targets.ps1 -Installed` after PATH refresh. The desktop study remains [pending](todos/pending/2026-12-18-unified-desktop.md), separate from planned v4.0 (`365-bridge`).
 
+## Planned milestones (2026-12-18)
+
+v4.0 stays reserved for M365. Added v5.0 Windows Native Toolchain (23–26) and v6.0 Unified Desktop UI (27–31) to the [roadmap](ROADMAP.md). Neither is active. Next Windows step: clean VM acceptance test; next UI step: compare the two dark prototypes. The v3.0 audit is unchanged.
+
+Windows priority: OpenCode Desktop as preferred client with TUI handoff (Phase 25.1, WIN-07). First verify CLI availability and shared session discovery. Desktop/GSD access alone does not establish parity.
+
 ## Session
 
 **Last session:** 2026-12-16T11:09:23.815Z

@@ -9,6 +9,8 @@ files:
 
 ## Problem
 
+Tracked under v6.0 Unified Desktop UI, Phase 27 (UI-01).
+
 The UI study and Ghostty Mocha template are in place. The desktop comparison is pending; keep the existing milestone history intact.
 
 ## Solution

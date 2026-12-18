@@ -125,3 +125,27 @@ Plans:
 1. **Phase 20 — Proxy Provisioning & Service Daemons:** Clone/build `cramt/m365-copilot-proxy` into `~/.local/share/m365-copilot-proxy`, deploy `private_Library/LaunchAgents/com.m365.proxy.plist.tmpl` (macOS) and user `systemd` unit (Linux) bound to `127.0.0.1:4141`, plus 2FA re-auth helper keeping `~/.config/opencode-m365/` outside git.
 2. **Phase 21 — LiteLLM & OpenCode Model Wiring:** Add `m365-*` routes (`m365-claude-sonnet-5`, `m365-claude-sonnet-5.5`, `m365-claude-auto`, `m365-claude-opus`, `m365-claude-opus-4.8`, `m365-gpt-6.2-sol`, `m365-gpt-5.5-think-deeper`) to `private_dot_config/private_litellm/config.yaml.tmpl` and zero-cost model entries to `run_onchange_setup-opencode.sh.tmpl`.
 3. **Phase 22 — Anti-`Disengaged` Tool Budget & Verification:** Deploy lightweight M365 OpenCode profile/alias (`oc365` with minimal MCPs / `gsd-surface` alignment, optionally pruning unused Office/Craft MCPs), validate live `tool_calls` + throttling settings (`M365_AVOID_THROTTLING=1`), and update `docs/` + `README.md`.
+
+### Milestone v5.0 — Windows Native Toolchain
+
+**Status:** Planned. Existing Windows installation is the baseline. No dependency on M365.
+
+1. **Phase 23 — Clean install (`WIN-03`):** Reproduce the [Phase 2 acceptance test](milestones/archived-20261214-phases/02-windows-toolchain/02-HUMAN-UAT.md) in a disposable Windows VM. Record elevation, fallback and failure handling.
+2. **Phase 24 — PowerShell and runtime parity (`WIN-04`):** Check existing and fresh hosts, PATH changes, mise and tool discovery in new shells.
+3. **Phase 25 — OpenCode and GSD (`WIN-05`):** Automate native Windows setup, check CLI/MCP and inventory optional skills, wiki, LiteLLM and Office integrations.
+   - **Phase 25.1 — Desktop ↔ TUI parity (`WIN-07`):** Prefer Desktop on Windows. Verify CLI discovery, shared service and project resolution, then test session handoff in both directions with GSD. Record per-client differences and dark-mode setup in the runbook.
+4. **Phase 26 — Recovery and release (`WIN-06`):** Exercise repeat application, upgrade and rollback. Publish a Windows runbook and record outstanding manual checks.
+
+**Exit:** Evidence for WIN-03 through WIN-07, including a clean-host run, a Desktop ↔ TUI round trip and preserved local settings.
+
+### Milestone v6.0 — Unified Desktop UI
+
+**Status:** Planned. [Design study](../docs/desktop/README.md) and [prototype todo](todos/pending/2026-12-18-unified-desktop.md) available. Prototyping can start independently; Windows deployment requires a verified recovery path.
+
+1. **Phase 27 — Dark prototypes (`UI-01`):** Compare two dark glass treatments on dual QHD and laptop layouts. Document the selected variant.
+2. **Phase 28 — Shared theme (`UI-02`):** Map Mocha colors, spacing and typography to per-host chezmoi templates and application settings.
+3. **Phase 29 — Windows desktop (`UI-03`):** Trial YASB, Windhawk, Rainmeter Gadgets, FancyZones and Wallpaper Engine incrementally.
+4. **Phase 30 — Plasma and macOS (`UI-04`):** Reproduce navigation and application styling with native panels, respecting managed-device restrictions.
+5. **Phase 31 — OLED and accessibility (`UI-05`):** Record contrast, resource use, sleep, display changes and rollback on each available host.
+
+**Exit:** A reproducible opt-in profile, completed comparison matrix, documented platform exceptions and verified restoration of the previous layouts.

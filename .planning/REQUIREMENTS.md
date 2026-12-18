@@ -43,7 +43,7 @@ These requirements are already satisfied and verified in archived Phases 1–13:
 
 ---
 
-## Future Requirements (Deferred to v3.x / v4.0)
+## Future Requirements (v3.x through v6.0)
 
 ### v3.x (Shared Memory Extensions)
 - **MEM-FUT-01**: Reconcile the local `personal` wiki and `dotfiles` `LOCAL-02` with the finalized `llm-wiki` runtime chosen by the work wiki ADR (`dimitritholen` Python `.wiki/` vs `geronimo-iia` Rust MCP vs hybrid), and adopt Zensical's upcoming **Module API** / Rust **Zensical Markdown** / CLI **Project Model** as they graduate.
@@ -53,6 +53,26 @@ These requirements are already satisfied and verified in archived Phases 1–13:
 - **M365-01**: Provision `cramt/m365-copilot-proxy` (`~/.local/share/m365-copilot-proxy`, `pnpm` build) with macOS `LaunchAgent` (`com.m365.proxy.plist.tmpl`) and Linux `systemd` user service bound to `127.0.0.1:4141`, keeping `~/.config/opencode-m365/` MSAL/browser state outside git and providing a documented 2FA interactive login flow.
 - **M365-02**: Wire verified `m365-*` models into `private_dot_config/private_litellm/config.yaml.tmpl` (forwarding to `http://127.0.0.1:4141/v1`, excluding `claude-sonnet` Starter) and `run_onchange_setup-opencode.sh.tmpl` (`cost: 0`).
 - **M365-03**: Enforce M365 anti-`Disengaged` tool/prompt budget via an isolated lightweight OpenCode profile (`oc365` / `opencode.m365.json` and `gsd-surface` / MCP pruning decision) and verify end-to-end `tool_calls` and docs parity.
+
+### v5.0 — Windows Native Toolchain
+
+- **WIN-03**: Test standard-user UAC acceptance and cancellation, Chocolatey success, WinGet fallback and nonzero failure on a clean host. Keep the Phase 2 UAT pending until observed.
+- **WIN-04**: Verify every Winfile executable and PowerShell shortcut after a PATH change in a fresh shell using `tests/windows-targets.ps1 -Installed`; preserve existing language runtimes.
+- **WIN-05**: Reproduce GSD CLI and MCP state access from a fresh Windows profile, preserving unrelated OpenCode settings and separating work and personal contexts. Document unsupported optional integrations.
+- **WIN-06**: Verify `chezmoi verify`, an empty second diff and rollback without changing SSH, Zsh or unrelated local data. Document intentional removals before applying.
+- **WIN-07 — OpenCode Desktop ↔ TUI parity** (Phase 25.1):
+  - Install or locate both clients, record versions, and confirm they resolve the same worktree and [shared service](https://opencode.ai/docs/cli#background-service) under the same Windows user. Test launch from Start and PowerShell after sign-in.
+  - Compare effective models, providers, agents, skills, commands, permissions and MCP tools using the same [shared configuration](https://opencode.ai/docs/config). Keep work and personal contexts isolated; never sync credentials, session databases or service state through chezmoi.
+  - Start a disposable session in Desktop, resume it in the TUI, read the same GSD milestone and pending todo, then return to Desktop and verify history and an approval prompt. Repeat starting in the TUI. Record any unsupported operation and a safe fallback; do not mark unverified parity as passed.
+  - Keep Desktop as the preferred graphical entry point. Use dark mode in each client, Mocha where supported. Manage terminal-only keybindings and appearance in [cli.json](https://opencode.ai/docs/cli/config); document Desktop settings separately. Preserve existing preferences and verify rollback.
+
+### v6.0 — Unified Desktop UI
+
+- **UI-01**: Compare dark-only A/B prototypes using maintained components, recording upstream activity, compatibility and rationale for selection.
+- **UI-02**: Share Catppuccin Mocha/Mauve colors, typography and spacing with host opt-in and solid fallbacks. Preserve Ghostty/tmux behavior and disable automatic light-mode switching in managed themes.
+- **UI-03**: Verify top bar, auto-hiding dock and consistent styling for all eight Gadgets. Keep the Italian Monday-first month calendar visible in the secondary column during tiled work. Preserve original layout, Nilesoft and Winhance.
+- **UI-04**: Verify equivalent navigation and dark app themes on CachyOS Plasma and macOS; document native differences and the single-display fallback.
+- **UI-05**: Verify 4.5:1 normal text and 3:1 essential indicators, keyboard access, OLED sleep, fullscreen recovery, display reconnection and rollback. Compare idle CPU/GPU use against baseline.
 
 ## Out of Scope
 
