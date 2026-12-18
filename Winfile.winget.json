@@ -12,7 +12,8 @@
       { "PackageIdentifier": "bootandy.dust" },
       { "PackageIdentifier": "hluk.CopyQ" },
       { "PackageIdentifier": "JesseDuffield.lazygit" },
-      { "PackageIdentifier": "qarmin.czkawka.gui" }
+      { "PackageIdentifier": "qarmin.czkawka.gui" },
+      { "PackageIdentifier": "Vencord.Vesktop" }
     ]
   }]
 }
