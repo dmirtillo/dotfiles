@@ -5,7 +5,7 @@ This repository installs and configures a consistent, unpinned ("always latest")
 ![Toolchain Parity and Coherent System Update Workflow](diagrams/toolchain-update-flow.svg)
 
 ## Terminal, Shell & Multiplexer
-- **Terminal:** `Ghostty` (`private_dot_config/ghostty/config.tmpl`) — TokyoNight theme, auto-attaches `tmux new-session -A -s main` using OS-specific absolute paths.
+- **Terminal:** `Ghostty` (`private_dot_config/ghostty/config.tmpl`) — fixed Catppuccin Mocha dark theme, auto-attaches `tmux new-session -A -s main` using OS-specific absolute paths. See the [cross-platform UI study](desktop/README.md).
 - **Shell & Prompt:** `zsh`, `antidote` (static bundle), `Powerlevel10k` (instant prompt) on macOS/Linux; `oh-my-posh` + PowerShell profiles on Windows.
 - **Multiplexer & AI Companion:** `tmux` + `TmuxAI` (`private_dot_config/private_tmuxai/config.yaml.tmpl`) operating in `observe` mode over visible panes.
 
