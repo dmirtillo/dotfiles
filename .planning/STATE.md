@@ -86,6 +86,8 @@ Phase 25.5 (2026-12-18): ECC main `be819f3a421196149bc92f464e2d2b9d6e47e5ef` rep
 
 Windows app migration: ten CLI tools plus native OpenSSH Client and Server in `Winfile`; 63 optional Chocolatey packages and five WinGet supplements after removing rclone. This host uses automatic sshd on the existing private firewall profile. Legacy OpenSSH removed. Kiri responds on WSL 2. Tabby connection metadata remains local; actual logins and Vault setup are user actions. Keep Windows onboarding and firewall verification pending for the clean VM. Neither Windows manifest includes CUDA or Ollama.
 
+Windows UI stack (2026-12-18): YASB 2.0.9 (`private_dot_config/yasb/`, Catppuccin Mocha Dark Glass), Windhawk `windows-11-taskbar-styler` (`DockLike`), Rainmeter Gadgets Mocha + Italian Monday-first Calendar (`scripts/desktop/apply-gadgets-mocha.ps1`), and Wallpaper Engine (`SandBlack [4k]`) are live on both QHD OLEDs.
+
 ## Session
 
 **Last session:** 2026-12-16T11:09:23.815Z
