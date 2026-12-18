@@ -49,8 +49,9 @@
 /* Bar */
 .yasb-bar {
     background-color: var(--yasb-bar-bg);
-    border-bottom: 1px solid var(--yasb-bar-border);
-    padding: 0px 12px
+    border: 1px solid var(--yasb-bar-border);
+    border-radius: 12px;
+    padding: 0px 12px;
 }
 
 /* Tooltip */
