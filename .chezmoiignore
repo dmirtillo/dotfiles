@@ -39,6 +39,7 @@ Pacfile
 Winfile
 Documents/PowerShell
 AppData
+.config/yasb
 {{ else }}
 # Native Windows: use destination names, including rendered script names.
 .config/ghostty
